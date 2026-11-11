@@ -51,7 +51,7 @@ def topo(*linhas: str, corpo: str = "") -> str:
 
 
 def todos_os_tokens() -> list[str]:
-    return ["nome: Loja Verde", "logo: http://127.0.0.1/logo.png", "idioma: pt", "limite_palavras: 20",
+    return ["nome: Loja Verde", "logo: http://127.0.0.1/logo.png", "idioma: pt", "limite_palavras: 20", "evitar: seção, área",
             "cor_fundo: #050806", "cor_texto: #d9dedb", "cor_acento: #39ff14", "cor_info: #0e7490",
             "cor_sucesso: #15803d", "cor_atencao: #b45309", "fonte_titulo: Fraunces", "fonte_corpo: Geist"]
 
@@ -174,7 +174,7 @@ def test_chave_desconhecida_e_erro_listando_as_chaves_aceitas():
 def test_todas_as_chaves_declaradas_sao_aceitas():
     lido = ler(topo(*todos_os_tokens()))
     assert erros_do_brand(lido) == []
-    assert set(lido.tokens) == set(CHAVES) and len(CHAVES) == 12
+    assert set(lido.tokens) == set(CHAVES) and len(CHAVES) == 13
 
 
 # cenario: idioma pt ou en e aceito e outro valor e erro
@@ -241,8 +241,8 @@ def test_o_check_segue_verde_com_um_brand_md_valido_e_so_com_tokens_vazios(proje
     assert "brand.md" not in capsys.readouterr().out
 
 
-# cenario: init cria o esqueleto do brand.md com os 12 tokens e comentarios
-def test_init_cria_o_esqueleto_do_brand_md_com_os_12_tokens_e_comentarios(projeto):
+# cenario: init cria o esqueleto do brand.md com os 13 tokens e comentarios
+def test_init_cria_o_esqueleto_do_brand_md_com_os_13_tokens_e_comentarios(projeto):
     criados = [c.replace("\\", "/") for c in initialize_project(projeto)]
     assert ".sentry/brand.md" in criados
     texto = (projeto / ARQUIVO).read_text(encoding="utf-8")

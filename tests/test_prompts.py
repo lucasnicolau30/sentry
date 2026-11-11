@@ -4,6 +4,7 @@ Nenhum teste aciona agente: o que importa é o texto que seria entregue a ele. O
 estão escritos aqui por extenso, como eram no código antes dos templates: a mudança não pode alterá-los.
 """
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -89,6 +90,11 @@ def escrever(raiz: Path, relativo: str, texto: str) -> Path:
     return caminho
 
 
+def sem_estilo(prompt: str) -> str:
+    """O prompt sem o bloco de estilo do texto: o que sobra é o texto de antes dos templates."""
+    return re.sub(r"\n\n(?:Estilo do texto|Text style) \(.*?(?=\n\nPassos:|\Z)", "", prompt, flags=re.S)
+
+
 def promo(raiz: Path, idioma: str = "pt") -> str:
     return prompts.montar(raiz, f"promo.{idioma}", {}, idioma)
 
@@ -99,18 +105,18 @@ def prompt_do_training(raiz: Path, tmp_path: Path) -> str:
 
 # cenario: o prompt do promo em portugues sai identico ao de hoje sem brand.md nem promo.md
 def test_o_prompt_do_promo_em_portugues_sai_identico_ao_de_hoje_sem_brand_md_nem_promo_md(projeto):
-    assert promo(projeto) == PROMPT_PROMO_PT
+    assert sem_estilo(promo(projeto)) == PROMPT_PROMO_PT
 
 
 # cenario: o prompt do promo em ingles sai identico ao de hoje
 def test_o_prompt_do_promo_em_ingles_sai_identico_ao_de_hoje(projeto):
-    assert promo(projeto, "en") == PROMPT_PROMO_EN
+    assert sem_estilo(promo(projeto, "en")) == PROMPT_PROMO_EN
 
 
 # cenario: o prompt do training sai identico ao de hoje sem brand.md
 def test_o_prompt_do_training_sai_identico_ao_de_hoje_sem_brand_md(projeto, tmp_path):
     esperado = prompt_antigo_do_training(ROTEIRO, gravacao_em(tmp_path), "pt", projeto, Path("brag-output/training-x-pt.mp4"))
-    assert prompt_do_training(projeto, tmp_path) == esperado
+    assert sem_estilo(prompt_do_training(projeto, tmp_path)) == esperado
 
 
 # cenario: o template do projeto sobrescreve o do pacote
@@ -123,7 +129,7 @@ def test_o_template_do_projeto_sobrescreve_o_do_pacote(projeto):
 def test_o_override_de_um_idioma_nao_afeta_o_outro(projeto):
     escrever(projeto, ".sentry/prompts/promo.pt.md", "só em português\n")
     assert promo(projeto, "pt") == "só em português"
-    assert promo(projeto, "en") == PROMPT_PROMO_EN
+    assert sem_estilo(promo(projeto, "en")) == PROMPT_PROMO_EN
 
 
 # cenario: chaves que nao sao variaveis ficam como estao
@@ -235,8 +241,8 @@ def test_o_bloco_de_identidade_do_promo_em_ingles_sai_em_ingles(projeto):
 # cenario: o esqueleto vazio do brand.md nao muda o prompt
 def test_o_esqueleto_vazio_do_brand_md_nao_muda_o_prompt(projeto):
     escrever(projeto, ".sentry/brand.md", brand.esqueleto())
-    assert promo(projeto) == PROMPT_PROMO_PT
-    assert promo(projeto, "en") == PROMPT_PROMO_EN
+    assert sem_estilo(promo(projeto)) == PROMPT_PROMO_PT
+    assert sem_estilo(promo(projeto, "en")) == PROMPT_PROMO_EN
 
 
 # cenario: o training tambem recebe o bloco de identidade
@@ -261,14 +267,14 @@ def test_o_briefing_do_promo_md_entra_no_prompt_do_promo(projeto):
 # cenario: promo.md vazio ou so com comentarios nao muda o prompt
 def test_promo_md_vazio_ou_so_com_comentarios_nao_muda_o_prompt(projeto):
     escrever(projeto, ".sentry/promo.md", "<!-- escreva a mensagem-chave aqui -->\n\n  \n")
-    assert promo(projeto) == PROMPT_PROMO_PT
+    assert sem_estilo(promo(projeto)) == PROMPT_PROMO_PT
 
 
 # cenario: o promo.md nao entra no prompt do training
 def test_o_promo_md_nao_entra_no_prompt_do_training(projeto, tmp_path):
     escrever(projeto, ".sentry/promo.md", "Mensagem-chave: testar é medir.\n")
     assert "testar é medir" not in prompt_do_training(projeto, tmp_path)
-    assert prompt_do_training(projeto, tmp_path) == prompt_antigo_do_training(
+    assert sem_estilo(prompt_do_training(projeto, tmp_path)) == prompt_antigo_do_training(
         ROTEIRO, gravacao_em(tmp_path), "pt", projeto, Path("brag-output/training-x-pt.mp4"))
 
 

@@ -9,7 +9,7 @@ Etapa 1 do planejamento-sentry.md (D8): criar o .sentry/brand.md, a identidade �
 - **brand_md**: arquivo — o `.sentry/brand.md` do projeto: tokens no front matter (`chave: valor`, entre duas linhas `---`) e prosa de direção no corpo. Ausente é um estado válido: nenhum comando existente passa a exigi-lo.
 - **cor**: cor — valor dos tokens `cor_fundo`, `cor_texto`, `cor_acento`, `cor_info`, `cor_sucesso` e `cor_atencao`: `#RGB` ou `#RRGGBB`, sem diferenciar maiúsculas de minúsculas.
 - **fonte**: fonte — valor de `fonte_titulo` e `fonte_corpo`: o nome de uma família tipográfica; vazio entre aspas é inválido.
-- **chave**: chave — nome de um token no front matter; só valem as chaves `nome`, `cor_fundo`, `cor_texto`, `cor_acento`, `cor_info`, `cor_sucesso`, `cor_atencao`, `fonte_titulo`, `fonte_corpo`, `logo`, `idioma` e `limite_palavras`.
+- **chave**: chave — nome de um token no front matter; só valem as chaves `nome`, `cor_fundo`, `cor_texto`, `cor_acento`, `cor_info`, `cor_sucesso`, `cor_atencao`, `fonte_titulo`, `fonte_corpo`, `logo`, `idioma`, `limite_palavras` e `evitar`.
 - **idioma**: idioma — valor do token `idioma`: `pt` ou `en`.
 - **limite_palavras**: inteiro — palavras por frase de procedimento; inteiro maior ou igual a 1; sem teto declarado.
 - **app_url**: url — valor de `--app-url` no `sentry init`: um endereço `http://` ou `https://` de um app no ar.
@@ -148,15 +148,15 @@ Etapa 1 do planejamento-sentry.md (D8): criar o .sentry/brand.md, a identidade �
 
 ## Caso: todas as chaves declaradas sao aceitas
 
-- **Requisito:** chaves em português, as 12 declaradas
+- **Requisito:** chaves em português, as 13 declaradas
 - **Camada:** backend
 - **Tipo:** unitário
 - **Prioridade:** média
 - **Classe:** chave/conhecida
-- **Dado:** um `brand.md` com as 12 chaves, cada uma com valor válido
+- **Dado:** um `brand.md` com as 13 chaves, cada uma com valor válido
 - **Quando:** o brand é validado
-- **Então:** nenhum erro é produzido e os 12 tokens são devolvidos
-- **Entrada:** `chave = nome, cor_fundo, cor_texto, cor_acento, cor_info, cor_sucesso, cor_atencao, fonte_titulo, fonte_corpo, logo, idioma, limite_palavras`
+- **Então:** nenhum erro é produzido e os 13 tokens são devolvidos
+- **Entrada:** `chave = nome, cor_fundo, cor_texto, cor_acento, cor_info, cor_sucesso, cor_atencao, fonte_titulo, fonte_corpo, logo, idioma, limite_palavras, evitar`
 
 ## Caso: idioma pt ou en e aceito e outro valor e erro
 
@@ -266,7 +266,7 @@ Etapa 1 do planejamento-sentry.md (D8): criar o .sentry/brand.md, a identidade �
 - **Então:** não há erro de brand e o código de saída é 0
 - **Entrada:** `brand_md = esqueleto do init`
 
-## Caso: init cria o esqueleto do brand.md com os 12 tokens e comentarios
+## Caso: init cria o esqueleto do brand.md com os 13 tokens e comentarios
 
 - **Requisito:** "sentry init cria o esqueleto do brand.md"
 - **Camada:** integração
@@ -275,7 +275,7 @@ Etapa 1 do planejamento-sentry.md (D8): criar o .sentry/brand.md, a identidade �
 - **Classe:** brand_md/criado-pelo-init
 - **Dado:** um projeto sem `.sentry/brand.md`
 - **Quando:** `sentry init` roda sem `--app-url`
-- **Então:** `.sentry/brand.md` existe, traz as 12 chaves sem valor, comentários explicando cada uma e quais são obrigatórios para slides, e `.sentry/brand.md` aparece na lista do que o `init` criou
+- **Então:** `.sentry/brand.md` existe, traz as 13 chaves sem valor, comentários explicando cada uma e quais são obrigatórios para slides, e `.sentry/brand.md` aparece na lista do que o `init` criou
 - **Entrada:** `brand_md = projeto novo`
 
 ## Caso: init repetido nao sobrescreve o brand.md existente

@@ -20,7 +20,7 @@ ORIGEM = ARQUIVO.as_posix()
 
 CORES = ("cor_fundo", "cor_texto", "cor_acento", "cor_info", "cor_sucesso", "cor_atencao")
 FONTES = ("fonte_titulo", "fonte_corpo")
-CHAVES = ("nome", "logo", "idioma", "limite_palavras", *CORES, *FONTES)
+CHAVES = ("nome", "logo", "idioma", "limite_palavras", "evitar", *CORES, *FONTES)
 OBRIGATORIOS_DOS_SLIDES = ("cor_fundo", "cor_texto", "cor_acento", "fonte_titulo", "fonte_corpo")
 
 DESCRICOES = {
@@ -28,6 +28,7 @@ DESCRICOES = {
     "logo": "endereço (http) ou caminho do logo, em PNG ou JPEG",
     "idioma": "idioma padrão dos textos: pt ou en",
     "limite_palavras": "palavras por frase de procedimento (inteiro, 1 ou mais); sugestão: 20",
+    "evitar": "termos que o projeto proíbe nos textos, separados por vírgula; somam-se à lista padrão",
     "cor_fundo": "cor de fundo das telas e dos slides, em #RGB ou #RRGGBB",
     "cor_texto": "cor do texto sobre o fundo",
     "cor_acento": "a cor de destaque do app: botões, números, o cursor do vídeo",
@@ -99,6 +100,11 @@ class Brand:
         return "\n".join(l for l in texto.splitlines() if l.strip() != TITULO_DA_DIRECAO).strip()
 
     @property
+    def evitar(self) -> list[str]:
+        """Os termos do token `evitar`, sem espaços nas pontas e sem itens vazios."""
+        return [item.strip() for item in self.tokens.get("evitar", "").split(",") if item.strip()]
+
+    @property
     def limite_palavras(self) -> int | None:
         valor = self.tokens.get("limite_palavras", "")
         return int(valor) if _INTEIRO.fullmatch(valor) else None
@@ -150,6 +156,8 @@ def erros_do_brand(brand: Brand) -> list[str]:
             erros.append(f"{base}: '{e.valor}' não é uma cor; use #RGB ou #RRGGBB")
         elif e.chave == "idioma" and e.valor not in IDIOMAS:
             erros.append(f"{base}: '{e.valor}' não é um idioma; use {' ou '.join(IDIOMAS)}")
+        elif e.chave == "evitar" and any(not item.strip() for item in e.valor.split(",")):
+            erros.append(f"{base}: há um item vazio na lista; separe os termos com vírgula, sem vírgula sobrando")
         elif e.chave == "limite_palavras" and not (_INTEIRO.fullmatch(e.valor) and int(e.valor) >= 1):
             erros.append(f"{base}: '{e.valor}' não vale; o limite deve ser um inteiro maior ou igual a 1")
     return erros

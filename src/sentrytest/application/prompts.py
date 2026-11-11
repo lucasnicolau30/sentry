@@ -5,25 +5,26 @@ O pacote traz o padrão (`sentrytest/prompts/`); o projeto sobrescreve criando
 usa o do projeto se ele existir e, senão, o do pacote. Só `{{nome}}` é variável: o resto do texto,
 inclusive chaves soltas, fica como foi escrito.
 
-`{{brand}}` e `{{insumo}}` já trazem a quebra de linha que os separa do texto antes deles, e ficam
-vazios quando não há nada a dizer: sem `brand.md` e sem `promo.md` o prompt sai igual ao de antes
-dos templates.
+`{{brand}}`, `{{insumo}}` e `{{estilo}}` já trazem a quebra de linha que os separa do texto antes deles.
+`{{brand}}` e `{{insumo}}` ficam vazios quando não há nada a dizer: sem `brand.md` e sem `promo.md` o
+prompt é o de antes dos templates, seguido do bloco de estilo do texto (`estilo.py`).
 """
 import re
 from importlib import resources
 from pathlib import Path
 
 from . import brand as brand_md
+from . import estilo
 
 PASTA_DE_PROMPTS = Path(".sentry") / "prompts"
 ARQUIVO_DO_BRIEFING = Path(".sentry") / "promo.md"
 
 # O que cada template aceita: as obrigatórias precisam estar no texto; as opcionais podem faltar.
 VARIAVEIS = {
-    "promo.pt": {"obrigatorias": (), "opcionais": ("brand", "insumo")},
-    "promo.en": {"obrigatorias": (), "opcionais": ("brand", "insumo")},
+    "promo.pt": {"obrigatorias": (), "opcionais": ("brand", "insumo", "estilo")},
+    "promo.en": {"obrigatorias": (), "opcionais": ("brand", "insumo", "estilo")},
     "training": {"obrigatorias": ("titulo", "gravacao", "duracao", "idioma", "saida", "passos"),
-                 "opcionais": ("brand",)},
+                 "opcionais": ("brand", "estilo")},
 }
 TIPOS = {"promo": ("promo.pt", "promo.en"), "training": ("training",)}
 
@@ -149,6 +150,8 @@ def montar(root: Path, nome: str, valores: dict[str, str], idioma: str = "pt") -
         valores.setdefault("brand", bloco_brand(root, idioma))
     if "insumo" in VARIAVEIS[nome]["opcionais"]:
         valores.setdefault("insumo", bloco_insumo(root, idioma))
+    if "estilo" in VARIAVEIS[nome]["opcionais"]:
+        valores.setdefault("estilo", estilo.bloco_estilo(root, nome.split(".")[0], idioma))
     return renderizar(texto, valores)
 
 

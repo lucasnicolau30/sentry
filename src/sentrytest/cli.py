@@ -30,6 +30,7 @@ from .application.archive import (
 from .application.formatting import format_instant
 from .application.promo import IDIOMA_PADRAO, IDIOMAS, agente_declarado, gerar_promo
 from .application.brand import ler_identidade_do_app, preencher_arquivo, validar_brand
+from .application.estilo import avisos_do_projeto as avisos_de_texto
 from .application.prompts import TIPOS as TIPOS_DE_PROMPT, ejetar as ejetar_prompts, validar_templates_do_projeto
 from .application.manual import gerar_manual
 from .application.training import gerar_training, validar_roteiros_declarados
@@ -489,6 +490,9 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
         print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} classe ausente: {item['field']}/{item['class']} (tipo {item['type']})")
     for item in unknown:
         print(f"  [limitacao] tipo fora do catalogo, sem cobranca de classes: {item}")
+    # Estilo de texto: so' avisa, nunca reprova nem muda o codigo de saida.
+    for aviso in avisos_de_texto(root):
+        print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} aviso de texto: {aviso}")
     for item in document.not_applicable:
         print(f"  [classe nao aplicavel] {item.field}/{item.class_name} — {item.reason}")
     if not errors and not missing:

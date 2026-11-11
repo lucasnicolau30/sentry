@@ -21,7 +21,7 @@ Etapa 2 do planejamento-sentry.md (D6, D9, D13): mover os prompts do promo (PROM
 - **Classe:** template/pacote-padrao
 - **Dado:** um projeto sem `.sentry/prompts/`, sem `brand.md` e sem `promo.md`
 - **Quando:** o prompt do promo em português é montado
-- **Então:** o texto é exatamente o que `PROMPTS["pt"]` tinha antes desta mudança
+- **Então:** o texto, até o bloco de estilo do texto (etapa 4), é exatamente o que `PROMPTS["pt"]` tinha antes desta mudança
 - **Entrada:** `template = promo.pt.md do pacote`
 
 ## Caso: o prompt do promo em ingles sai identico ao de hoje
@@ -33,7 +33,7 @@ Etapa 2 do planejamento-sentry.md (D6, D9, D13): mover os prompts do promo (PROM
 - **Classe:** template/pacote-padrao-en
 - **Dado:** um projeto sem override, sem `brand.md` e sem `promo.md`
 - **Quando:** o prompt do promo em inglês é montado
-- **Então:** o texto é exatamente o que `PROMPTS["en"]` tinha antes desta mudança
+- **Então:** o texto, até o bloco de estilo do texto (etapa 4), é exatamente o que `PROMPTS["en"]` tinha antes desta mudança
 - **Entrada:** `template = promo.en.md do pacote`
 
 ## Caso: o prompt do training sai identico ao de hoje sem brand.md
@@ -45,7 +45,7 @@ Etapa 2 do planejamento-sentry.md (D6, D9, D13): mover os prompts do promo (PROM
 - **Classe:** template/pacote-padrao-training
 - **Dado:** um roteiro, uma gravação com os tempos de cada passo e um projeto sem `brand.md`
 - **Quando:** o prompt do training é montado
-- **Então:** o texto, com o JSON dos passos, é exatamente o que `montar_prompt` produzia antes desta mudança
+- **Então:** o texto, com o JSON dos passos e sem o bloco de estilo do texto (etapa 4), é exatamente o que `montar_prompt` produzia antes desta mudança
 - **Entrada:** `template = training.md do pacote`
 
 ## Caso: o template do projeto sobrescreve o do pacote
