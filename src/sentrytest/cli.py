@@ -29,6 +29,7 @@ from .application.archive import (
     write_archive, write_archive_rotas)
 from .application.formatting import format_instant
 from .application.promo import IDIOMA_PADRAO, IDIOMAS, agente_declarado, gerar_promo
+from .application.brand import ler_identidade_do_app, preencher_arquivo, validar_brand
 from .application.manual import gerar_manual
 from .application.training import gerar_training, validar_roteiros_declarados
 from .application.reporting import clear_history, load_runs, staleness, write_reports, compare
@@ -325,6 +326,8 @@ def build_parser():
     init.add_argument("--install", action="store_true", help="instala as dependências ausentes")
     init.add_argument("--skills-dir", action="append", dest="skills_dirs", metavar="PASTA",
                       help="pasta onde gravar a skill sentry-cases (repetível); fica registrada em [init] skills_dirs do sentry.toml")
+    init.add_argument("--app-url", metavar="URL",
+                      help="lê o nome, as cores, as fontes e o logo do app no ar e preenche os tokens vazios de .sentry/brand.md; nunca sobrescreve um valor já escrito")
 
     new = sub.add_parser("new", help="guarda o pedido e cria o CASES.md a preencher")
     new.add_argument("name", help="nome da funcionalidade; vira o slug da spec")
@@ -464,6 +467,7 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
         return 2
     errors = validate_document(document)
     errors += validar_roteiros_declarados(root)
+    errors += validar_brand(root)
     missing = missing_classes(document.fields, document.cases, catalog, not_applicable=document.not_applicable)
     unknown = unknown_field_types(document.fields, catalog)
     if parser is not None and parser._wordmark:
@@ -749,11 +753,22 @@ def main(argv=None):
         return 0
     root = Path.cwd()
     if args.command == "init":
+        init_parser = parser._subcommands.choices["init"]
+        identidade = None
+        if args.app_url:
+            # Lido antes de gravar qualquer coisa: se o app nao responde, nada e' criado.
+            try:
+                with Spinner("Lendo a identidade do app"):
+                    identidade = ler_identidade_do_app(args.app_url)
+            except ValueError as error:
+                _print_app_error(str(error), parser=init_parser)
+                return EXIT_INFRA
         try:
             created = initialize_project(root, args.skills_dirs)
         except ValueError as error:
-            _print_app_error(str(error), parser=parser._subcommands.choices["init"])
+            _print_app_error(str(error), parser=init_parser)
             return EXIT_INFRA
+        preenchidos = preencher_arquivo(root, identidade) if identidade is not None else []
         deps = check_dependencies(root)
         print(render_wordmark(__version__))
         print()
@@ -761,6 +776,9 @@ def main(argv=None):
         for item in _init_checklist(created, deps):
             print(render_checklist_item(item["text"], detail=item.get("detail"),
                                         detail_color=item.get("detail_color", "blue")))
+        if identidade is not None:
+            print(render_checklist_item(f"Lendo a identidade do app — {args.app_url}",
+                                        detail=", ".join(preenchidos) or "nada novo a preencher"))
         branch, clean = LocalGitAdapter(root).status_summary()
         if branch is not None:
             print(render_git_row(branch, bool(clean)))

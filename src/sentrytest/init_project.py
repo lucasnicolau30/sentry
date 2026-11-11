@@ -8,6 +8,7 @@ from importlib.metadata import PackageNotFoundError, version as _package_version
 from pathlib import Path
 
 from .adapters.toml_config import load_config
+from .application.brand import ARQUIVO as BRAND_FILE, esqueleto as brand_skeleton
 from .skills import (ONDE_DECLARAR_PASTAS, install_agent_guide, install_skills,
                      pastas_de_skills_declaradas, validar_pastas_de_skills)
 
@@ -123,6 +124,10 @@ def initialize_project(root: Path, skills_dirs: list[str] | None = None) -> list
     with sqlite3.connect(db) as connection:
         migrate(connection)
     if not db_existed: created.append(str(db.relative_to(root)))
+    # A identidade do projeto e' escrita a mao e versionada: o init so' cria o esqueleto,
+    # nunca toca num brand.md que ja existe, e nao o poe no .gitignore.
+    brand=root/BRAND_FILE
+    if not brand.exists(): brand.write_text(brand_skeleton(), encoding='utf-8'); created.append(str(brand.relative_to(root)))
     config=root/'sentry.toml'
     if not config.exists(): config.write_text(default_config(root.resolve().name), encoding='utf-8'); created.append('sentry.toml')
     if declarar:
