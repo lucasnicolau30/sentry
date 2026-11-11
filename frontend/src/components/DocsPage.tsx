@@ -1019,11 +1019,10 @@ function GetStartedContent({ onNextClick }: { onNextClick: () => void }) {
             <p className="text-[var(--text-h)]">
               │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── CASES.md
             </p>
-            <p className="text-[var(--text)]/70">├── training/</p>
+            <p className="text-[var(--text)]/70">├── manual/</p>
             <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;└──{" "}
-              {t("cadastro-de-cliente", "customer-registration")}.json
-              <span className="text-[var(--text)]/50">  {t("# o roteiro que gera o treinamento", "# the script that makes the training")}</span>
+              │&nbsp;&nbsp;&nbsp;&nbsp;└── manual-{t("pt", "en")}.pdf
+              <span className="text-[var(--text)]/50">  {t("# o manual do usuário, um PDF só", "# the user manual, a single PDF")}</span>
             </p>
             <p className="text-[var(--text)]/70">├── storage/</p>
             <p className="text-[var(--text)]/70">
@@ -2815,6 +2814,20 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
         </>
       ),
     },
+    {
+      icon: <PenIcon />,
+      command: "sentry manual [<modulo>] [--lang pt|en]",
+      description: (
+        <>
+          Mantém o manual do usuário do projeto: um PDF só, em{" "}
+          <W>.sentry/manual/manual-&lt;idioma&gt;.pdf</W>, com uma seção por
+          módulo. Com o módulo, cria a seção a partir do roteiro do{" "}
+          <W>training</W> ou atualiza só os passos dela; sem ele, atualiza todas
+          as seções e refaz o PDF. Só texto: sem vídeo, sem agente e sem gastar
+          token. Detalhes na aba Vídeos.
+        </>
+      ),
+    },
   ],
   en: [
     {
@@ -2960,6 +2973,20 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           <W>.sentry/video/training-&lt;module&gt;-&lt;lang&gt;.mp4</W>. It runs
           the agent, so it spends tokens, only when you ask. It certifies
           nothing: only the verdict certifies. Details in the Videos tab.
+        </>
+      ),
+    },
+    {
+      icon: <PenIcon />,
+      command: "sentry manual [<module>] [--lang pt|en]",
+      description: (
+        <>
+          Keeps the project's user manual: a single PDF, at{" "}
+          <W>.sentry/manual/manual-&lt;lang&gt;.pdf</W>, with one section per
+          module. With a module, it creates the section from the{" "}
+          <W>training</W> script or updates only its steps; without one, it
+          updates every section and rebuilds the PDF. Text only: no video, no
+          agent and no tokens spent. Details in the Videos tab.
         </>
       ),
     },

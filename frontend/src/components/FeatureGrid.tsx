@@ -129,7 +129,8 @@ const featuresByLang = {
           Gravar a tela e montar o vídeo à mão costuma ficar para depois. O <span className="text-[var(--text-h)]">sentry training</span>{" "}
           grava o roteiro do módulo e o <span className="text-[var(--text-h)]">sentry promo</span> gera o vídeo do projeto, direto do repositório.
           Os dois usam o agente e gastam tokens, só quando você pede; para mudar o vídeo, peça ao agente. O vídeo
-          mostra, só o veredito certifica.
+          mostra, só o veredito certifica. Prefere por escrito? O <span className="text-[var(--text-h)]">sentry manual</span> monta o
+          manual do usuário em PDF a partir do mesmo roteiro, sem agente e sem gastar token.
         </>
       ),
     },
@@ -204,7 +205,9 @@ const featuresByLang = {
           Recording the screen and cutting a video by hand usually gets pushed to later.{" "}
           <span className="text-[var(--text-h)]">sentry training</span> records the module's script and <span className="text-[var(--text-h)]">sentry promo</span> builds the
           project video, straight from the repository. Both use the agent and spend tokens, only when you ask; to
-          change a video, ask the agent. The video shows, only the verdict certifies.
+          change a video, ask the agent. The video shows, only the verdict certifies. Prefer it in writing?{" "}
+          <span className="text-[var(--text-h)]">sentry manual</span> builds the user manual as a PDF from the same script,
+          with no agent and no tokens spent.
         </>
       ),
     },
