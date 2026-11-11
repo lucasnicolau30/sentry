@@ -164,7 +164,7 @@ def test_modulo_sem_roteiro_e_recusado_e_nada_e_criado(projeto, capsys):
     assert not (projeto / ".sentry" / "slides").exists()
 
 
-# cenario: modulo com separador de caminho e recusado
+# cenario: slides recusa modulo com separador de caminho
 def test_modulo_com_separador_de_caminho_e_recusado(projeto, capsys):
     (projeto / "segredo.json").write_text(json.dumps(ROTEIRO), encoding="utf-8")
     assert cli.main(["slides", "../../segredo"]) == cli.EXIT_INFRA
@@ -172,7 +172,7 @@ def test_modulo_com_separador_de_caminho_e_recusado(projeto, capsys):
     assert not (projeto / ".sentry" / "slides").exists()
 
 
-# cenario: idioma desconhecido e recusado
+# cenario: slides recusa idioma desconhecido
 def test_idioma_desconhecido_e_recusado(projeto, capsys):
     assert cli.main(["slides", "cadastro", "--lang", "es"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out

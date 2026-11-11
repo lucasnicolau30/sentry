@@ -107,7 +107,7 @@ Etapa 5 do planejamento-sentry.md (D2, D10, D11, D12): sentry slides <modulo> [-
 - **Então:** o erro diz que o roteiro não foi encontrado, o código de saída indica falha de infraestrutura e `.sentry/slides/` não é criada
 - **Entrada:** `modulo = inexistente`
 
-## Caso: modulo com separador de caminho e recusado
+## Caso: slides recusa modulo com separador de caminho
 
 - **Requisito:** o nome do módulo vira nome de arquivo
 - **Camada:** backend
@@ -119,7 +119,7 @@ Etapa 5 do planejamento-sentry.md (D2, D10, D11, D12): sentry slides <modulo> [-
 - **Então:** o erro diz que o nome é inválido, e nada é lido nem criado fora de `.sentry/slides/`
 - **Entrada:** `modulo = ../../segredo`
 
-## Caso: idioma desconhecido e recusado
+## Caso: slides recusa idioma desconhecido
 
 - **Requisito:** só `pt` e `en`
 - **Camada:** backend
