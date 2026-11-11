@@ -2847,15 +2847,16 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry slides <modulo> [--lang pt|en]",
+      command: "sentry slides <modulo> [--render] [--lang pt|en]",
       description: (
         <>
-          Monta o esqueleto dos slides de um módulo em{" "}
-          <W>.sentry/slides/&lt;modulo&gt;.md</W>, a partir do mesmo roteiro do{" "}
-          <W>training</W> e do <W>manual</W>: a capa, um slide por passo e o
-          fechamento. Só texto: sem agente e sem gastar token. Rodar de novo
-          reescreve só os passos; a capa, o fechamento e os slides extras são
-          seus. O <W>sentry check</W> valida o arquivo e exige as cores e as
+          Monta os slides de um módulo. Sem <W>--render</W> só monta o esqueleto
+          em <W>.sentry/slides/&lt;modulo&gt;.md</W>, a partir do mesmo roteiro
+          do <W>training</W> e do <W>manual</W>: a capa, um slide por passo e o
+          fechamento, sem agente e sem gastar token. Com <W>--render</W> o
+          agente monta o HTML com a identidade do <W>brand.md</W> e o Sentry
+          exporta o PDF, uma página por slide; isso gasta tokens, só quando você
+          pede. O <W>sentry check</W> valida o arquivo e exige as cores e as
           fontes do <W>brand.md</W>.
         </>
       ),
@@ -3037,16 +3038,17 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry slides <module> [--lang pt|en]",
+      command: "sentry slides <module> [--render] [--lang pt|en]",
       description: (
         <>
-          Builds a module's slide skeleton at{" "}
-          <W>.sentry/slides/&lt;module&gt;.md</W>, from the same script as{" "}
-          <W>training</W> and <W>manual</W>: the cover, one slide per step and
-          the closing. Text only: no agent and no tokens spent. Running it again
-          rewrites only the steps; the cover, the closing and any extra slides
-          are yours. <W>sentry check</W> validates the file and requires the
-          colors and fonts in <W>brand.md</W>.
+          Builds a module's slides. Without <W>--render</W> it only builds the
+          skeleton at <W>.sentry/slides/&lt;module&gt;.md</W>, from the same
+          script as <W>training</W> and <W>manual</W>: the cover, one slide per
+          step and the closing, with no agent and no tokens spent. With{" "}
+          <W>--render</W> the agent builds the HTML with the identity in{" "}
+          <W>brand.md</W> and Sentry exports the PDF, one page per slide; that
+          spends tokens, only when you ask. <W>sentry check</W> validates the
+          file and requires the colors and fonts in <W>brand.md</W>.
         </>
       ),
     },

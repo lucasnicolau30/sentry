@@ -8,6 +8,7 @@ fallback silencioso -- um vídeo "gerado" por um caminho que o usuário não ped
 esconderia que o brag não rodou.
 """
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -149,9 +150,10 @@ def checar_dependencias(root: Path, *, agente=None, which=None, home: Path | Non
 
 
 def _pedido_ao_agente(agente: Agente, prompt: str) -> str:
-    """A barra `/brag` é do `claude`; os outros agentes recebem a skill pelo nome."""
-    if not agente.padrao and prompt.startswith("/brag "):
-        return "Use a skill brag. " + prompt[len("/brag "):]
+    """A barra `/skill` (`/brag`, `/frontend-slides`) é do `claude`; os outros agentes recebem a skill pelo nome."""
+    achado = re.match(r"/([\w-]+) ", prompt)
+    if not agente.padrao and achado:
+        return f"Use a skill {achado.group(1)}. " + prompt[achado.end():]
     return prompt
 
 
@@ -188,6 +190,25 @@ def _levar_o_resto_do_brag(pasta: Path, alvo: Path) -> None:
             novo.unlink()
         shutil.move(str(item), str(novo))
     pasta.rmdir()
+
+
+def rodar_agente(root: Path, prompt: str, agente: Agente, *, run=None) -> str:
+    """Roda o agente com o pedido e devolve o que ele respondeu. Levanta ValueError se ele não roda, estoura o
+    tempo ou sai com erro: quem o chama confere depois o que ele deveria ter deixado."""
+    run = run or subprocess.run
+    comando = [parte.replace(MARCADOR_DO_PEDIDO, _pedido_ao_agente(agente, prompt)) for parte in agente.comando]
+    try:
+        resultado = run(comando, cwd=root, capture_output=True, timeout=TEMPO_MAXIMO,
+                        text=True, encoding="utf-8", errors="replace")
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"o agente (`{agente.nome}`) passou de {TEMPO_MAXIMO // 60} min sem terminar; nada foi gravado") from None
+    except OSError as error:
+        raise ValueError(f"não foi possível executar o agente (`{agente.nome}`): {error}") from None
+    if resultado.returncode != 0:
+        detalhe = (resultado.stderr or resultado.stdout or "").strip()[-600:]
+        raise ValueError(f"o agente (`{agente.nome}`) terminou com código {resultado.returncode}"
+                         + (f": {detalhe}" if detalhe else ""))
+    return resultado.stdout or ""
 
 
 def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=None,

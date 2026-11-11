@@ -34,6 +34,7 @@ from .application.estilo import avisos_do_projeto as avisos_de_texto
 from .application.prompts import TIPOS as TIPOS_DE_PROMPT, ejetar as ejetar_prompts, validar_templates_do_projeto
 from .application.manual import gerar_manual
 from .application.slides import sincronizar as sincronizar_slides, tokens_ausentes_para_slides, validar_slides
+from .application.slides_render import gerar_slides
 from .application.training import gerar_training, validar_roteiros_declarados
 from .application.reporting import clear_history, load_runs, staleness, write_reports, compare
 
@@ -397,6 +398,8 @@ def build_parser():
     slides.add_argument("module", help="nome do módulo; o roteiro é .sentry/training/<modulo>.json e os slides ficam em .sentry/slides/<modulo>.md")
     slides.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                         help=f"idioma dos rótulos do esqueleto: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as falas saem como no roteiro")
+    slides.add_argument("--render", action="store_true",
+                        help="entrega o esqueleto e o brand.md ao agente, que monta o HTML, e exporta o PDF; roda o agente e gasta tokens, só quando você pede")
 
     prompts = sub.add_parser("prompts", help="copia o template de prompt do promo ou do training para .sentry/prompts/, para você sobrescrever")
     prompts.add_argument("acao", choices=["eject"], help="eject: copia o template padrão do tipo; nunca sobrescreve um arquivo que já existe")
@@ -672,7 +675,19 @@ def _training(root: Path, args, *, parser: argparse.ArgumentParser | None = None
     return EXIT_OK
 
 def _slides(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
-    """Cria o esqueleto dos slides do módulo, ou atualiza só o bloco de passos dele: só texto, sem agente."""
+    """Cria o esqueleto dos slides do módulo, ou atualiza só o bloco de passos dele: só texto, sem agente.
+    Com `--render`, o agente monta o HTML a partir dele e o Sentry exporta o PDF."""
+    ok = paint(VERDICT_SYMBOL["aprovado"], "green")
+    if args.render:
+        try:
+            with Spinner("Gerando os slides (pode levar vários minutos)"):
+                resultado = gerar_slides(root, args.module, args.lang, agente=agente_declarado(load_config(root)))
+        except ValueError as error:
+            _print_app_error(str(error), parser=parser)
+            return EXIT_INFRA
+        for rotulo, caminho in (("esqueleto", resultado.markdown), ("slides em HTML", resultado.html), ("slides em PDF", resultado.pdf)):
+            print(f"{ok} {rotulo} de {args.module} ({args.lang}) em {caminho.relative_to(root).as_posix()}")
+        return EXIT_OK
     try:
         arquivo, criado = sincronizar_slides(root, args.module, args.lang)
     except ValueError as error:

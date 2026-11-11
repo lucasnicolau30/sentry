@@ -170,15 +170,15 @@ Etapa 2 do planejamento-sentry.md (D6, D9, D13): mover os prompts do promo (PROM
 
 ## Caso: eject de tipo desconhecido e recusado
 
-- **Requisito:** só `promo` e `training` têm template
+- **Requisito:** só os tipos com template (`promo`, `training`, e `slides` desde a etapa 6) valem
 - **Camada:** integração
 - **Tipo:** integração
 - **Prioridade:** média
 - **Classe:** tipo/desconhecido
 - **Dado:** qualquer projeto
-- **Quando:** `sentry prompts eject slides` roda
+- **Quando:** `sentry prompts eject video` roda
 - **Então:** o erro lista os tipos que valem e nada é criado
-- **Entrada:** `tipo = slides`
+- **Entrada:** `tipo = video`
 
 ## Caso: os tokens preenchidos do brand.md entram no prompt do promo
 

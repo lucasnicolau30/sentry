@@ -25,8 +25,9 @@ VARIAVEIS = {
     "promo.en": {"obrigatorias": (), "opcionais": ("brand", "insumo", "estilo")},
     "training": {"obrigatorias": ("titulo", "gravacao", "duracao", "idioma", "saida", "passos"),
                  "opcionais": ("brand", "estilo")},
+    "slides": {"obrigatorias": ("titulo", "idioma", "deck", "saida"), "opcionais": ("brand", "estilo")},
 }
-TIPOS = {"promo": ("promo.pt", "promo.en"), "training": ("training",)}
+TIPOS = {"promo": ("promo.pt", "promo.en"), "training": ("training",), "slides": ("slides",)}
 
 _VARIAVEL = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 _COMENTARIO_HTML = re.compile(r"<!--.*?-->", re.S)

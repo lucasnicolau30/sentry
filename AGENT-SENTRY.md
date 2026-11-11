@@ -270,14 +270,21 @@ genérico: roda, mas não mede.
   tokens preenchidos e a prosa de `.sentry/brand.md`; `{{insumo}}`, o briefing de `.sentry/promo.md`. O `sentry check` recusa, com `arquivo:linha`,
   variável desconhecida, variável obrigatória ausente e arquivo de nome desconhecido em `.sentry/prompts/`. Um `brand.md` inválido recusa
   `promo` e `training` antes de acionar o agente.
-- `sentry slides <modulo> [--lang pt|en]` — monta o esqueleto dos slides de um módulo em `.sentry/slides/<modulo>.md`, a partir do mesmo roteiro do
-  `training` e do `manual`: a capa (o título do roteiro), o bloco `:::passos` (um slide por passo, os mesmos do manual, sem os marcados com
-  `"manual": false`) e o fechamento. Só texto: sem agente e sem gastar token. Com o arquivo já existente, reescreve só o bloco `:::passos`; a capa,
-  o fechamento e qualquer slide extra (`## Título`) são de quem escreve, e o que o dev editar dentro do bloco volta a ser o do roteiro. O `sentry check`
-  valida o arquivo (bloco do topo com `modulo`, um `# Título`, `## Título` não vazio, bloco de passos fechado) e, havendo slides, recusa um
-  `.sentry/brand.md` sem os cinco tokens obrigatórios (`cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo`, `fonte_corpo`); o texto escrito à mão passa
-  pelo estilo de texto (aviso). `--lang` troca só os rótulos do esqueleto. Para com erro claro e código 3 se o nome do módulo for inseguro, o roteiro
-  faltar ou for inválido ou o idioma for desconhecido. Os arquivos de `.sentry/slides/` são versionados.
+- `sentry slides <modulo> [--render] [--lang pt|en]` — monta os slides de um módulo. Sem `--render` só monta o esqueleto em
+  `.sentry/slides/<modulo>.md`, a partir do mesmo roteiro do `training` e do `manual`: a capa (o título do roteiro), o bloco `:::passos` (um slide por
+  passo, os mesmos do manual, sem os marcados com `"manual": false`) e o fechamento. É só texto: sem agente e sem gastar token. Com o arquivo já
+  existente, reescreve só o bloco `:::passos`; a capa, o fechamento e qualquer slide extra (`## Título`) são de quem escreve, e o que o dev editar
+  dentro do bloco volta a ser o do roteiro. Com `--render`, entrega o esqueleto, a identidade do `.sentry/brand.md` e o template de prompt `slides` ao
+  agente (o mesmo de `[video] agente`; por padrão o `claude -p` com a skill `frontend-slides`), que monta um HTML único em
+  `.sentry/slides/<modulo>-<idioma>.html`, e o próprio Sentry exporta o PDF em `.sentry/slides/<modulo>-<idioma>.pdf`, uma página por slide em
+  1920x1080, pelo Playwright. Os slides usam exatamente as cores e as fontes do `brand.md`: o prompt não pede prévias de estilo, presets nem cor fora
+  dele. O `--render` roda o agente e gasta tokens, só quando o usuário pede, e nunca muda o veredito. Antes do agente, para com erro claro e código 3 se
+  o `brand.md` for inválido ou não tiver os cinco tokens obrigatórios (`cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo`, `fonte_corpo`), se o
+  template do projeto ou o deck forem inválidos, ou se faltar o agente ou a skill `frontend-slides` (só procurada no agente padrão). Depois dele, para
+  se o agente sair com erro, estourar o tempo, não gravar o HTML ou gravar um HTML sem nenhum `class="slide"`. O `sentry check` valida o deck (bloco
+  do topo com `modulo`, um `# Título`, `## Título` não vazio, bloco de passos fechado) e, havendo slides, recusa um `.sentry/brand.md` sem os cinco
+  tokens obrigatórios; o texto escrito à mão passa pelo estilo de texto (aviso). `--lang` define os rótulos e o idioma dos slides. Os arquivos de
+  `.sentry/slides/` são versionados.
 
 ## Limites
 

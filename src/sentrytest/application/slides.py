@@ -99,6 +99,14 @@ def ler_deck(texto: str, origem: str = "slides.md") -> Deck:
     return Deck(modulo=topo["modulo"], titulo=titulo, extras=extras)
 
 
+def texto_do_deck(texto: str) -> str:
+    """O deck sem o bloco do topo e sem os comentários: o que o agente lê."""
+    linhas = texto.replace("\r\n", "\n").split("\n")
+    fecha = next((n for n in range(1, len(linhas)) if linhas[n].strip() == "---"), 0) if linhas[0].strip() == "---" else -1
+    corpo = re.sub(r"<!--.*?-->", "", "\n".join(linhas[fecha + 1:]), flags=re.S)
+    return re.sub(r"\n{3,}", "\n\n", corpo).strip()
+
+
 def tokens_ausentes_para_slides(root: Path) -> list[str]:
     """Os tokens obrigatórios dos slides que o `brand.md` do projeto ainda não tem."""
     try:
@@ -135,7 +143,10 @@ def sincronizar(root: Path, modulo: str, idioma: str = IDIOMA_PADRAO) -> tuple[P
         texto = MODELO.format(modulo=modulo, titulo=roteiro["titulo"], passos=manual_md._bloco_de_passos(roteiro),
                               **{chave: valor for chave, valor in TEXTOS[idioma].items()})
     else:
-        texto = manual_md.com_passos(arquivo.read_bytes().decode("utf-8"), roteiro)
+        try:
+            texto = manual_md.com_passos(arquivo.read_bytes().decode("utf-8"), roteiro)
+        except ValueError as erro:
+            raise ValueError(f"{origem}: {erro}") from None
     ler_deck(texto, origem)                      # o que sai precisa continuar válido
     if criada or texto != arquivo.read_bytes().decode("utf-8").replace("\r\n", "\n"):
         arquivo.parent.mkdir(parents=True, exist_ok=True)

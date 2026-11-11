@@ -205,7 +205,7 @@ def test_eject_nao_sobrescreve_um_template_ja_existente(projeto, capsys):
 
 # cenario: eject de tipo desconhecido e recusado
 def test_eject_de_tipo_desconhecido_e_recusado(projeto, capsys):
-    assert cli.main(["prompts", "eject", "slides"]) == cli.EXIT_INFRA
+    assert cli.main(["prompts", "eject", "video"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert "promo" in saida and "training" in saida
     assert not (projeto / ".sentry" / "prompts").exists()
