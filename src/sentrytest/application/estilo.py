@@ -19,6 +19,7 @@ from . import brand as brand_md
 LIMITE_PADRAO = 20
 PASTA_DOS_ROTEIROS = Path(".sentry") / "training"
 PASTA_DAS_SECOES = Path(".sentry") / "manual" / "secoes"
+PASTA_DOS_SLIDES = Path(".sentry") / "slides"
 
 
 def _formas(masculino: str) -> tuple[str, ...]:
@@ -152,24 +153,25 @@ def _linhas_de_quem_escreve(texto: str):
             yield n, limpo
 
 
-def _avisos_das_secoes(root: Path, evitar: list[str]) -> list[str]:
+def _avisos_dos_textos_escritos_a_mao(root: Path, evitar: list[str]) -> list[str]:
+    """Das seções do manual e dos slides: o que o Sentry gera (o bloco de passos) fica de fora."""
     avisos = []
-    pasta = root / PASTA_DAS_SECOES
-    for arquivo in sorted(pasta.glob("*.md")) if pasta.is_dir() else []:
-        origem = arquivo.relative_to(root).as_posix()
-        for n, linha in _linhas_de_quem_escreve(arquivo.read_bytes().decode("utf-8")):
-            avisos += avisos_do_texto(linha, f"{origem}:{n}", evitar=evitar, procedimento=False)
+    for pasta in (root / PASTA_DAS_SECOES, root / PASTA_DOS_SLIDES):
+        for arquivo in sorted(pasta.glob("*.md")) if pasta.is_dir() else []:
+            origem = arquivo.relative_to(root).as_posix()
+            for n, linha in _linhas_de_quem_escreve(arquivo.read_bytes().decode("utf-8")):
+                avisos += avisos_do_texto(linha, f"{origem}:{n}", evitar=evitar, procedimento=False)
     return avisos
 
 
 def avisos_do_projeto(root: Path) -> list[str]:
-    """Para o `sentry check`: os avisos das falas dos roteiros e do texto escrito à mão das seções do manual."""
+    """Para o `sentry check`: os avisos das falas dos roteiros e do texto escrito à mão das seções do manual e dos slides."""
     atual = _brand_do_projeto(root)
     if atual is not None and atual.tokens.get("idioma") == "en":
         return []
     limite = (atual.limite_palavras if atual else None) or LIMITE_PADRAO
     evitar = atual.evitar if atual else []
-    return _avisos_das_falas(root, limite, evitar) + _avisos_das_secoes(root, evitar)
+    return _avisos_das_falas(root, limite, evitar) + _avisos_dos_textos_escritos_a_mao(root, evitar)
 
 
 TEXTOS_DO_BLOCO = {

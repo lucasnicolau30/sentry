@@ -857,7 +857,8 @@ const firstStepsByLang: Record<"pt" | "en", Card[]> = {
           <span className="text-[var(--text-h)]">promo</span>,{" "}
           <span className="text-[var(--text-h)]">training</span>,{" "}
           <span className="text-[var(--text-h)]">manual</span>,{" "}
-          <span className="text-[var(--text-h)]">prompts</span> e{" "}
+          <span className="text-[var(--text-h)]">prompts</span>,{" "}
+          <span className="text-[var(--text-h)]">slides</span> e{" "}
           <span className="text-[var(--text-h)]">clear</span>.
         </>
       ),
@@ -909,7 +910,8 @@ const firstStepsByLang: Record<"pt" | "en", Card[]> = {
           <span className="text-[var(--text-h)]">promo</span>,{" "}
           <span className="text-[var(--text-h)]">training</span>,{" "}
           <span className="text-[var(--text-h)]">manual</span>,{" "}
-          <span className="text-[var(--text-h)]">prompts</span> and{" "}
+          <span className="text-[var(--text-h)]">prompts</span>,{" "}
+          <span className="text-[var(--text-h)]">slides</span> and{" "}
           <span className="text-[var(--text-h)]">clear</span>.
         </>
       ),
@@ -2843,6 +2845,21 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
         </>
       ),
     },
+    {
+      icon: <PenIcon />,
+      command: "sentry slides <modulo> [--lang pt|en]",
+      description: (
+        <>
+          Monta o esqueleto dos slides de um módulo em{" "}
+          <W>.sentry/slides/&lt;modulo&gt;.md</W>, a partir do mesmo roteiro do{" "}
+          <W>training</W> e do <W>manual</W>: a capa, um slide por passo e o
+          fechamento. Só texto: sem agente e sem gastar token. Rodar de novo
+          reescreve só os passos; a capa, o fechamento e os slides extras são
+          seus. O <W>sentry check</W> valida o arquivo e exige as cores e as
+          fontes do <W>brand.md</W>.
+        </>
+      ),
+    },
   ],
   en: [
     {
@@ -3015,6 +3032,21 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           file when it exists and the packaged one when it does not. It never
           overwrites a file that already exists, and <W>sentry check</W>{" "}
           validates the variables of the project's templates.
+        </>
+      ),
+    },
+    {
+      icon: <PenIcon />,
+      command: "sentry slides <module> [--lang pt|en]",
+      description: (
+        <>
+          Builds a module's slide skeleton at{" "}
+          <W>.sentry/slides/&lt;module&gt;.md</W>, from the same script as{" "}
+          <W>training</W> and <W>manual</W>: the cover, one slide per step and
+          the closing. Text only: no agent and no tokens spent. Running it again
+          rewrites only the steps; the cover, the closing and any extra slides
+          are yours. <W>sentry check</W> validates the file and requires the
+          colors and fonts in <W>brand.md</W>.
         </>
       ),
     },
@@ -3214,6 +3246,7 @@ const ALL_COMMANDS = [
   "training",
   "manual",
   "prompts",
+  "slides",
   "clear",
 ];
 
@@ -3259,7 +3292,7 @@ function CommandsContent({
             <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
-                  Dezesseis comandos, um ciclo só: declarar intenção, validar
+                  Dezessete comandos, um ciclo só: declarar intenção, validar
                   estrutura, rodar com cobertura, revisar antes de commitar,
                   reler o veredito, comparar histórico e arquivar evidência
                   versionada. Cada um tem página própria abaixo, com sintaxe
@@ -3267,7 +3300,7 @@ function CommandsContent({
                 </>
               ) : (
                 <>
-                  Sixteen commands, one single cycle: declare intent, validate
+                  Seventeen commands, one single cycle: declare intent, validate
                   structure, run with coverage, review before committing, read
                   back the verdict, compare history and archive versioned
                   evidence. Each one gets its own entry below, with full syntax

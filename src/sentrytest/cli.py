@@ -33,10 +33,11 @@ from .application.brand import ler_identidade_do_app, preencher_arquivo, validar
 from .application.estilo import avisos_do_projeto as avisos_de_texto
 from .application.prompts import TIPOS as TIPOS_DE_PROMPT, ejetar as ejetar_prompts, validar_templates_do_projeto
 from .application.manual import gerar_manual
+from .application.slides import sincronizar as sincronizar_slides, tokens_ausentes_para_slides, validar_slides
 from .application.training import gerar_training, validar_roteiros_declarados
 from .application.reporting import clear_history, load_runs, staleness, write_reports, compare
 
-_COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts")
+_COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts", "slides")
 _CHOICES_LINE = re.compile(r'^\{[\w,]+\}$')
 # Generico -- qualquer `-x`/`--algo`, nao so' `-h`/`--help`/`--version` como antes:
 # cada subcomando tem seu proprio conjunto de flags (`--prompt`, `--spec`, `--base`...)
@@ -392,6 +393,11 @@ def build_parser():
     manual.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                         help=f"idioma dos títulos do manual: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as falas saem como no roteiro")
 
+    slides = sub.add_parser("slides", help="monta o esqueleto dos slides de um módulo em .sentry/slides/ a partir do roteiro, só texto, sem agente")
+    slides.add_argument("module", help="nome do módulo; o roteiro é .sentry/training/<modulo>.json e os slides ficam em .sentry/slides/<modulo>.md")
+    slides.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
+                        help=f"idioma dos rótulos do esqueleto: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as falas saem como no roteiro")
+
     prompts = sub.add_parser("prompts", help="copia o template de prompt do promo ou do training para .sentry/prompts/, para você sobrescrever")
     prompts.add_argument("acao", choices=["eject"], help="eject: copia o template padrão do tipo; nunca sobrescreve um arquivo que já existe")
     prompts.add_argument("tipo", help=f"o tipo de template: {', '.join(TIPOS_DE_PROMPT)}")
@@ -475,6 +481,7 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
     errors += validar_roteiros_declarados(root)
     errors += validar_brand(root)
     errors += validar_templates_do_projeto(root)
+    errors += validar_slides(root)
     missing = missing_classes(document.fields, document.cases, catalog, not_applicable=document.not_applicable)
     unknown = unknown_field_types(document.fields, catalog)
     if parser is not None and parser._wordmark:
@@ -662,6 +669,20 @@ def _training(root: Path, args, *, parser: argparse.ArgumentParser | None = None
         return EXIT_INFRA
     print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} vídeo de treinamento de {args.module} ({args.lang}) em "
           f"{destino.relative_to(root).as_posix()}")
+    return EXIT_OK
+
+def _slides(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
+    """Cria o esqueleto dos slides do módulo, ou atualiza só o bloco de passos dele: só texto, sem agente."""
+    try:
+        arquivo, criado = sincronizar_slides(root, args.module, args.lang)
+    except ValueError as error:
+        _print_app_error(str(error), parser=parser)
+        return EXIT_INFRA
+    print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} slides de {args.module} {'criados' if criado else 'atualizados'} em "
+          f"{arquivo.relative_to(root).as_posix()}")
+    faltam = tokens_ausentes_para_slides(root)
+    if faltam:
+        print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} faltam em .sentry/brand.md, obrigatórios para renderizar: {', '.join(faltam)}")
     return EXIT_OK
 
 def _prompts(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
@@ -945,6 +966,8 @@ def main(argv=None):
         return _training(root, args, parser=parser._subcommands.choices["training"])
     elif args.command == "manual":
         return _manual(root, args, parser=parser._subcommands.choices["manual"])
+    elif args.command == "slides":
+        return _slides(root, args, parser=parser._subcommands.choices["slides"])
     elif args.command == "prompts":
         return _prompts(root, args, parser=parser._subcommands.choices["prompts"])
     elif args.command == "status":
