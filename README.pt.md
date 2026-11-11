@@ -18,7 +18,7 @@ Markdown é a fonte da intenção: a CLI parseia e valida `CASES.md` e `PROMPT.m
 - **O agente de IA declara intenção** — escreve o `CASES.md`: requisito, camada, tipo, prioridade, entrada, resultado esperado.
 - **O Sentry mede a realidade** — decide status, teste associado, evidência e veredito.
 
-O agente nunca escreve status. O Sentry nunca chama um modelo para chegar ao veredito. É isso que torna o veredito auditável e reproduzível. Os comandos de vídeo opcionais (`promo` e `training`) são a exceção: entregam o trabalho ao agente, que gasta tokens, e nunca mexem no veredito.
+O agente nunca escreve status. O Sentry nunca chama um modelo para chegar ao veredito. É isso que torna o veredito auditável e reproduzível. Os comandos de vídeo opcionais (`promo` e `training`) são a exceção: entregam o trabalho ao agente, que gasta tokens, e nunca mexem no veredito. O `slides --render` funciona do mesmo jeito, para os slides.
 
 ## Instalação
 
@@ -78,7 +78,7 @@ Código de saída `0` em sucesso; veja a tabela de códigos adiante.
 
 | Comando                                                   | O que faz                                                                                                                                                                                                                                                                                                                                         |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sentry init [--install] [--skills-dir PASTA]`            | Prepara o repositório: `.sentry/`, `sentry.toml`, `.gitignore` (em blocos com comentário; os roteiros do `training` e as seções do manual ficam fora do Git), guia de agente e skills. Com `--install`, instala as dependências ausentes. `--skills-dir` (repetível) escolhe a(s) pasta(s) da skill `sentry-cases` e as registra em `[init] skills_dirs`; recusa pasta insegura (absoluta ou com `..`) e recusa sobrescrever o que o `sentry.toml` já declara.                                                                                                                                                                                                       |
+| `sentry init [--install] [--skills-dir PASTA] [--app-url URL]`            | Prepara o repositório: `.sentry/`, `sentry.toml`, `.gitignore` (em blocos com comentário; os roteiros do `training` e as seções do manual ficam fora do Git), guia de agente e skills. Com `--install`, instala as dependências ausentes. `--skills-dir` (repetível) escolhe a(s) pasta(s) da skill `sentry-cases` e as registra em `[init] skills_dirs`; recusa pasta insegura (absoluta ou com `..`) e recusa sobrescrever o que o `sentry.toml` já declara. Também cria o `.sentry/brand.md` (versionado), a identidade do projeto; com `--app-url <url>` lê o app no ar (nome, cores, fontes, logo) e preenche só os tokens vazios, sem nunca sobrescrever um valor escrito, e não cria nada se o app não responder. |
 | `sentry new <nome> [--prompt "..."] [--json]`             | Cria a pasta da spec com slug derivado do nome. `--json` emite template, vocabulário aceito e classes cobradas, para o agente consumir.                                                                                                                                                                                                           |
 | `sentry check [<slug>\|all]`                              | Valida `CASES.md`: estrutura, vocabulário e cobrança de classes de equivalência. `all` valida todas as specs juntas.                                                                                                                                                                                                                              |
 | `sentry run [--spec <slug>\|all] [--run-tests]`           | Executa a análise e persiste. Sem `--run-tests` roda no modo instantâneo: nenhuma suíte é executada e a cobertura é a da última execução completa, carimbada como tal. Com `--run-tests`, uma execução completa cuja entrada não mudou volta do cache. Sem `--spec` e sem nenhum `CASES.md`, mede o que não depende de spec em vez de exigir uma. |
@@ -112,6 +112,29 @@ Uma execução completa reusa a anterior quando nada que importa mudou. A chave 
 O `sentry context --json` é a outra metade do loop: o agente para de ler o código e passa a ler o que não tem evidência. Chaves: `summary`, `uncovered_lines`, `uncovered_error_paths`, `failing_tests`, `scenarios_without_tests`, `missing_equivalence_classes`, `orphan_markers`, `limitations`.
 
 Toda chave sempre existe, vazia quando não há nada — chave ausente seria ambígua entre "nada a fazer" e "o Sentry não olhou". Nada ali é recalculado: cada lacuna já foi decidida por quem tinha o dado, e o payload só a recorta, então ele nunca pode discordar do relatório.
+
+## Apresentações: uma identidade só
+
+`promo`, `training`, `manual` e `slides` são as saídas de apresentação do Sentry. Elas dividem uma identidade, para que os vídeos, o manual e os slides de um projeto pareçam a própria aplicação, e não o que o agente imaginou naquele dia.
+
+O **`.sentry/brand.md`** é essa identidade. Os tokens ficam num bloco `---` no topo, uma `chave: valor` por linha (as chaves são em português, como o resto do projeto); abaixo dele vai a prosa sobre tom e o que evitar, que o Sentry nunca toca. O arquivo é versionado no Git.
+
+| Token | O que é |
+|---|---|
+| `nome`, `logo`, `idioma` | o nome do produto, o logo (URL ou caminho do projeto, PNG ou JPEG) e o idioma padrão (`pt` ou `en`) |
+| `cor_fundo`, `cor_texto`, `cor_acento` | as cores de fundo, de texto e de destaque, em `#RGB` ou `#RRGGBB` |
+| `cor_info`, `cor_sucesso`, `cor_atencao` | as cores dos avisos do manual |
+| `fonte_titulo`, `fonte_corpo` | as famílias tipográficas dos títulos e do corpo |
+| `limite_palavras` | palavras por frase de procedimento (padrão 20) |
+| `evitar` | termos que o projeto proíbe, separados por vírgula, além da lista padrão |
+
+- O `sentry init` cria o arquivo com todos os tokens vazios. O `sentry init --app-url <url>` lê o app no ar (nome, cores, fontes, logo) e preenche só os tokens vazios, sem nunca sobrescrever um valor que você escreveu; se o app não responder, nada é criado.
+- O `sentry check` valida o que está preenchido (cor que não é hex, chave desconhecida e valor vazio entre aspas são erros) e não exige token ausente. Os cinco que os slides usam (`cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo`, `fonte_corpo`) só são exigidos havendo um deck em `.sentry/slides/`.
+- **Onde é lido.** `promo`, `training` e `slides` põem os tokens preenchidos e a prosa no prompt do agente, e recusam um `brand.md` inválido antes de acionar o agente. O cursor do `training` usa `cor_acento` (sem ela, a cor que o app declara; sem ela, branco). O `manual` usa `nome`, `cor_acento`, `logo` e as cores de aviso do brand no lugar do que o app declara, e com `nome` e `cor_acento` preenchidos nem lê o app. As fontes chegam só aos prompts e aos slides: o PDF mantém as fontes que o fpdf2 embute.
+
+**Templates de prompt.** Os prompts do `promo` (`promo.pt.md`, `promo.en.md`), do `training` e dos `slides` são templates Markdown com `{{variáveis}}`, no pacote. O `sentry prompts eject <tipo>` copia um para `.sentry/prompts/`, onde você o edita, e o Sentry usa o arquivo do projeto se ele existir. O `sentry check` recusa variável desconhecida, variável obrigatória ausente e nome de arquivo desconhecido. `{{brand}}`, `{{insumo}}` (o briefing opcional de `.sentry/promo.md`) e `{{estilo}}` são opcionais e já trazem a própria quebra de linha.
+
+**Estilo de texto.** Texto genérico de IA e frases longas, com várias ações, pioram o mesmo texto no vídeo, no manual e nos slides. Por isso o `sentry check` avisa, sem nunca reprovar, sobre as falas dos roteiros e o texto escrito à mão das seções do manual e dos slides: palavras e frases de enchimento ("robusto", "vale ressaltar"), o padrão "não é X, é Y", gerundismo, mais de um travessão no mesmo parágrafo e os termos de `evitar`. Nas falas vale ainda o modo procedimento: frase acima de `limite_palavras` e mais de uma ação por frase. As listas são em português e ficam de fora com `idioma: en`. Os prompts levam as mesmas regras num bloco `{{estilo}}`: o `promo` recebe só a parte contra texto genérico, e o `training` e os `slides` também o modo procedimento.
 
 ## Custo
 

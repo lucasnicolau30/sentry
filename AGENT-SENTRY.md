@@ -174,10 +174,11 @@ genérico: roda, mas não mede.
 
 ## Outros comandos
 
-- `sentry init [--install] [--skills-dir PASTA]` — prepara o projeto (uma vez só; `sentry new`
+- `sentry init [--install] [--skills-dir PASTA] [--app-url URL]` — prepara o projeto (uma vez só; `sentry new`
   já chama isso implicitamente). Idempotente. A skill `sentry-cases` vai para a(s) pasta(s)
   de `[init] skills_dirs` no `sentry.toml` (padrão `.claude/skills`); `--skills-dir` escolhe
-  outra e a registra lá.
+  outra e a registra lá. Também cria `.sentry/brand.md` (a identidade do projeto, versionada) sem sobrescrever;
+  com `--app-url`, lê o app no ar e preenche só os tokens vazios (veja "Identidade e estilo de texto").
 - `sentry report` — reexibe o último relatório sem rodar nada de novo.
 - `sentry history` — lista execuções e compara as duas últimas: cobertura,
   testes, achados novos, resolvidos e persistentes.
@@ -285,6 +286,23 @@ genérico: roda, mas não mede.
   do topo com `modulo`, um `# Título`, `## Título` não vazio, bloco de passos fechado) e, havendo slides, recusa um `.sentry/brand.md` sem os cinco
   tokens obrigatórios; o texto escrito à mão passa pelo estilo de texto (aviso). `--lang` define os rótulos e o idioma dos slides. Os arquivos de
   `.sentry/slides/` são versionados.
+
+## Identidade e estilo de texto
+
+O vídeo, o manual e os slides do projeto seguem a identidade do app, que mora em `.sentry/brand.md` (versionado). O `sentry init` cria o arquivo com os tokens vazios; `sentry init --app-url <url>` lê o app no ar (nome, cores, fontes, logo) e preenche só os vazios, sem sobrescrever o que o dev escreveu. O que a leitura não achar, escreva à mão no bloco `---` do topo, uma `chave: valor` por linha:
+
+- `nome`, `logo` (URL ou caminho do projeto, PNG ou JPEG), `idioma` (`pt` ou `en`);
+- `cor_fundo`, `cor_texto`, `cor_acento` (`#RGB` ou `#RRGGBB`) e `cor_info`, `cor_sucesso`, `cor_atencao` (as cores dos avisos do manual);
+- `fonte_titulo`, `fonte_corpo`;
+- `limite_palavras` (palavras por frase de procedimento; padrão 20) e `evitar` (termos que o projeto proíbe, separados por vírgula).
+
+Abaixo do bloco vai a prosa de direção (tom de voz, o que evitar, glossário), que o Sentry nunca toca. O `sentry check` só valida o que está preenchido (cor que não é hex, chave desconhecida e valor vazio entre aspas são erros) e não exige token ausente; os cinco que os slides usam (`cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo`, `fonte_corpo`) só são exigidos havendo slides em `.sentry/slides/`.
+
+O `promo`, o `training` e os `slides` põem os tokens preenchidos e a prosa no prompt do agente e recusam um `brand.md` inválido antes de acioná-lo. O cursor do `training` usa `cor_acento` (sem ela, a cor que o app declara; sem ela, branco). O `manual` usa `nome`, `cor_acento`, `logo` e as cores de aviso do brand no lugar do que o app declara, e com `nome` e `cor_acento` preenchidos nem lê o app; as fontes não mudam o PDF.
+
+Os prompts do `promo` (`promo.pt.md`, `promo.en.md`), do `training` e dos `slides` são templates Markdown com variáveis `{{nome}}`, no pacote. `sentry prompts eject <tipo>` copia um para `.sentry/prompts/`, onde o projeto o edita. O briefing opcional do promo fica em `.sentry/promo.md`.
+
+Ao escrever falas de roteiro e o texto de seções do manual e de slides, siga o estilo de texto: voz direta, nada de enchimento ("robusto", "poderoso", "solução completa", "vale ressaltar", "não é X, é Y", gerundismo) e um termo para cada coisa. Nas falas, o modo procedimento: comece pelo verbo no imperativo, uma ação por frase, até `limite_palavras` palavras. O `sentry check` avisa (nunca reprova) sobre isso, com `arquivo (passo N)` ou `arquivo:linha`: corrija os avisos que apontarem texto genérico, frase longa ou duas ações na mesma frase. Com `idioma: en` no brand o texto não é verificado, porque as listas são em português.
 
 ## Limites
 

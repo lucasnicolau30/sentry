@@ -2224,6 +2224,7 @@ const videosSectionsByLang = {
     { id: "agente", label: "Qual agente roda o brag" },
     { id: "promo", label: "sentry promo" },
     { id: "training", label: "sentry training" },
+    { id: "identidade", label: "Identidade, texto e slides" },
     { id: "onde-ficam", label: "Onde ficam os arquivos" },
     { id: "alterar", label: "Como alterar um vídeo" },
   ],
@@ -2232,6 +2233,7 @@ const videosSectionsByLang = {
     { id: "agente", label: "Which agent runs the brag" },
     { id: "promo", label: "sentry promo" },
     { id: "training", label: "sentry training" },
+    { id: "identidade", label: "Identity, text and slides" },
     { id: "onde-ficam", label: "Where the files live" },
     { id: "alterar", label: "How to change a video" },
   ],
@@ -2565,6 +2567,58 @@ function VideosContent({
           </Reveal>
 
           <Reveal>
+            <h2 id="identidade" className={heading}>
+              {t("Identidade, texto e slides", "Identity, text and slides")}
+            </h2>
+            <p className={paragraph}>
+              {lang === "pt" ? (
+                <>
+                  Os vídeos, o manual e os slides seguem a identidade do app, que
+                  mora em <W>.sentry/brand.md</W>: cores, fontes, logo, idioma e
+                  o limite de palavras por frase. O <W>sentry init --app-url</W>{" "}
+                  lê o app no ar e preenche só os tokens vazios, e o{" "}
+                  <W>sentry check</W> valida o que está preenchido. O{" "}
+                  <W>sentry slides</W> monta o esqueleto dos slides a partir do
+                  mesmo roteiro; com <W>--render</W>, o agente monta o HTML com
+                  as cores e as fontes do brand e o Sentry exporta o PDF. Os
+                  prompts são templates em Markdown, que você sobrescreve com{" "}
+                  <W>sentry prompts eject</W>.
+                </>
+              ) : (
+                <>
+                  The videos, the manual and the slides follow the app's
+                  identity, which lives in <W>.sentry/brand.md</W>: colors,
+                  fonts, logo, language and the word limit per sentence.{" "}
+                  <W>sentry init --app-url</W> reads the running app and fills
+                  only the empty tokens, and <W>sentry check</W> validates what
+                  is filled. <W>sentry slides</W> builds the slide skeleton from
+                  the same script; with <W>--render</W>, the agent builds the
+                  HTML with the brand's colors and fonts and Sentry exports the
+                  PDF. The prompts are Markdown templates, which you override
+                  with <W>sentry prompts eject</W>.
+                </>
+              )}
+            </p>
+            <p className="mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              {lang === "pt" ? (
+                <>
+                  O texto também é padronizado: o <W>sentry check</W> avisa, sem
+                  nunca reprovar, sobre enchimento ("robusto", "vale ressaltar",
+                  "não é X, é Y"), sobre frases acima do limite e sobre mais de
+                  uma ação por frase nas falas dos roteiros.
+                </>
+              ) : (
+                <>
+                  The text is standardized too: <W>sentry check</W> warns, and
+                  never fails, about filler ("robusto", "vale ressaltar", "não é
+                  X, é Y"), sentences above the limit and more than one action
+                  per sentence in the scripts' lines.
+                </>
+              )}
+            </p>
+          </Reveal>
+
+          <Reveal>
             <h2 id="onde-ficam" className={heading}>
               {t("Onde ficam os arquivos", "Where the files live")}
             </h2>
@@ -2675,13 +2729,15 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
   pt: [
     {
       icon: <TerminalIcon />,
-      command: "sentry init [--install] [--skills-dir PASTA]",
+      command: "sentry init [--install] [--skills-dir PASTA] [--app-url URL]",
       description: (
         <>
           Prepara o repositório: <W>.sentry/</W>, <W>sentry.toml</W>,{" "}
           <W>.gitignore</W>, guia de agente e skills. Com <W>--install</W>,
           instala dependências ausentes. Com <W>--skills-dir</W> (repetível),
           escolhe a pasta da skill e a registra em <W>[init] skills_dirs</W>.
+          Também cria <W>.sentry/brand.md</W>, a identidade do projeto; com{" "}
+          <W>--app-url</W>, lê o app no ar e preenche só os tokens vazios.
         </>
       ),
     },
@@ -2865,13 +2921,16 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
   en: [
     {
       icon: <TerminalIcon />,
-      command: "sentry init [--install] [--skills-dir DIR]",
+      command: "sentry init [--install] [--skills-dir DIR] [--app-url URL]",
       description: (
         <>
           Prepares the repository: <W>.sentry/</W>, <W>sentry.toml</W>,{" "}
           <W>.gitignore</W>, agent guide and skills. With <W>--install</W>,
           installs missing dependencies. With <W>--skills-dir</W> (repeatable),
           picks the skill folder and records it in <W>[init] skills_dirs</W>.
+          It also creates <W>.sentry/brand.md</W>, the project's identity; with{" "}
+          <W>--app-url</W>, it reads the running app and fills only the empty
+          tokens.
         </>
       ),
     },
