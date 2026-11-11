@@ -18,6 +18,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from . import brand as brand_md
 from . import prompts
 from .promo import (
     PASTA_DE_MIDIA, SAIDA_DO_BRAG, _detalhe, acionar_brag, checar_dependencias, validar_idioma)
@@ -217,19 +218,19 @@ def app_responde(base: str, timeout: float = 5) -> None:
 
 
 # O vídeo do Playwright não desenha o mouse: o cursor e a onda do clique vivem na própria página.
-CURSOR_JS = """
+CURSOR_MODELO = """
 (() => {
   const montar = () => {
     if (document.getElementById("__cur")) return;
     const cur = document.createElement("div");
     cur.id = "__cur";
     cur.style.cssText = "position:fixed;left:-50px;top:-50px;z-index:2147483647;pointer-events:none;width:30px;height:30px;transform:translate(-4px,-3px);filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))";
-    cur.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.5L9 19z" fill="#39ff14" stroke="#021002" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    cur.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.5L9 19z" fill="__COR__" stroke="__CONTORNO__" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     document.documentElement.appendChild(cur);
     addEventListener("mousemove", (e) => { cur.style.left = e.clientX + "px"; cur.style.top = e.clientY + "px"; }, true);
     addEventListener("mousedown", (e) => {
       const r = document.createElement("div");
-      r.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #39ff14;z-index:2147483646;pointer-events:none;opacity:.9;transition:transform .55s ease-out,opacity .55s ease-out`;
+      r.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid __COR__;z-index:2147483646;pointer-events:none;opacity:.9;transition:transform .55s ease-out,opacity .55s ease-out`;
       document.documentElement.appendChild(r);
       requestAnimationFrame(() => { r.style.transform = "scale(4)"; r.style.opacity = "0"; });
       setTimeout(() => r.remove(), 700);
@@ -238,6 +239,53 @@ CURSOR_JS = """
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", montar); else montar();
 })();
 """
+
+COR_NEUTRA_DO_CURSOR = "#ffffff"
+CONTORNO_ESCURO, CONTORNO_CLARO = "#0b0b0b", "#ffffff"
+
+
+def _luminosidade(cor: str) -> float:
+    r, g, b = brand_md.rgb(cor)
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255
+
+
+def contorno_do_cursor(cor: str) -> str:
+    """Escuro sobre uma cor clara, claro sobre uma escura: o cursor continua visível em qualquer fundo."""
+    return CONTORNO_ESCURO if _luminosidade(cor) > 0.5 else CONTORNO_CLARO
+
+
+def cursor_js(cor: str) -> str:
+    """O script do cursor e da onda do clique, na cor dada (`#RGB` ou `#RRGGBB`)."""
+    cor = brand_md.normalizar_cor(cor)
+    return CURSOR_MODELO.replace("__COR__", cor).replace("__CONTORNO__", contorno_do_cursor(cor))
+
+
+def cor_do_cursor(root: Path, ler_cor_do_app=None) -> str:
+    """A cor do cursor: o `cor_acento` do brand.md; sem ele, a que o app declara; sem ela, um neutro.
+
+    O cursor é cosmético: uma leitura do app que falha deixa o neutro, nunca para a gravação.
+    """
+    atual = brand_md.carregar(root)
+    if atual is not None and atual.tokens.get("cor_acento"):
+        return brand_md.normalizar_cor(atual.tokens["cor_acento"])
+    try:
+        lida = ler_cor_do_app() if ler_cor_do_app else None
+    except Exception:
+        lida = None
+    return brand_md.normalizar_cor(lida) if lida else COR_NEUTRA_DO_CURSOR
+
+
+def _cor_que_o_app_declara(navegador, base: str) -> str | None:
+    """Abre a página de `base` num contexto à parte, sem vídeo, e lê a cor de acento que ela declara."""
+    from . import manual
+    contexto = navegador.new_context(viewport=VIEWPORT)
+    try:
+        pagina = contexto.new_page()
+        pagina.goto(base, wait_until="networkidle")
+        cor = pagina.evaluate(manual.IDENTIDADE_JS).get("cor")
+    finally:
+        contexto.close()
+    return "#{:02x}{:02x}{:02x}".format(*cor) if cor else None
 
 
 def _traduzir_erro(erro: Exception, base: str) -> str:
@@ -298,9 +346,10 @@ def gravar(root: Path, roteiro: dict, destino: Path, *, timeout_ms: int = TEMPO_
         with sync_playwright() as playwright:
             navegador = playwright.chromium.launch()
             try:
+                cor = cor_do_cursor(root, lambda: _cor_que_o_app_declara(navegador, base))
                 contexto = navegador.new_context(viewport=VIEWPORT, record_video_dir=str(bruto),
                                                  record_video_size=VIEWPORT)
-                contexto.add_init_script(CURSOR_JS)
+                contexto.add_init_script(cursor_js(cor))
                 page = contexto.new_page()
                 t0 = time.monotonic()
                 page.goto(base, wait_until="networkidle")

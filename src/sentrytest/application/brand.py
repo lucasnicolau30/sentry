@@ -174,6 +174,17 @@ def carregar(root: Path) -> Brand | None:
     return ler(caminho.read_bytes().decode("utf-8"))
 
 
+def normalizar_cor(valor: str) -> str:
+    """`#RGB` ou `#RRGGBB`, em qualquer caixa, como `#rrggbb` minúsculo."""
+    cor = valor.strip().lower()
+    return "#" + "".join(digito * 2 for digito in cor[1:]) if len(cor) == 4 else cor
+
+
+def rgb(valor: str) -> tuple[int, int, int]:
+    cor = normalizar_cor(valor)
+    return int(cor[1:3], 16), int(cor[3:5], 16), int(cor[5:7], 16)
+
+
 def tokens_ausentes_para_slides(brand: Brand | None) -> list[str]:
     """Os tokens obrigatórios dos slides que faltam (ou sem valor), na ordem de `OBRIGATORIOS_DOS_SLIDES`."""
     tokens = brand.tokens if brand else {}

@@ -10,7 +10,7 @@ import re
 import struct
 import urllib.request
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from io import BytesIO
 from pathlib import Path
@@ -20,6 +20,7 @@ from fpdf import FPDF
 from fpdf.enums import Align
 
 from ..adapters.toml_config import load_config
+from . import brand as brand_md
 from . import manual_md, training
 from .promo import IDIOMA_PADRAO, validar_idioma
 
@@ -121,11 +122,17 @@ IDENTIDADE_JS = """
 """
 
 
+def _avisos_fixos() -> dict:
+    return {tipo: dict(cores) for tipo, cores in AVISOS.items()}
+
+
 @dataclass
 class Identidade:
     nome: str
     cor: tuple[int, int, int] = COR_PADRAO
     logo: bytes | None = None
+    # As cores de cada tipo de aviso: as fixas, até o `brand.md` declarar `cor_info`, `cor_sucesso` ou `cor_atencao`.
+    avisos: dict = field(default_factory=_avisos_fixos)
 
 
 def _baixar_logo(url: str) -> bytes | None:
@@ -145,6 +152,47 @@ def _identidade(pagina, base: str) -> Identidade:
     return Identidade(nome=lida.get("nome") or urlparse(base).hostname or base,
                       cor=tuple(lida["cor"]) if lida.get("cor") else COR_PADRAO,
                       logo=_baixar_logo(lida.get("logo") or ""))
+
+
+def _logo_do_brand(root: Path, valor: str) -> bytes | None:
+    """O logo do `brand.md`: um endereço http(s) ou um caminho do projeto. Enfeite, como o do app: PNG ou JPEG até
+    `LIMITE_DO_LOGO`; arquivo que falta, ou de outro formato, deixa o manual sem logo."""
+    if valor.startswith(("http://", "https://")):
+        return _baixar_logo(valor)
+    try:
+        dados = (root / valor).read_bytes()
+    except OSError:
+        return None
+    return dados if len(dados) <= LIMITE_DO_LOGO and dados.startswith(_FORMATOS_DE_LOGO) else None
+
+
+def _avisos_do_brand(tokens: dict) -> dict:
+    """As cores fixas dos avisos, trocadas pelas que o `brand.md` declara; o fundo é a cor diluída no branco."""
+    avisos = _avisos_fixos()
+    for tipo, chave in (("info", "cor_info"), ("sucesso", "cor_sucesso"), ("atencao", "cor_atencao")):
+        if tokens.get(chave):
+            cor = brand_md.rgb(tokens[chave])
+            avisos[tipo] = {"cor": cor, "fundo": tom_claro(cor, 0.1)}
+    return avisos
+
+
+def identidade_do_projeto(root: Path, roteiro: dict, ler=None) -> Identidade:
+    """A identidade do manual: o `brand.md` vence; o que ele não declara vem da página de `base` do app.
+
+    Com `nome` e `cor_acento` no brand o app não é lido, e portanto não precisa estar no ar nem exige o Playwright.
+    As fontes do brand ficam de fora: o PDF usa as fontes que o fpdf2 embute.
+    """
+    atual = brand_md.carregar(root)
+    tokens = atual.tokens if atual else {}
+    lida = None
+    if not (tokens.get("nome") and tokens.get("cor_acento")):
+        training.garantir_playwright()
+        training.app_responde(roteiro["base"])
+        lida = (ler or ler_identidade)(roteiro)
+    logo = _logo_do_brand(root, tokens["logo"]) if tokens.get("logo") else (lida.logo if lida else None)
+    return Identidade(nome=tokens.get("nome") or lida.nome,
+                      cor=brand_md.rgb(tokens["cor_acento"]) if tokens.get("cor_acento") else lida.cor,
+                      logo=logo, avisos=_avisos_do_brand(tokens))
 
 
 def _luminosidade(cor: tuple[int, int, int]) -> float:
@@ -509,7 +557,7 @@ def _paragrafo(pdf: ManualPDF, texto: str) -> None:
 
 def _icone_do_aviso(pdf: ManualPDF, tipo: str, x: float, y: float) -> None:
     """O ícone do aviso, desenhado: um círculo na cor do tipo com um "i", um visto ou um "!" dentro."""
-    cor, centro_x, centro_y = AVISOS[tipo]["cor"], x + DIAMETRO_DO_ICONE / 2, y + DIAMETRO_DO_ICONE / 2
+    cor, centro_x, centro_y = pdf.identidade.avisos[tipo]["cor"], x + DIAMETRO_DO_ICONE / 2, y + DIAMETRO_DO_ICONE / 2
     pdf.set_fill_color(*cor)
     pdf.ellipse(x, y, DIAMETRO_DO_ICONE, DIAMETRO_DO_ICONE, style="F")
     if tipo == "sucesso":
@@ -532,7 +580,7 @@ def _barra_lateral(pdf: ManualPDF, x: float, y: float, largura: float, altura: f
 
 def _aviso(pdf: ManualPDF, tipo: str, titulo: str, texto: str) -> None:
     """Um aviso: caixa na cor do tipo com o ícone, o título em maiúsculas e o texto."""
-    cores, largura = AVISOS[tipo], pdf.w - pdf.l_margin - pdf.r_margin
+    cores, largura = pdf.identidade.avisos[tipo], pdf.w - pdf.l_margin - pdf.r_margin
     miolo = largura - RECUO_DO_AVISO - 5
     pdf.set_font("Helvetica", "", TAMANHO_CORPO)
     altura = max(RESPIRO_DO_CARTAO * 2 + DIAMETRO_DO_ICONE,
@@ -688,6 +736,9 @@ def gerar_manual(root: Path, modulo: str | None = None, idioma: str = IDIOMA_PAD
     testado antes do Playwright, para o erro dizer "suba o app" em vez de um net::ERR_CONNECTION_REFUSED.
     """
     validar_idioma(idioma)
+    erros_do_brand = brand_md.validar_brand(root)  # antes de ler o app e de mexer nas seções
+    if erros_do_brand:
+        raise ValueError("; ".join(erros_do_brand))
     arquivo, criada = manual_md.sincronizar(root, modulo) if modulo is not None else (None, False)
     if modulo is None:
         for secao in manual_md.listar_secoes(root):
@@ -701,9 +752,7 @@ def gerar_manual(root: Path, modulo: str | None = None, idioma: str = IDIOMA_PAD
         raise ValueError("nenhuma seção tem roteiro em .sentry/training/: o nome, a cor e a logo do app vêm "
                          "da página de `base` do roteiro de uma seção")
     roteiro = training.carregar_roteiro(root, com_roteiro[0].modulo)
-    training.garantir_playwright()
-    training.app_responde(roteiro["base"])
-    identidade = (ler_identidade_fn or ler_identidade)(roteiro)
+    identidade = identidade_do_projeto(root, roteiro, ler_identidade_fn)
     versao = str(load_config(root).get("manual", {}).get("versao", VERSAO_PADRAO))
     pdf = montar_pdf(conteudo(secoes, idioma, identidade, versao=versao), root / PASTA_DE_MANUAIS / f"manual-{idioma}.pdf")
     return Resultado(pdf=pdf, secao=arquivo, criada=criada)
