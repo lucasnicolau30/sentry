@@ -402,3 +402,15 @@ def test_video_que_nao_e_tabela_nao_declara_agente():
     assert promo.agente_declarado({}) is None
     assert promo.agente_declarado({"video": "texto"}) is None
     assert promo.agente_declarado({"video": {"agente": ["a", "{prompt}"]}}) == ["a", "{prompt}"]
+
+
+# cenario: brand.md invalido recusa o promo antes de acionar o agente
+def test_brand_md_invalido_recusa_o_promo_antes_de_acionar_o_agente(ambiente, capsys):
+    brand = ambiente["projeto"] / ".sentry" / "brand.md"
+    brand.parent.mkdir(parents=True, exist_ok=True)
+    brand.write_text("---\ncor_acento: verde\n---\n", encoding="utf-8")
+    assert cli.main(["promo"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert ".sentry/brand.md" in saida and "cor_acento" in saida
+    assert ambiente["chamadas"] == []
+    assert not (ambiente["projeto"] / ".sentry" / "video").exists()

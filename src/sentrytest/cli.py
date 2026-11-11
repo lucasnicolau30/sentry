@@ -30,11 +30,12 @@ from .application.archive import (
 from .application.formatting import format_instant
 from .application.promo import IDIOMA_PADRAO, IDIOMAS, agente_declarado, gerar_promo
 from .application.brand import ler_identidade_do_app, preencher_arquivo, validar_brand
+from .application.prompts import TIPOS as TIPOS_DE_PROMPT, ejetar as ejetar_prompts, validar_templates_do_projeto
 from .application.manual import gerar_manual
 from .application.training import gerar_training, validar_roteiros_declarados
 from .application.reporting import clear_history, load_runs, staleness, write_reports, compare
 
-_COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual")
+_COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts")
 _CHOICES_LINE = re.compile(r'^\{[\w,]+\}$')
 # Generico -- qualquer `-x`/`--algo`, nao so' `-h`/`--help`/`--version` como antes:
 # cada subcomando tem seu proprio conjunto de flags (`--prompt`, `--spec`, `--base`...)
@@ -389,6 +390,10 @@ def build_parser():
     manual.add_argument("module", nargs="?", help="nome do módulo a criar ou atualizar no manual (roteiro .sentry/training/<modulo>.json); sem ele, atualiza os passos de todas as seções e refaz o PDF")
     manual.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                         help=f"idioma dos títulos do manual: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as falas saem como no roteiro")
+
+    prompts = sub.add_parser("prompts", help="copia o template de prompt do promo ou do training para .sentry/prompts/, para você sobrescrever")
+    prompts.add_argument("acao", choices=["eject"], help="eject: copia o template padrão do tipo; nunca sobrescreve um arquivo que já existe")
+    prompts.add_argument("tipo", help=f"o tipo de template: {', '.join(TIPOS_DE_PROMPT)}")
     return parser
 
 def instructions_payload():
@@ -468,6 +473,7 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
     errors = validate_document(document)
     errors += validar_roteiros_declarados(root)
     errors += validar_brand(root)
+    errors += validar_templates_do_projeto(root)
     missing = missing_classes(document.fields, document.cases, catalog, not_applicable=document.not_applicable)
     unknown = unknown_field_types(document.fields, catalog)
     if parser is not None and parser._wordmark:
@@ -652,6 +658,18 @@ def _training(root: Path, args, *, parser: argparse.ArgumentParser | None = None
         return EXIT_INFRA
     print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} vídeo de treinamento de {args.module} ({args.lang}) em "
           f"{destino.relative_to(root).as_posix()}")
+    return EXIT_OK
+
+def _prompts(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
+    """Ejeta o template padrão do tipo para `.sentry/prompts/`, onde o projeto o edita."""
+    try:
+        copiados = ejetar_prompts(root, args.tipo)
+    except ValueError as error:
+        _print_app_error(str(error), parser=parser)
+        return EXIT_INFRA
+    for caminho in copiados:
+        print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} {caminho.relative_to(root).as_posix()}")
+    print("Edite o arquivo para mudar o prompt; o `sentry check` valida as variáveis {{...}}.")
     return EXIT_OK
 
 def _manual(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
@@ -923,6 +941,8 @@ def main(argv=None):
         return _training(root, args, parser=parser._subcommands.choices["training"])
     elif args.command == "manual":
         return _manual(root, args, parser=parser._subcommands.choices["manual"])
+    elif args.command == "prompts":
+        return _prompts(root, args, parser=parser._subcommands.choices["prompts"])
     elif args.command == "status":
         # Sempre `--spec all`, sempre a suite completa, nunca o cache: e' a medicao
         # autoritativa do projeto inteiro, nao o loop rapido que `run`/`watch` sao.

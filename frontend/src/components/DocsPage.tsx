@@ -856,7 +856,8 @@ const firstStepsByLang: Record<"pt" | "en", Card[]> = {
           <span className="text-[var(--text-h)]">archive</span>,{" "}
           <span className="text-[var(--text-h)]">promo</span>,{" "}
           <span className="text-[var(--text-h)]">training</span>,{" "}
-          <span className="text-[var(--text-h)]">manual</span> e{" "}
+          <span className="text-[var(--text-h)]">manual</span>,{" "}
+          <span className="text-[var(--text-h)]">prompts</span> e{" "}
           <span className="text-[var(--text-h)]">clear</span>.
         </>
       ),
@@ -907,7 +908,8 @@ const firstStepsByLang: Record<"pt" | "en", Card[]> = {
           <span className="text-[var(--text-h)]">archive</span>,{" "}
           <span className="text-[var(--text-h)]">promo</span>,{" "}
           <span className="text-[var(--text-h)]">training</span>,{" "}
-          <span className="text-[var(--text-h)]">manual</span> and{" "}
+          <span className="text-[var(--text-h)]">manual</span>,{" "}
+          <span className="text-[var(--text-h)]">prompts</span> and{" "}
           <span className="text-[var(--text-h)]">clear</span>.
         </>
       ),
@@ -2828,6 +2830,19 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
         </>
       ),
     },
+    {
+      icon: <PenIcon />,
+      command: "sentry prompts eject <tipo>",
+      description: (
+        <>
+          Copia o template de prompt do <W>promo</W> ou do <W>training</W> para{" "}
+          <W>.sentry/prompts/</W>, onde você o edita. O Sentry usa o arquivo do
+          projeto se ele existir e o do pacote se não. Nunca sobrescreve um
+          arquivo que já existe, e o <W>sentry check</W> valida as variáveis
+          dos templates do projeto.
+        </>
+      ),
+    },
   ],
   en: [
     {
@@ -2987,6 +3002,19 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           <W>training</W> script or updates only its steps; without one, it
           updates every section and rebuilds the PDF. Text only: no video, no
           agent and no tokens spent. Details in the Videos tab.
+        </>
+      ),
+    },
+    {
+      icon: <PenIcon />,
+      command: "sentry prompts eject <type>",
+      description: (
+        <>
+          Copies the prompt template of <W>promo</W> or <W>training</W> to{" "}
+          <W>.sentry/prompts/</W>, where you edit it. Sentry uses the project's
+          file when it exists and the packaged one when it does not. It never
+          overwrites a file that already exists, and <W>sentry check</W>{" "}
+          validates the variables of the project's templates.
         </>
       ),
     },
@@ -3185,6 +3213,7 @@ const ALL_COMMANDS = [
   "promo",
   "training",
   "manual",
+  "prompts",
   "clear",
 ];
 
@@ -3230,7 +3259,7 @@ function CommandsContent({
             <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
-                  Quinze comandos, um ciclo só: declarar intenção, validar
+                  Dezesseis comandos, um ciclo só: declarar intenção, validar
                   estrutura, rodar com cobertura, revisar antes de commitar,
                   reler o veredito, comparar histórico e arquivar evidência
                   versionada. Cada um tem página própria abaixo, com sintaxe
@@ -3238,7 +3267,7 @@ function CommandsContent({
                 </>
               ) : (
                 <>
-                  Fifteen commands, one single cycle: declare intent, validate
+                  Sixteen commands, one single cycle: declare intent, validate
                   structure, run with coverage, review before committing, read
                   back the verdict, compare history and archive versioned
                   evidence. Each one gets its own entry below, with full syntax

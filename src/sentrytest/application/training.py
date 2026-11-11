@@ -18,6 +18,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from . import prompts
 from .promo import (
     PASTA_DE_MIDIA, SAIDA_DO_BRAG, _detalhe, acionar_brag, checar_dependencias, validar_idioma)
 
@@ -336,14 +337,14 @@ def montar_prompt(roteiro: dict, gravacao: dict, idioma: str, root: Path, saida:
     passos = [{"n": p["n"], "titulo": p["titulo"], "fala": p["fala"],
                "inicio_s": round(p["inicio"], 2), "fim_s": round(p["fim"], 2)}
               for p in gravacao["passos"]]
-    return (f"/brag Monte o vídeo de TREINAMENTO \"{roteiro['titulo']}\" a partir da gravação de tela "
-            f"já pronta em {webm.as_posix()} ({gravacao['duracao']:.1f} s, 1920x1080). Use essa "
-            "gravação como filmagem principal: não grave de novo nem altere o app. Ponha as legendas "
-            "numa faixa própria abaixo do quadro, para não taparem a tela, uma por passo, nos tempos "
-            "abaixo (em segundos a partir do início da gravação; 'fala' é o texto da legenda). "
-            f"Idioma de todo texto do vídeo: {IDIOMA_NO_PROMPT[idioma]}; traduza as falas se preciso. "
-            f"Salve o .mp4 final exatamente em {saida.as_posix()}.\n\nPassos:\n"
-            + json.dumps(passos, ensure_ascii=False, indent=2))
+    return prompts.montar(root, "training", {
+        "titulo": roteiro["titulo"],
+        "gravacao": webm.as_posix(),
+        "duracao": f"{gravacao['duracao']:.1f}",
+        "idioma": IDIOMA_NO_PROMPT[idioma],
+        "saida": saida.as_posix(),
+        "passos": json.dumps(passos, ensure_ascii=False, indent=2),
+    })
 
 
 def gerar_training(root: Path, modulo: str, idioma: str = "pt", *, agente=None, which=None, run=None,
@@ -355,6 +356,7 @@ def gerar_training(root: Path, modulo: str, idioma: str = "pt", *, agente=None, 
     """
     validar_idioma(idioma)
     roteiro = carregar_roteiro(root, modulo)
+    prompts.checar(root, "training")  # brand e template do projeto, antes de gravar e de gastar o agente
     acionado = checar_dependencias_training(root, agente=agente, which=which, home=home, run=run)
     app_responde(roteiro["base"])
     pasta = root / PASTA_DE_MIDIA / f"training-{modulo}"

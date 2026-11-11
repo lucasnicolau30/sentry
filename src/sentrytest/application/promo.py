@@ -33,14 +33,6 @@ EXEMPLO_DE_AGENTE = 'agente = ["meu-agente", "--rodar", "{prompt}"]'
 INSTALAR_BRAG = "/plugin marketplace add latent-spaces/brag  e depois  /plugin install brag@brag"
 INSTALAR_FFMPEG = "https://ffmpeg.org/download.html"
 
-PROMPTS = {
-    "pt": ("/brag Gere o vídeo promocional deste projeto em português do Brasil: todo texto na "
-           "tela e na copy em PT-BR. Salve o .mp4 final em brag-output/."),
-    "en": ("/brag Generate the promo video for this project in English: all on-screen text and "
-           "copy in English. Save the final .mp4 in brag-output/."),
-}
-
-
 class Agente(NamedTuple):
     """O comando que aciona o brag. `comando` ainda traz `{prompt}` no lugar do pedido."""
     comando: list[str]
@@ -247,7 +239,10 @@ def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=
 def gerar_promo(root: Path, idioma: str = IDIOMA_PADRAO, *, agente=None, which=None,
                 run=None, home: Path | None = None) -> Path:
     """Roda o brag e guarda o vídeo em `.sentry/video/promo-<idioma>.mp4`, com o resto da saída dele."""
+    from . import prompts  # aqui e não no topo: o `brand` importa este módulo
     validar_idioma(idioma)
+    # Brand e template do projeto são recusados antes de qualquer coisa: uma rodada do agente custa token.
+    prompts.checar(root, "promo")
     agente = checar_dependencias(root, agente=agente, which=which, home=home, run=run)
     destino = root / PASTA_DE_MIDIA / f"promo-{idioma}.mp4"
-    return acionar_brag(root, PROMPTS[idioma], destino, agente=agente, run=run)
+    return acionar_brag(root, prompts.montar(root, f"promo.{idioma}", {}, idioma), destino, agente=agente, run=run)

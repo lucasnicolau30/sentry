@@ -534,3 +534,14 @@ def test_training_roda_o_agente_declarado_no_sentry_toml(ambiente):
     assert "{prompt}" not in comando[2] and not comando[2].startswith("/brag")
     assert comando[2].startswith("Use a skill brag") and "TREINAMENTO" in comando[2]
     assert (ambiente["projeto"] / ".sentry" / "video" / "training-cadastro-pt.mp4").exists()
+
+
+# cenario: brand.md invalido recusa o training antes de gravar
+def test_brand_md_invalido_recusa_o_training_antes_de_gravar(ambiente, capsys):
+    brand = ambiente["projeto"] / ".sentry" / "brand.md"
+    brand.parent.mkdir(parents=True, exist_ok=True)
+    brand.write_text("---\ncor_acento: verde\n---\n", encoding="utf-8")
+    assert cli.main(["training", "cadastro"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert ".sentry/brand.md" in saida and "cor_acento" in saida
+    assert ambiente["gravacoes"] == [] and ambiente["chamadas"] == []

@@ -347,6 +347,13 @@ genérico: roda, mas não mede.
   roteiro não é executado. Para com erro claro e código 3 se o nome do módulo for inseguro, o roteiro
   faltar ou for inválido, o Markdown estiver torto (a mensagem traz `arquivo:linha`), o manual não tiver
   nenhuma seção ou nenhuma delas tiver roteiro, o idioma for desconhecido ou o app não responder. `--lang en` traduz só os textos fixos.
+- `sentry prompts eject <tipo>` — copia o template de prompt do `promo` (`promo.pt.md` e `promo.en.md`) ou do `training` (`training.md`) para
+  `.sentry/prompts/`, onde o projeto o edita. O Sentry usa o arquivo do projeto se ele existir e o do pacote se não, e nunca sobrescreve um
+  arquivo que já existe (apague-o para ejetar de novo). Só `{{nome}}` é variável: no `promo`, `{{brand}}` e `{{insumo}}` (opcionais); no
+  `training`, `{{titulo}}`, `{{gravacao}}`, `{{duracao}}`, `{{idioma}}`, `{{saida}}` e `{{passos}}` (obrigatórias) e `{{brand}}`. `{{brand}}` traz os
+  tokens preenchidos e a prosa de `.sentry/brand.md`; `{{insumo}}`, o briefing de `.sentry/promo.md`. O `sentry check` recusa, com `arquivo:linha`,
+  variável desconhecida, variável obrigatória ausente e arquivo de nome desconhecido em `.sentry/prompts/`. Um `brand.md` inválido recusa
+  `promo` e `training` antes de acionar o agente.
 
 ## Limites
 

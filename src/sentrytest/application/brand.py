@@ -38,6 +38,8 @@ DESCRICOES = {
     "fonte_corpo": "família tipográfica do texto corrido",
 }
 
+TITULO_DA_DIRECAO = "# Direção da identidade"
+_COMENTARIO_HTML = re.compile(r"<!--.*?-->", re.S)
 _HEX = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
 _INTEIRO = re.compile(r"-?\d+")
 _FRONT_MATTER = "---"
@@ -89,6 +91,12 @@ class Brand:
     corpo: str = ""
     entradas: list[Entrada] = field(default_factory=list)
     fim: int | None = None  # a linha (1 a partir do topo) do `---` que fecha o bloco; None sem bloco
+
+    @property
+    def prosa(self) -> str:
+        """A prosa de direção sem os comentários HTML e sem o título que o `init` põe: vazia no esqueleto."""
+        texto = _COMENTARIO_HTML.sub("", self.corpo)
+        return "\n".join(l for l in texto.splitlines() if l.strip() != TITULO_DA_DIRECAO).strip()
 
     @property
     def limite_palavras(self) -> int | None:
@@ -187,7 +195,7 @@ def esqueleto() -> str:
     linhas += [
         _FRONT_MATTER,
         "",
-        "# Direção da identidade",
+        TITULO_DA_DIRECAO,
         "",
         "<!-- Escreva aqui, em prosa, o tom de voz, o que evitar e o glossário: um termo por conceito. -->",
         "",
