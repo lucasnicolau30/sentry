@@ -5,13 +5,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useShake } from "../lib/useShake";
 import { menuItem, menuPanel } from "../lib/menuMotion";
-import logo from "../assets/sentry-icon.png";
-import wordmark from "../assets/sentry-wordmark.png";
+import ghost from "../assets/sentry-logo.png";
 
 const GlobeIcon = () => (
   <svg
-    width="17"
-    height="17"
+    width="23"
+    height="23"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -28,8 +27,8 @@ const GlobeIcon = () => (
 
 const DocsIcon = () => (
   <svg
-    width="17"
-    height="17"
+    width="23"
+    height="23"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -45,15 +44,6 @@ const DocsIcon = () => (
   </svg>
 );
 
-function DockUnderline() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute -bottom-0.5 left-1/2 h-px w-[calc(100%-0.75rem)] origin-left -translate-x-1/2 scale-x-0 bg-[var(--accent)] transition-transform duration-300 ease-out group-hover:scale-x-100"
-    />
-  );
-}
-
 function DockLanguageButton() {
   const { lang, toggle } = useLanguage();
   const current = lang === "pt" ? "PT" : "EN";
@@ -68,11 +58,12 @@ function DockLanguageButton() {
       }}
       animate={controls}
       aria-label="Toggle language"
-      className="group relative flex h-9 items-center gap-1.5 px-3 text-sm leading-none text-[var(--text)] transition-colors hover:text-[var(--accent)] cursor-pointer"
+      className="group flex h-11 items-center px-3.5 text-base leading-none text-[var(--text)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95 cursor-pointer"
     >
-      <GlobeIcon />
-      <span className="leading-none">{current}</span>
-      <DockUnderline />
+      <span className="relative flex items-center gap-2">
+        <GlobeIcon />
+        <span className="leading-none">{current}</span>
+      </span>
     </motion.button>
   );
 }
@@ -88,7 +79,7 @@ function DockGithubLink() {
       onClick={shake}
       animate={controls}
       aria-label="GitHub"
-      className="group relative flex h-9 w-9 items-center justify-center text-[var(--text)] transition-colors hover:text-[var(--accent)] cursor-pointer"
+      className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text)] transition-colors hover:text-[var(--accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
     >
       <svg
         stroke="currentColor"
@@ -97,11 +88,10 @@ function DockGithubLink() {
         strokeLinecap="round"
         strokeLinejoin="round"
         viewBox="0 0 24 24"
-        className="h-[22px] w-[22px] -translate-y-[2px]"
+        className="h-[28px] w-[28px] -translate-y-[2px]"
       >
         <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
       </svg>
-      <DockUnderline />
     </motion.a>
   );
 }
@@ -117,10 +107,9 @@ function DockPypiLink() {
       onClick={shake}
       animate={controls}
       aria-label="PyPI"
-      className="group relative flex h-9 w-9 items-center justify-center text-[var(--text)] transition-colors hover:text-[var(--accent)] cursor-pointer"
+      className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text)] transition-colors hover:text-[var(--accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
     >
-      <Package aria-hidden="true" className="h-[22px] w-[22px] -translate-y-[2px]" strokeWidth={1.8} />
-      <DockUnderline />
+      <Package aria-hidden="true" className="h-[28px] w-[28px] -translate-y-[2px]" strokeWidth={1.8} />
     </motion.a>
   );
 }
@@ -133,18 +122,15 @@ function DockDocsLink() {
       <Link
         to="/docs"
         onClick={shake}
-        className="group relative flex h-9 items-center gap-1.5 px-3 text-sm leading-none text-[var(--text)] transition-colors hover:text-[var(--accent)] cursor-pointer"
+        className="group flex h-11 items-center px-3.5 text-base leading-none text-[var(--text)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95 cursor-pointer"
       >
-        <DocsIcon />
-        <span className="leading-none">DOCS</span>
-        <DockUnderline />
+        <span className="relative flex items-center gap-2">
+          <DocsIcon />
+          <span className="leading-none">DOCS</span>
+          </span>
       </Link>
     </motion.div>
   );
-}
-
-function DockDivider() {
-  return <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border)]" />;
 }
 
 function DesktopNavDock() {
@@ -166,13 +152,24 @@ function DesktopNavDock() {
 
   return (
     <div className="flex items-center gap-1">
-      {items.map((item, index) => (
+      {items.map((item) => (
         <motion.div key={item.key} variants={menuItem} className="flex items-center gap-1">
-          {index > 0 && <DockDivider />}
           {item.node}
         </motion.div>
       ))}
     </div>
+  );
+}
+
+/** Logo: o fantasminha. Ao passar o mouse (no grupo da logo), ele inclina e cresce um pouco. O nome desliza para a direita (ver wordmark). */
+function SentryMark() {
+  return (
+    <img
+      src={ghost}
+      alt=""
+      aria-hidden="true"
+      className="h-9 w-9 shrink-0 rounded-[22%] object-cover transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:transform-none sm:h-[46px] sm:w-[46px]"
+    />
   );
 }
 
@@ -186,17 +183,17 @@ export function Nav() {
   }, [location.pathname]);
 
   return (
-    <header className="border-b border-[var(--border)] bg-[var(--bg)]">
+    <header className="bg-[var(--bg)]">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-6 py-4">
         {isHome ? (
-          <div className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5">
-            <img src={logo} alt="" aria-hidden="true" className="h-9 w-9 shrink-0 object-contain sm:h-[48px] sm:w-[48px]" />
-            <img src={wordmark} alt="Sentry" className="h-[18px] w-auto shrink object-contain sm:h-[26px]" />
+          <div className="group flex min-w-0 shrink items-center gap-2 sm:gap-2.5">
+            <SentryMark />
+            <span className="font-sans text-[25px] font-extrabold leading-none tracking-[-0.045em] text-[var(--text-h)] transition-transform duration-500 ease-out group-hover:translate-x-2 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 sm:text-[34px]">SENTRY</span>
           </div>
         ) : (
-          <Link to="/" className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5">
-            <img src={logo} alt="" aria-hidden="true" className="h-9 w-9 shrink-0 object-contain sm:h-[48px] sm:w-[48px]" />
-            <img src={wordmark} alt="Sentry" className="h-[18px] w-auto shrink object-contain sm:h-[26px]" />
+          <Link to="/" className="group flex min-w-0 shrink items-center gap-2 sm:gap-2.5">
+            <SentryMark />
+            <span className="font-sans text-[25px] font-extrabold leading-none tracking-[-0.045em] text-[var(--text-h)] transition-transform duration-500 ease-out group-hover:translate-x-2 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 sm:text-[34px]">SENTRY</span>
           </Link>
         )}
 

@@ -4,8 +4,7 @@ import { Package } from "lucide-react";
 import { motion } from "motion/react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useShake } from "../lib/useShake";
-import logo from "../assets/sentry-icon.png";
-import wordmark from "../assets/sentry-wordmark.png";
+import logo from "../assets/sentry-logo.png";
 
 const footerLinkClassName =
   "group relative inline-block cursor-pointer text-[var(--text)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95";
@@ -14,7 +13,7 @@ function GithubIcon() {
   return (
     <svg
       aria-hidden="true"
-      className="h-5 w-5"
+      className="h-6 w-6"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -26,20 +25,10 @@ function GithubIcon() {
     </svg>
   );
 }
-function FooterLinkUnderline() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-300 ease-out group-hover:scale-x-100"
-    />
-  );
-}
-
 function FooterRouteLink({ children, ...props }: { children: ReactNode } & LinkProps) {
   return (
     <Link className={footerLinkClassName} {...props}>
       {children}
-      <FooterLinkUnderline />
     </Link>
   );
 }
@@ -48,7 +37,6 @@ function FooterExternalLink({ children, ...props }: { children: ReactNode } & An
   return (
     <a className={footerLinkClassName} {...props}>
       {children}
-      <FooterLinkUnderline />
     </a>
   );
 }
@@ -65,29 +53,29 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--bg)]">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-start sm:justify-between">
+    <footer className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--bg)]">
+      <div className="relative z-10 mx-auto flex max-w-5xl flex-col gap-8 px-6 py-14 sm:flex-row sm:items-start sm:justify-between">
         <div>
           {isDocs ? (
-            <Link to="/" onClick={scrollToTop} className="flex w-fit cursor-pointer items-center gap-2.5">
-              <img src={logo} alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
-              <img src={wordmark} alt="Sentry" className="h-[18px] w-auto object-contain" />
+            <Link to="/" onClick={scrollToTop} className="flex w-fit cursor-pointer items-center gap-3">
+              <img src={logo} alt="" aria-hidden="true" className="h-11 w-11 rounded-[22%] object-cover" />
+              <span className="font-sans text-[28px] font-extrabold leading-none tracking-[-0.045em] text-[var(--text-h)]">SENTRY</span>
             </Link>
           ) : (
-            <div className="flex items-center gap-2.5">
-              <img src={logo} alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
-              <img src={wordmark} alt="Sentry" className="h-[18px] w-auto object-contain" />
+            <div className="flex items-center gap-3">
+              <img src={logo} alt="" aria-hidden="true" className="h-11 w-11 rounded-[22%] object-cover" />
+              <span className="font-sans text-[28px] font-extrabold leading-none tracking-[-0.045em] text-[var(--text-h)]">SENTRY</span>
             </div>
           )}
-          <p className="mt-3 text-justify text-xs leading-relaxed text-[var(--text)]/60">
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--text)]/60">
             <span>© 2026 Sentry</span>
             <br />
             {t("MIT License · Versão 2.3.0 · Local-first, sem telemetria", "MIT License · Version 2.3.0 · Local-first, no telemetry")}
           </p>
         </div>
 
-        <div className="flex w-full flex-col items-end gap-4 text-sm text-[var(--text)] sm:w-auto sm:min-w-64">
-          <div className="flex items-center gap-3">
+        <div className="flex w-full flex-col items-end gap-5 text-base text-[var(--text)] sm:w-auto sm:min-w-72">
+          <div className="flex items-center gap-2">
             <motion.a
               href="https://github.com/lucasnicolau30/sentry"
               target="_blank"
@@ -95,7 +83,7 @@ export function Footer() {
               onClick={githubShake.shake}
               animate={githubShake.controls}
               aria-label="GitHub"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <GithubIcon />
             </motion.a>
@@ -106,12 +94,12 @@ export function Footer() {
               onClick={pypiShake.shake}
               animate={pypiShake.controls}
               aria-label="PyPI"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
-              <Package aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
+              <Package aria-hidden="true" className="h-6 w-6" strokeWidth={1.8} />
             </motion.a>
           </div>
-          <nav aria-label="Footer" className="flex flex-wrap justify-end gap-x-5 gap-y-2">
+          <nav aria-label="Footer" className="flex flex-wrap justify-end gap-x-7 gap-y-2">
             {isDocs ? (
               <FooterRouteLink to="/" onClick={scrollToTop}>
                 {t("Início", "Home")}
@@ -129,6 +117,12 @@ export function Footer() {
             </FooterExternalLink>
           </nav>
         </div>
+      </div>
+      {/* A mesma palavra gigante da hero, subida para aparecer inteira, até a base das letras */}
+      <div aria-hidden="true" className="pointer-events-none relative h-[0.75em] select-none overflow-hidden text-[clamp(190px,26vw,640px)]">
+        <span className="absolute left-1/2 top-[-0.13em] -translate-x-1/2 whitespace-nowrap bg-gradient-to-b from-[color-mix(in_srgb,var(--accent)_30%,#000)] to-[color-mix(in_srgb,var(--accent)_5%,#000)] bg-clip-text font-sans font-extrabold leading-none tracking-[-0.05em] text-transparent">
+          SENTRY
+        </span>
       </div>
     </footer>
   );
