@@ -9,8 +9,10 @@ Node nem de um `frontend/` -- e o brag, acionado pelo agente configurado como no
 """
 import importlib
 import json
+import os
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -19,9 +21,10 @@ import urllib.request
 from pathlib import Path
 
 from . import brand as brand_md
-from . import prompts
+from . import legendas, prompts, promo
 from .promo import (
-    PASTA_DE_MIDIA, SAIDA_DO_BRAG, _detalhe, acionar_brag, checar_dependencias, validar_idioma)
+    PASTA_DE_MIDIA, SAIDA_DO_BRAG, _detalhe, acionar_brag, checar_dependencias, conferir_video, exigir_ffprobe,
+    validar_idioma)
 
 sync_playwright = None
 PlaywrightError = Exception
@@ -49,11 +52,23 @@ TAMANHO_MAXIMO_DO_MODULO = 64
 VIEWPORT = {"width": 1920, "height": 1080}
 MS_POR_PALAVRA = 380
 MINIMO_POR_PASSO_MS = 2500
+# O vídeo final tem a duração da gravação: não pode ser mais curto (cortaria passos) nem passar muito dela.
+# A gravação é medida pelo relógio do Sentry e o vídeo pelo ffprobe, daí 1 s de margem para baixo.
+MARGEM_DA_MEDIDA_S = 1
+EXCESSO_MAXIMO_S = 5
+TOLERANCIA_DO_RELOGIO_S = 1.5  # quanto o .webm pode diferir do tempo que os passos levaram
+GRAVACOES_POR_VIDEO = 2  # a gravação mais uma repetição
+QUEM = "o vídeo do treinamento"
 TEMPO_DO_SELETOR_MS = 10000
 INSTALAR_PLAYWRIGHT = "pip install playwright && playwright install chromium"
 TEMPO_DA_INSTALACAO_DO_PLAYWRIGHT = 900
 _LOCAL_DA_INSTALACAO = re.compile(r"Install location:\s+(.+)")
 _NOME_DE_MODULO = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+# Senha nunca fica escrita no roteiro: o `valor` de um passo `digitar` aceita ${NOME}, lido do ambiente na hora de gravar.
+_REFERENCIA = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+_SO_REFERENCIAS = re.compile(r"(?:\$\{[A-Za-z_][A-Za-z0-9_]*\})*")
+_CAMPO_DE_SENHA = re.compile(r"password|passwd|senha", re.IGNORECASE)
+MASCARA_DO_SEGREDO = "***"
 
 IDIOMA_NO_PROMPT = {"pt": "português do Brasil (PT-BR)", "en": "English"}
 
@@ -116,6 +131,9 @@ def _validar_acao(n: int, acao) -> list[str]:
         return [f"passo {n}: a ação '{nome}' tem {'caminho' if nome == 'ir' else 'seletor'} vazio"]
     if nome == "digitar" and not isinstance(acao.get("valor"), str):
         return [f"passo {n}: a ação 'digitar' precisa de 'valor'"]
+    if nome == "digitar" and _CAMPO_DE_SENHA.search(acao[nome]) and not _SO_REFERENCIAS.fullmatch(acao["valor"]):
+        return [f"passo {n}: a senha não pode ficar escrita no roteiro; use ${{NOME}}, uma variável de ambiente "
+                "(ou do .env do projeto), no 'valor'"]
     return []
 
 
@@ -133,6 +151,78 @@ def carregar_roteiro(root: Path, modulo: str) -> dict:
     if erros:
         raise ValueError(f"{mostrado}: " + "; ".join(erros))
     return dados
+
+
+def ler_env(root: Path) -> dict[str, str]:
+    """As variáveis do `.env` do projeto (`CHAVE=valor`, com `export`, aspas e comentários); sem arquivo, nenhuma."""
+    try:
+        linhas = (root / ".env").read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return {}
+    lidas = {}
+    for linha in linhas:
+        linha = linha.strip()
+        if not linha or linha.startswith("#") or "=" not in linha:
+            continue
+        chave, _, valor = linha.removeprefix("export ").partition("=")
+        valor = valor.strip()
+        if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "\"'":
+            valor = valor[1:-1]
+        lidas[chave.strip()] = valor
+    return lidas
+
+
+def _referencias(roteiro: dict) -> list[tuple[int, str]]:
+    """(passo, NOME) de cada ${NOME} no `valor` dos passos `digitar`."""
+    achadas = []
+    for n, passo in enumerate(roteiro["passos"], start=1):
+        acao = passo["acao"]
+        if "digitar" in acao:
+            achadas.extend((n, nome) for nome in _REFERENCIA.findall(acao.get("valor", "")))
+    return achadas
+
+
+def resolver_valores(root: Path, roteiro: dict, ambiente: dict | None = None) -> tuple[dict, list[str]]:
+    """O roteiro com cada ${NOME} trocado pelo valor (ambiente do processo; se faltar, o `.env`), e os valores
+    lidos, para nunca aparecerem numa mensagem. Só serve para gravar: o roteiro lido do disco não muda."""
+    ambiente = {**ler_env(root), **(os.environ if ambiente is None else ambiente)}
+    faltando = [(n, nome) for n, nome in _referencias(roteiro) if not ambiente.get(nome)]
+    if faltando:
+        n, nome = faltando[0]
+        raise ValueError(f"a variável {nome}, usada no passo {n} do roteiro, não está definida no ambiente nem no .env; "
+                         "defina-a antes de gravar")
+    segredos = []
+    passos = []
+    for passo in roteiro["passos"]:
+        acao = passo["acao"]
+        if "digitar" in acao and _REFERENCIA.search(acao.get("valor", "")):
+            valor = _REFERENCIA.sub(lambda achado: ambiente[achado.group(1)], acao["valor"])
+            segredos.extend(ambiente[nome] for nome in _REFERENCIA.findall(acao["valor"]))
+            passo = {**passo, "acao": {**acao, "valor": valor}}
+        passos.append(passo)
+    return {**roteiro, "passos": passos}, segredos
+
+
+def ocultar(texto: str, segredos: list[str]) -> str:
+    """O texto sem nenhum dos valores secretos."""
+    for segredo in sorted(set(segredos), key=len, reverse=True):
+        texto = texto.replace(segredo, MASCARA_DO_SEGREDO)
+    return texto
+
+
+def variaveis_ausentes(root: Path) -> list[str]:
+    """Para o `sentry check`: avisos das ${NOME} dos roteiros que não estão no ambiente nem no `.env`."""
+    pasta = root / PASTA_DE_ROTEIROS
+    ambiente = {**ler_env(root), **os.environ}
+    avisos = []
+    for arquivo in sorted(pasta.glob("*.json")) if pasta.is_dir() else []:
+        try:
+            roteiro = carregar_roteiro(root, arquivo.stem)
+        except ValueError:
+            continue  # roteiro inválido: quem o recusa é o `validar_roteiros_declarados`
+        avisos.extend(f"{arquivo.relative_to(root).as_posix()} (passo {n}): a variável {nome} não está definida no ambiente "
+                      "nem no .env" for n, nome in _referencias(roteiro) if not ambiente.get(nome))
+    return avisos
 
 
 def validar_roteiros_declarados(root: Path) -> list[str]:
@@ -209,7 +299,8 @@ def checar_dependencias_training(root: Path, *, agente=None, which=None, home: P
 def app_responde(base: str, timeout: float = 5) -> None:
     """Qualquer resposta HTTP serve (até 404): o que importa é ter alguém na porta."""
     try:
-        urllib.request.urlopen(base, timeout=timeout).close()
+        # App de desenvolvimento costuma ter certificado autoassinado; quem aponta o app é o próprio usuário.
+        urllib.request.urlopen(base, timeout=timeout, context=ssl._create_unverified_context()).close()
     except urllib.error.HTTPError:
         return
     except (urllib.error.URLError, OSError) as error:
@@ -278,7 +369,7 @@ def cor_do_cursor(root: Path, ler_cor_do_app=None) -> str:
 def _cor_que_o_app_declara(navegador, base: str) -> str | None:
     """Abre a página de `base` num contexto à parte, sem vídeo, e lê a cor de acento que ela declara."""
     from . import manual
-    contexto = navegador.new_context(viewport=VIEWPORT)
+    contexto = navegador.new_context(ignore_https_errors=True, viewport=VIEWPORT)
     try:
         pagina = contexto.new_page()
         pagina.goto(base, wait_until="networkidle")
@@ -347,7 +438,7 @@ def gravar(root: Path, roteiro: dict, destino: Path, *, timeout_ms: int = TEMPO_
             navegador = playwright.chromium.launch()
             try:
                 cor = cor_do_cursor(root, lambda: _cor_que_o_app_declara(navegador, base))
-                contexto = navegador.new_context(viewport=VIEWPORT, record_video_dir=str(bruto),
+                contexto = navegador.new_context(ignore_https_errors=True, viewport=VIEWPORT, record_video_dir=str(bruto),
                                                  record_video_size=VIEWPORT)
                 contexto.add_init_script(cursor_js(cor))
                 page = contexto.new_page()
@@ -396,21 +487,91 @@ def montar_prompt(roteiro: dict, gravacao: dict, idioma: str, root: Path, saida:
     })
 
 
-def gerar_training(root: Path, modulo: str, idioma: str = "pt", *, agente=None, which=None, run=None,
-                   home: Path | None = None, gravar_fn=None) -> Path:
-    """Valida, grava e monta o vídeo em `.sentry/video/training-<modulo>-<idioma>.mp4`.
+def medir_gravacao(gravacao: dict) -> float:
+    """A duração do .webm gravado, medida com o ffprobe."""
+    return promo.sondar_video(Path(gravacao["webm"]))[2]
 
-    Tudo que dá para recusar sem gravar é recusado antes de abrir o navegador,
-    e o app é testado antes do agente: um brag sem gravação gastaria tokens à toa.
-    """
-    validar_idioma(idioma)
-    roteiro = carregar_roteiro(root, modulo)
-    prompts.checar(root, "training")  # brand e template do projeto, antes de gravar e de gastar o agente
-    acionado = checar_dependencias_training(root, agente=agente, which=which, home=home, run=run)
+
+def gravar_alinhada(gravar_uma_vez, avisar=print) -> dict:
+    """Grava e confere se o vídeo tem a duração do relógio dos passos; se não tem, grava de novo uma vez.
+
+    As legendas entram nos instantes que o relógio marcou. Quando o Playwright entrega um vídeo bem mais curto
+    ou mais longo que esse relógio, elas ficariam fora de sincronia com a tela."""
+    for tentativa in range(1, GRAVACOES_POR_VIDEO + 1):
+        gravacao = gravar_uma_vez()
+        medida = medir_gravacao(gravacao)
+        relogio = gravacao["duracao"]
+        if abs(relogio - medida) <= TOLERANCIA_DO_RELOGIO_S:
+            return gravacao
+        if tentativa < GRAVACOES_POR_VIDEO:
+            avisar(f"aviso: a gravação saiu com {medida:.1f} s, mas os passos levaram {relogio:.1f} s; gravando de novo")
+    raise ValueError(f"a gravação saiu com {medida:.1f} s, mas os passos levaram {relogio:.1f} s, em {GRAVACOES_POR_VIDEO} "
+                     "gravações seguidas; as legendas ficariam fora de sincronia com a tela; rode o comando de novo")
+
+
+def _limites_da_duracao(gravacao: dict) -> dict:
+    return {"minima": gravacao["duracao"] - MARGEM_DA_MEDIDA_S, "maxima": gravacao["duracao"] + EXCESSO_MAXIMO_S}
+
+
+def _gerar_com_legendas_do_sentry(root: Path, roteiro: dict, modulo: str, idioma: str, *, which, run, gravar_fn, sonda,
+                                  avisar, fontes) -> Path:
+    """O vídeo sem agente: grava o roteiro e o Sentry desenha as legendas com o ffmpeg (`legendas.py`)."""
+    erros = brand_md.validar_brand(root)
+    if erros:
+        raise ValueError("; ".join(erros))
+    exigir_ffprobe(which)
+    ffmpeg = legendas.checar_ferramentas(which=which, run=run)
+    fonte = legendas.fonte_da_legenda(root, fontes)
+    garantir_playwright(run=run, avisar=avisar)
+    if idioma != "pt":
+        avisar("aviso: o Sentry desenha as legendas com o texto do roteiro; para o vídeo sair em "
+               f"{IDIOMA_NO_PROMPT[idioma]}, escreva o roteiro nesse idioma")
     app_responde(roteiro["base"])
     pasta = root / PASTA_DE_MIDIA / f"training-{modulo}"
     gravacao = (gravar_fn or gravar)(root, roteiro, pasta)
     destino = root / PASTA_DE_MIDIA / f"training-{modulo}-{idioma}.mp4"
+    final = pasta / "final.mp4"
+    try:
+        legendas.montar_video(Path(gravacao["webm"]), gravacao["passos"], gravacao["duracao"], final,
+                              cores=legendas.cores_do_projeto(root), fonte=fonte, ffmpeg=ffmpeg, run=run)
+        conferir_video(final, sonda, quem=QUEM, **_limites_da_duracao(gravacao))  # antes de mexer em `destino`
+        destino.unlink(missing_ok=True)
+        shutil.move(str(final), str(destino))
+    finally:
+        final.unlink(missing_ok=True)
+    return destino
+
+
+def gerar_training(root: Path, modulo: str, idioma: str = "pt", *, agente=None, which=None, run=None,
+                   home: Path | None = None, gravar_fn=None, sonda=None, com_agente: bool = False,
+                   avisar=print, fontes=None) -> Path:
+    """Valida, grava e monta o vídeo em `.sentry/video/training-<modulo>-<idioma>.mp4`.
+
+    Por padrão o Sentry desenha as legendas sozinho, com o ffmpeg: sem agente e sem gastar token. Com
+    `com_agente`, o brag monta o vídeo, como antes. Nos dois casos, tudo que dá para recusar sem gravar é
+    recusado antes de abrir o navegador.
+    """
+    validar_idioma(idioma)
+    roteiro = carregar_roteiro(root, modulo)
+    gravavel, segredos = resolver_valores(root, roteiro)  # antes de qualquer coisa: variável faltando não grava nada
+
+    def gravar_sem_vazar(raiz, _roteiro, pasta):
+        try:
+            return gravar_alinhada(lambda: (gravar_fn or gravar)(raiz, gravavel, pasta), avisar)
+        except ValueError as erro:
+            raise ValueError(ocultar(str(erro), segredos)) from None
+
+    if not com_agente:
+        return _gerar_com_legendas_do_sentry(root, roteiro, modulo, idioma, which=which, run=run, gravar_fn=gravar_sem_vazar,
+                                             sonda=sonda, avisar=avisar, fontes=fontes)
+    prompts.checar(root, "training")  # brand e template do projeto, antes de gravar e de gastar o agente
+    exigir_ffprobe(which)
+    acionado = checar_dependencias_training(root, agente=agente, which=which, home=home, run=run)
+    app_responde(roteiro["base"])
+    pasta = root / PASTA_DE_MIDIA / f"training-{modulo}"
+    gravacao = gravar_sem_vazar(root, roteiro, pasta)
+    destino = root / PASTA_DE_MIDIA / f"training-{modulo}-{idioma}.mp4"
     saida = Path(SAIDA_DO_BRAG) / f"training-{modulo}-{idioma}.mp4"
     return acionar_brag(root, montar_prompt(roteiro, gravacao, idioma, root, saida), destino,
-                        agente=acionado, run=run, saida=root / saida)
+                        agente=acionado, run=run, saida=root / saida,
+                        conferir=lambda video: conferir_video(video, sonda, quem=QUEM, **_limites_da_duracao(gravacao)))

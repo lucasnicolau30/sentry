@@ -6,6 +6,7 @@ para não abrir navegador nem gastar token.
 """
 import importlib
 import json
+import shutil
 import subprocess
 import sys
 import threading
@@ -16,6 +17,8 @@ import pytest
 
 from sentrytest import cli
 from sentrytest.application import promo, training
+
+SONDAR_ORIGINAL = promo.sondar_video  # as fixtures trocam o `sondar_video`; este é o de verdade
 
 REPO = Path(__file__).resolve().parent.parent
 # As reais, guardadas antes de a fixture trocá-las.
@@ -92,9 +95,15 @@ def ambiente(tmp_path: Path, monkeypatch):
     # só "presente", porque a gravação real é trocada logo abaixo.
     monkeypatch.setattr(training, "sync_playwright", object())
     monkeypatch.setattr(training, "gravar", gravar)
+    # O ffprobe é simulado: o .mp4 do teste é um texto qualquer. Cada teste muda `medidas` para
+    # entregar o vídeo que quer (largura, altura, duração em segundos); a gravação dura 12,5 s.
+    medidas = {"valor": (1920, 1080, 14.0)}
+    monkeypatch.setattr(promo, "sondar_video", lambda video, **kwargs: medidas["valor"])
+    # A medida do .webm é a do relógio dos passos, salvo nos testes da gravação alinhada.
+    monkeypatch.setattr(training, "medir_gravacao", lambda gravacao: gravacao["duracao"])
     monkeypatch.chdir(projeto)
     return {"projeto": projeto, "home": home, "chamadas": chamadas, "gravacoes": gravacoes,
-            "which": which, "instalacoes": instalacoes, "run": run}
+            "which": which, "instalacoes": instalacoes, "run": run, "medidas": medidas}
 
 
 # cenario: roteiro valido e aceito
@@ -234,7 +243,7 @@ def test_training_grava_os_passos_no_navegador_e_marca_o_tempo_de_cada_um(tmp_pa
 def test_training_para_quando_o_app_da_base_nao_responde(ambiente, monkeypatch, capsys):
     monkeypatch.setattr(training, "app_responde", APP_RESPONDE_REAL)
     escrever(ambiente["projeto"], "fora", {**ROTEIRO, "base": "http://127.0.0.1:9"})
-    codigo = cli.main(["training", "fora"])
+    codigo = cli.main(["training", "fora", "--agente"])
     assert codigo == cli.EXIT_INFRA
     assert "não respondeu" in capsys.readouterr().out
     assert ambiente["chamadas"] == []
@@ -246,7 +255,7 @@ def test_training_para_quando_o_app_da_base_nao_responde(ambiente, monkeypatch, 
 def test_training_para_quando_falta_uma_dependencia(ambiente, monkeypatch, capsys, ausente):
     original = ambiente["which"]
     monkeypatch.setattr(promo.shutil, "which", lambda nome: None if nome == ausente else original(nome))
-    codigo = cli.main(["training", "cadastro"])
+    codigo = cli.main(["training", "cadastro", "--agente"])
     assert codigo == cli.EXIT_INFRA
     assert ausente.lower() in capsys.readouterr().out.lower()
     assert ambiente["gravacoes"] == []
@@ -254,9 +263,10 @@ def test_training_para_quando_falta_uma_dependencia(ambiente, monkeypatch, capsy
     assert not (ambiente["projeto"] / ".sentry" / "video").exists()
 
 
+# cenario: flag agente mantem o fluxo do brag
 # cenario: training monta o video em portugues por padrao
 def test_training_monta_o_video_em_portugues_por_padrao(ambiente, capsys):
-    codigo = cli.main(["training", "cadastro"])
+    codigo = cli.main(["training", "cadastro", "--agente"])
     assert codigo == cli.EXIT_OK
     assert len(ambiente["chamadas"]) == 1
     prompt = ambiente["chamadas"][0][2]
@@ -270,8 +280,8 @@ def test_training_monta_o_video_em_portugues_por_padrao(ambiente, capsys):
 
 # cenario: training com lang en roda o brag de novo em ingles
 def test_training_com_lang_en_roda_o_brag_de_novo_em_ingles(ambiente):
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_OK
-    assert cli.main(["training", "cadastro", "--lang", "en"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agente", "--lang", "en"]) == cli.EXIT_OK
     assert len(ambiente["chamadas"]) == 2
     assert "English" in ambiente["chamadas"][1][2]
     pasta = ambiente["projeto"] / ".sentry" / "video"
@@ -283,7 +293,7 @@ def test_training_propaga_a_falha_do_claude_sem_deixar_video_parcial(ambiente, m
     def falha(comando, **kwargs):
         return subprocess.CompletedProcess(comando, 7, stdout="", stderr="sessão expirada")
     monkeypatch.setattr(promo.subprocess, "run", falha)
-    codigo = cli.main(["training", "cadastro"])
+    codigo = cli.main(["training", "cadastro", "--agente"])
     assert codigo == cli.EXIT_INFRA
     assert "sessão expirada" in capsys.readouterr().out
     assert not list((ambiente["projeto"] / ".sentry" / "video").glob("*.mp4"))
@@ -366,7 +376,7 @@ def test_training_pede_um_caminho_exato_e_apaga_o_video_velho_dele(ambiente):
     velho = ambiente["projeto"] / "brag-output" / "training-cadastro-pt.mp4"
     velho.parent.mkdir()
     velho.write_bytes(b"VELHO")
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
     assert "exatamente em brag-output/training-cadastro-pt.mp4" in ambiente["chamadas"][0][2]
     assert not velho.exists()  # o velho saiu do caminho antes do claude rodar
 
@@ -381,7 +391,7 @@ def test_training_usa_o_video_do_caminho_pedido_quando_o_claude_o_grava(ambiente
         (alvo.parent / "outro.mp4").write_bytes(b"OUTRO")
         return subprocess.CompletedProcess(comando, 0, stdout="", stderr="")
     monkeypatch.setattr(promo.subprocess, "run", run)
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
     video = ambiente["projeto"] / ".sentry" / "video" / "training-cadastro-pt.mp4"
     assert video.read_bytes() == b"NO-CAMINHO-PEDIDO"
 
@@ -418,7 +428,7 @@ def comando_de_playwright(ambiente, monkeypatch, *, pacote_ausente=False, navega
 # cenario: training instala o playwright quando falta o pacote
 def test_training_instala_o_playwright_quando_falta_o_pacote(ambiente, monkeypatch, capsys):
     comandos = comando_de_playwright(ambiente, monkeypatch, pacote_ausente=True)
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
     assert comandos == [[sys.executable, "-m", "pip", "install", "playwright"]]
     assert "instalando com pip" in capsys.readouterr().out
     assert len(ambiente["gravacoes"]) == 1  # depois de instalar, segue para a gravação
@@ -427,7 +437,7 @@ def test_training_instala_o_playwright_quando_falta_o_pacote(ambiente, monkeypat
 # cenario: training instala o chromium quando falta so o navegador
 def test_training_instala_o_chromium_quando_falta_so_o_navegador(ambiente, monkeypatch, capsys):
     comandos = comando_de_playwright(ambiente, monkeypatch, navegador_ausente=True)
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
     assert comandos == [[sys.executable, "-m", "playwright", "install", "chromium"]]
     assert "150 MB" in capsys.readouterr().out
     assert len(ambiente["gravacoes"]) == 1
@@ -443,7 +453,7 @@ def test_training_instala_o_chromium_quando_falta_so_o_navegador(ambiente, monke
 ])
 def test_training_para_quando_a_instalacao_do_playwright_falha(ambiente, monkeypatch, capsys, opcoes, trecho):
     comando_de_playwright(ambiente, monkeypatch, **opcoes)
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert trecho in saida
     assert "pip install playwright && playwright install chromium" in saida
@@ -453,14 +463,14 @@ def test_training_para_quando_a_instalacao_do_playwright_falha(ambiente, monkeyp
 def test_training_avisa_quando_o_pip_instala_mas_o_pacote_nao_carrega(ambiente, monkeypatch, capsys):
     comando_de_playwright(ambiente, monkeypatch, pacote_ausente=True)
     monkeypatch.setattr(training, "_carregar_playwright", lambda: False)
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
     assert "não o carregou" in capsys.readouterr().out
 
 
 def test_training_avisa_quando_o_chromium_instala_mas_nao_aparece(ambiente, monkeypatch, capsys):
     comando_de_playwright(ambiente, monkeypatch, navegador_ausente=True)
     monkeypatch.setattr(training, "navegador_instalado", lambda **kwargs: False)
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
     assert "não o encontrou" in capsys.readouterr().out
 
 
@@ -500,7 +510,7 @@ def test_navegador_instalado_e_falso_quando_a_consulta_nao_executa(falha):
 # cenario: training instala o brag quando ele esta ausente
 def test_training_instala_o_brag_quando_ele_esta_ausente(ambiente):
     (ambiente["home"] / ".claude" / "skills" / "brag" / "SKILL.md").unlink()
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
     assert ambiente["instalacoes"][-1] == ["install", "brag@brag"]
     assert len(ambiente["chamadas"]) == 1
 
@@ -527,7 +537,7 @@ def test_training_roda_o_agente_declarado_no_sentry_toml(ambiente):
     (ambiente["projeto"] / "sentry.toml").write_text(
         '[video]\nagente = ["meu-agente", "--rodar", "{prompt}"]\n', encoding="utf-8")
     (ambiente["home"] / ".claude" / "skills" / "brag" / "SKILL.md").unlink()
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
     assert ambiente["instalacoes"] == []
     comando = ambiente["chamadas"][0]
     assert comando[:2] == ["/bin/meu-agente", "--rodar"] and len(comando) == 3
@@ -541,7 +551,152 @@ def test_brand_md_invalido_recusa_o_training_antes_de_gravar(ambiente, capsys):
     brand = ambiente["projeto"] / ".sentry" / "brand.md"
     brand.parent.mkdir(parents=True, exist_ok=True)
     brand.write_text("---\ncor_acento: verde\n---\n", encoding="utf-8")
-    assert cli.main(["training", "cadastro"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert ".sentry/brand.md" in saida and "cor_acento" in saida
     assert ambiente["gravacoes"] == [] and ambiente["chamadas"] == []
+
+
+SONDAR_REAL = SONDAR_ORIGINAL
+VIDEO = Path(".sentry") / "video" / "training-cadastro-pt.mp4"
+
+
+# cenario: template do training fixa o formato e a faixa de legenda
+def test_template_do_training_fixa_o_formato_e_a_faixa_de_legenda(ambiente):
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    prompt = ambiente["chamadas"][0][2]
+    for trecho in ("1920x1080", "sem abertura nem encerramento", "120 px", "1707x960", "fonte do corpo",
+                   "cor de fundo", "cor de texto", "Uma legenda por passo", "no máximo 5 s a mais"):
+        assert trecho in prompt
+
+
+# cenario: training grava o video que esta no padrao
+def test_training_grava_o_video_que_esta_no_padrao(ambiente):
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert (ambiente["projeto"] / VIDEO).is_file()
+
+
+# cenario: training aceita os dois extremos da duracao
+@pytest.mark.parametrize("duracao", [11.5, 17.5])
+def test_training_aceita_os_dois_extremos_da_duracao(ambiente, duracao):
+    ambiente["medidas"]["valor"] = (1920, 1080, duracao)
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert (ambiente["projeto"] / VIDEO).is_file()
+
+
+# cenario: training recusa video com resolucao fora do padrao sem gravar
+def test_training_recusa_video_com_resolucao_fora_do_padrao_sem_gravar(ambiente, capsys):
+    ambiente["medidas"]["valor"] = (1280, 720, 14.0)
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert "1280x720" in saida and "1920x1080" in saida
+    assert not (ambiente["projeto"] / VIDEO).exists()
+
+
+# cenario: training recusa video mais longo que a gravacao mais 5 segundos
+def test_training_recusa_video_mais_longo_que_a_gravacao_mais_5_segundos(ambiente, capsys):
+    ambiente["medidas"]["valor"] = (1920, 1080, 30.0)
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert "30 s" in saida and "17.5 s" in saida
+    assert not (ambiente["projeto"] / VIDEO).exists()
+
+
+# cenario: training recusa video mais curto que a gravacao
+def test_training_recusa_video_mais_curto_que_a_gravacao(ambiente, capsys):
+    ambiente["medidas"]["valor"] = (1920, 1080, 6.0)
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert "6 s" in saida and "11.5 s" in saida
+    assert not (ambiente["projeto"] / VIDEO).exists()
+
+
+# cenario: training recusa video que o ffprobe nao consegue ler
+def test_training_recusa_video_que_o_ffprobe_nao_consegue_ler(ambiente, monkeypatch, capsys):
+    def run(comando, **kwargs):
+        return subprocess.CompletedProcess(comando, 1, stdout="", stderr="Invalid data found")
+    monkeypatch.setattr(promo, "sondar_video", lambda video, **kwargs: SONDAR_REAL(video, run=run))
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert "confer" in capsys.readouterr().out
+    assert not (ambiente["projeto"] / VIDEO).exists()
+
+
+# cenario: video reprovado nao substitui o training anterior
+def test_video_reprovado_nao_substitui_o_training_anterior(ambiente):
+    anterior = ambiente["projeto"] / VIDEO
+    anterior.parent.mkdir(parents=True)
+    anterior.write_bytes(b"ANTERIOR")
+    ambiente["medidas"]["valor"] = (1280, 720, 14.0)
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert anterior.read_bytes() == b"ANTERIOR"
+
+
+# cenario: training para antes de gravar quando falta o ffprobe
+def test_training_para_antes_de_gravar_quando_falta_o_ffprobe(ambiente, monkeypatch, capsys):
+    monkeypatch.setattr(promo.shutil, "which", lambda nome: None if nome == "ffprobe" else ambiente["which"](nome))
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert "ffprobe" in capsys.readouterr().out
+    assert ambiente["chamadas"] == [] and ambiente["gravacoes"] == []
+
+
+# cenario: conferencia do training vale tambem para template sobrescrito pelo projeto
+def test_conferencia_do_training_vale_tambem_para_template_sobrescrito_pelo_projeto(ambiente, capsys):
+    pasta = ambiente["projeto"] / ".sentry" / "prompts"
+    pasta.mkdir(parents=True)
+    texto = "/brag Monte o vídeo {{titulo}} de {{gravacao}} em {{duracao}} s, {{idioma}}, saída {{saida}}.\n\n{{passos}}\n"
+    (pasta / "training.md").write_text(texto, encoding="utf-8")
+    ambiente["medidas"]["valor"] = (1280, 720, 14.0)
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert "1280x720" in capsys.readouterr().out
+
+
+def pasta_em_uso(monkeypatch, *, falhas=None):
+    """O `shutil.move` recusa a `composition` (PermissionError, como o WinError 32) `falhas` vezes; None é sempre.
+    Devolve a lista das tentativas de mover a composição."""
+    tentativas = []
+    original = shutil.move
+
+    def mover(origem, destino, *args, **kwargs):
+        if Path(origem).name == "composition":
+            tentativas.append(origem)
+            if falhas is None or len(tentativas) <= falhas:
+                raise PermissionError(32, "O arquivo já está sendo usado por outro processo")
+        return original(origem, destino, *args, **kwargs)
+    monkeypatch.setattr(promo.shutil, "move", mover)
+    monkeypatch.setattr(promo.time, "sleep", lambda segundos: None)
+    return tentativas
+
+
+# cenario: training grava o video e avisa o que ficou quando a pasta do brag esta em uso
+def test_training_grava_o_video_e_avisa_o_que_ficou_quando_a_pasta_do_brag_esta_em_uso(ambiente, monkeypatch, capsys):
+    def run(comando, **kwargs):
+        if comando[1] == "plugin":
+            return subprocess.CompletedProcess(comando, 0, stdout="", stderr="")
+        saida = ambiente["projeto"] / "brag-output"
+        (saida / "composition").mkdir(parents=True, exist_ok=True)
+        (saida / "composition" / "index.html").write_text("<html></html>", encoding="utf-8")
+        (saida / "treino.mp4").write_bytes(b"video-do-treino")
+        return subprocess.CompletedProcess(comando, 0, stdout="", stderr="")
+    monkeypatch.setattr(promo.subprocess, "run", run)
+    pasta_em_uso(monkeypatch)
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert "composition" in capsys.readouterr().out
+    assert (ambiente["projeto"] / VIDEO).read_bytes() == b"video-do-treino"
+
+
+# cenario: a repeticao vale tambem com o agente
+def test_a_repeticao_vale_tambem_com_o_agente(ambiente, monkeypatch, capsys):
+    fila = iter([1.5, 12.5])
+    monkeypatch.setattr(training, "medir_gravacao", lambda gravacao: next(fila))
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert len(ambiente["gravacoes"]) == 2
+    assert len(ambiente["chamadas"]) == 1  # o agente só é acionado depois da segunda gravação
+    assert "gravando de novo" in capsys.readouterr().out
+
+
+# cenario: erro de video do training nomeia o treinamento
+def test_erro_de_video_do_training_nomeia_o_treinamento_com_agente(ambiente, capsys):
+    ambiente["medidas"]["valor"] = (1280, 720, 14.0)
+    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert "o vídeo do treinamento está fora do padrão" in saida and "gerado pelo agente" not in saida

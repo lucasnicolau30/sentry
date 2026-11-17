@@ -309,7 +309,7 @@ def ler_identidade_do_app(url: str) -> dict[str, str]:
         with training.sync_playwright() as playwright:
             navegador = playwright.chromium.launch()
             try:
-                pagina = navegador.new_context(viewport=training.VIEWPORT).new_page()
+                pagina = navegador.new_context(ignore_https_errors=True, viewport=training.VIEWPORT).new_page()
                 pagina.goto(url, wait_until="networkidle")
                 lido = pagina.evaluate(manual.IDENTIDADE_JS)
                 tema = pagina.evaluate(TEMA_JS)

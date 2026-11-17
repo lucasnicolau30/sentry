@@ -12,10 +12,10 @@ import pytest
 from sentrytest import cli
 from sentrytest.application import brand, prompts, training
 
-PROMPT_PROMO_PT = ("/brag Gere o vídeo promocional deste projeto em português do Brasil: todo texto na "
-                   "tela e na copy em PT-BR. Salve o .mp4 final em brag-output/.")
-PROMPT_PROMO_EN = ("/brag Generate the promo video for this project in English: all on-screen text and "
-                   "copy in English. Save the final .mp4 in brag-output/.")
+PROMPT_PROMO_PT = (Path(__file__).parent.parent / "src" / "sentrytest" / "prompts" / "promo.pt.md").read_text(
+    encoding="utf-8").replace("{{insumo}}{{brand}}{{estilo}}", "").rstrip("\n")
+PROMPT_PROMO_EN = (Path(__file__).parent.parent / "src" / "sentrytest" / "prompts" / "promo.en.md").read_text(
+    encoding="utf-8").replace("{{insumo}}{{brand}}{{estilo}}", "").rstrip("\n")
 
 ROTEIRO = {"base": "http://127.0.0.1:8100", "titulo": "Como criar uma conta", "passos": [
     {"titulo": "Abrir", "fala": "Abra a página inicial.", "acao": {"ir": "/"}},
@@ -40,9 +40,13 @@ def prompt_antigo_do_training(roteiro: dict, gravacao: dict, idioma: str, root: 
               for p in gravacao["passos"]]
     return (f"/brag Monte o vídeo de TREINAMENTO \"{roteiro['titulo']}\" a partir da gravação de tela "
             f"já pronta em {webm.as_posix()} ({gravacao['duracao']:.1f} s, 1920x1080). Use essa "
-            "gravação como filmagem principal: não grave de novo nem altere o app. Ponha as legendas "
-            "numa faixa própria abaixo do quadro, para não taparem a tela, uma por passo, nos tempos "
-            "abaixo (em segundos a partir do início da gravação; 'fala' é o texto da legenda). "
+            "gravação como filmagem principal: não grave de novo nem altere o app. "
+            "Formato padrão do Sentry, igual em todo projeto (só a identidade muda): vídeo final de 1920x1080 "
+            "sem abertura nem encerramento, com a duração da gravação e no máximo 5 s a mais. Ponha as legendas "
+            "numa faixa própria de 120 px na parte de baixo, com a cor de fundo e a cor de texto da identidade e "
+            "a fonte do corpo, e reduza a gravação, centralizada, para caber nos 960 px de cima (1707x960), para "
+            "as legendas não taparem a tela. Uma legenda por passo, de até duas linhas, nos tempos abaixo (em "
+            "segundos a partir do início da gravação; 'fala' é o texto da legenda). "
             f"Idioma de todo texto do vídeo: {training.IDIOMA_NO_PROMPT[idioma]}; traduza as falas se preciso. "
             f"Salve o .mp4 final exatamente em {saida.as_posix()}.\n\nPassos:\n"
             + json.dumps(passos, ensure_ascii=False, indent=2))

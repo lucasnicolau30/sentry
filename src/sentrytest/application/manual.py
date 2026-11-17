@@ -239,7 +239,7 @@ def ler_identidade(roteiro: dict) -> Identidade:
         with training.sync_playwright() as playwright:
             navegador = playwright.chromium.launch()
             try:
-                page = navegador.new_context(viewport=training.VIEWPORT).new_page()
+                page = navegador.new_context(ignore_https_errors=True, viewport=training.VIEWPORT).new_page()
                 page.goto(base, wait_until="networkidle")
                 return _identidade(page, base)
             finally:

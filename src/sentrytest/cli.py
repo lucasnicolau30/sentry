@@ -35,7 +35,7 @@ from .application.prompts import TIPOS as TIPOS_DE_PROMPT, ejetar as ejetar_prom
 from .application.manual import gerar_manual
 from .application.slides import sincronizar as sincronizar_slides, tokens_ausentes_para_slides, validar_slides
 from .application.slides_render import gerar_slides
-from .application.training import gerar_training, validar_roteiros_declarados
+from .application.training import gerar_training, validar_roteiros_declarados, variaveis_ausentes
 from .application.reporting import clear_history, load_runs, staleness, write_reports, compare
 
 _COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts", "slides")
@@ -384,10 +384,12 @@ def build_parser():
     promo.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                        help=f"idioma do vídeo: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); en roda o brag de novo em inglês")
 
-    training = sub.add_parser("training", help="grava o roteiro de um módulo no Playwright e monta o vídeo de treinamento com o brag")
+    training = sub.add_parser("training", help="grava o roteiro de um módulo no Playwright e monta o vídeo de treinamento, com uma legenda por passo desenhada pelo Sentry (ffmpeg), sem agente")
     training.add_argument("module", help="nome do módulo; o roteiro é .sentry/training/<modulo>.json")
     training.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
-                          help=f"idioma do vídeo: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); en roda o brag de novo em inglês")
+                          help=f"idioma do vídeo: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as legendas usam o texto do roteiro, e com --agente en roda o brag de novo em inglês")
+    training.add_argument("--agente", action="store_true", dest="com_agente",
+                          help="monta o vídeo com o brag, pelo agente de [video] agente (gasta tokens), em vez de o Sentry desenhar as legendas")
 
     manual = sub.add_parser("manual", help="mantém o manual do usuário (um PDF só, uma seção por módulo) a partir dos roteiros, só texto, sem vídeo e sem agente")
     manual.add_argument("module", nargs="?", help="nome do módulo a criar ou atualizar no manual (roteiro .sentry/training/<modulo>.json); sem ele, atualiza os passos de todas as seções e refaz o PDF")
@@ -503,6 +505,9 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
     # Estilo de texto: so' avisa, nunca reprova nem muda o codigo de saida.
     for aviso in avisos_de_texto(root):
         print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} aviso de texto: {aviso}")
+    # Variável de senha que falta só avisa: o CI de quem confere o roteiro pode não ter o segredo.
+    for aviso in variaveis_ausentes(root):
+        print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} aviso de variável: {aviso}")
     for item in document.not_applicable:
         print(f"  [classe nao aplicavel] {item.field}/{item.class_name} — {item.reason}")
     if not errors and not missing:
@@ -662,11 +667,13 @@ def _promo(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -
     return EXIT_OK
 
 def _training(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
-    """Grava o roteiro do módulo e monta o vídeo de treinamento com o brag."""
+    """Grava o roteiro do módulo e monta o vídeo de treinamento: legendas do Sentry, ou o brag com --agente."""
     try:
         agente = agente_declarado(load_config(root))
-        with Spinner("Gravando e montando o vídeo de treinamento (pode levar vários minutos)"):
-            destino = gerar_training(root, args.module, args.lang, agente=agente)
+        mensagem = ("Gravando e montando o vídeo de treinamento (pode levar vários minutos)" if args.com_agente
+                    else "Gravando e montando o vídeo de treinamento com as legendas")
+        with Spinner(mensagem):
+            destino = gerar_training(root, args.module, args.lang, agente=agente, com_agente=args.com_agente)
     except ValueError as error:
         _print_app_error(str(error), parser=parser)
         return EXIT_INFRA
