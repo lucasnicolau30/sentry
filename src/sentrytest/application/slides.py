@@ -43,6 +43,12 @@ class Deck:
     modulo: str
     titulo: str
     extras: list[str] = field(default_factory=list)   # os títulos dos slides `## ...` escritos à mão
+    passos: int = 0                                   # os itens numerados do bloco `:::passos`
+
+    @property
+    def slides_esperados(self) -> int:
+        """A capa, um slide por passo e um por `## Título` (o fechamento é um deles)."""
+        return 1 + self.passos + len(self.extras)
 
 
 def caminho_dos_slides(root: Path, modulo: str) -> Path:
@@ -71,7 +77,7 @@ def ler_deck(texto: str, origem: str = "slides.md") -> Deck:
             topo[chave.strip()] = valor.strip()
     if not topo.get("modulo"):
         raise _erro(origem, 1, "o bloco do topo precisa da chave modulo")
-    titulo, extras, em_comentario, em_passos, abre_passos = None, [], False, False, 0
+    titulo, extras, em_comentario, em_passos, abre_passos, passos = None, [], False, False, 0, 0
     for n in range(fecha + 1, len(linhas)):
         puro = linhas[n].strip()
         if em_comentario:
@@ -82,6 +88,7 @@ def ler_deck(texto: str, origem: str = "slides.md") -> Deck:
             continue
         if em_passos:
             em_passos = puro != FECHA
+            passos += bool(em_passos and re.match(r"\d+\.\s", linhas[n]))
             continue
         if puro == ABRE_PASSOS:
             em_passos, abre_passos = True, n + 1
@@ -96,7 +103,7 @@ def ler_deck(texto: str, origem: str = "slides.md") -> Deck:
         raise _erro(origem, abre_passos, f"o bloco {ABRE_PASSOS} não foi fechado com {FECHA}")
     if not titulo:
         raise ValueError(f'{origem}: falta o título da capa (uma linha "# Título")')
-    return Deck(modulo=topo["modulo"], titulo=titulo, extras=extras)
+    return Deck(modulo=topo["modulo"], titulo=titulo, extras=extras, passos=passos)
 
 
 def texto_do_deck(texto: str) -> str:

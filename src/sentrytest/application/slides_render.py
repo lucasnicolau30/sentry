@@ -78,6 +78,41 @@ def montar_prompt(root: Path, modulo: str, idioma: str, deck_md: str, saida: Pat
     }, idioma)
 
 
+def medir_html(html: Path) -> tuple[int, int, int]:
+    """Quantos slides o HTML tem e a largura e a altura do slide ativo com a janela em 1920x1080."""
+    if training.sync_playwright is None:
+        raise ValueError(f"falta o Playwright do Python; instale com: {training.INSTALAR_PLAYWRIGHT}")
+    try:
+        with training.sync_playwright() as playwright:
+            navegador = playwright.chromium.launch()
+            try:
+                pagina = navegador.new_page(viewport={"width": LARGURA, "height": ALTURA})
+                pagina.goto(html.resolve().as_uri(), wait_until="networkidle")
+                total = pagina.evaluate('document.querySelectorAll(".slide").length')
+                if not total:
+                    return 0, 0, 0
+                pagina.evaluate(ATIVAR_SLIDE_JS, 0)
+                pagina.wait_for_timeout(ESPERA_DA_ANIMACAO_MS)
+                largura, altura = pagina.evaluate(
+                    '(() => { const r = document.querySelector(".slide.active").getBoundingClientRect(); return [r.width, r.height]; })()')
+                return total, round(largura), round(altura)
+            finally:
+                navegador.close()
+    except training.PlaywrightError as erro:
+        raise ValueError(f"a conferência do HTML falhou: {training._traduzir_erro(erro, html.name)}") from None
+
+
+def conferir_html(total: int, largura: int, altura: int, *, esperados: int) -> None:
+    """Recusa o HTML fora do padrão: um slide por item do deck e o palco de 1920x1080. Diz o que está fora."""
+    problemas = []
+    if total != esperados:
+        problemas.append(f"{total} slide(s) no HTML; o deck tem {esperados}")
+    if total and (largura, altura) != (LARGURA, ALTURA):
+        problemas.append(f"palco de {largura}x{altura}; o padrão é {LARGURA}x{ALTURA}")
+    if problemas:
+        raise ValueError("o HTML do agente está fora do padrão e o PDF não foi gerado: " + "; ".join(problemas))
+
+
 def exportar_pdf(html: Path, pdf: Path) -> Path:
     """Uma página por slide, 1920x1080, na ordem do HTML: o Playwright mostra um slide de cada vez e o fotografa."""
     if training.sync_playwright is None:
@@ -112,7 +147,7 @@ def exportar_pdf(html: Path, pdf: Path) -> Path:
 
 
 def gerar_slides(root: Path, modulo: str, idioma: str = "pt", *, agente=None, which=None, run=None,
-                 home: Path | None = None, exportar=None) -> Resultado:
+                 home: Path | None = None, exportar=None, medir=None) -> Resultado:
     """Monta o deck do módulo, aciona o agente para o HTML e exporta o PDF, em `.sentry/slides/`."""
     validar_idioma(idioma)
     prompts.checar(root, "slides")                       # brand e template do projeto
@@ -132,5 +167,7 @@ def gerar_slides(root: Path, modulo: str, idioma: str = "pt", *, agente=None, wh
         raise ValueError(f"o agente (`{acionado.nome}`) terminou, mas não deixou o HTML em "
                          f"{html.relative_to(root).as_posix()}; os slides não foram gerados"
                          + (f". O agente respondeu: {resposta.strip()[-800:]}" if resposta.strip() else ""))
+    deck = slides.ler_deck(arquivo.read_bytes().decode("utf-8"), arquivo.relative_to(root).as_posix())
+    conferir_html(*(medir or medir_html)(html), esperados=deck.slides_esperados)
     (exportar or exportar_pdf)(html, pdf)
     return Resultado(markdown=arquivo, html=html, pdf=pdf, criado=criado)

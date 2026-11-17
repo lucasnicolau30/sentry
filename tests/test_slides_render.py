@@ -92,8 +92,13 @@ def ambiente(tmp_path: Path, monkeypatch) -> dict:
     monkeypatch.setattr(subprocess, "run", run)
     monkeypatch.setattr(training, "garantir_playwright", lambda **kwargs: None)
     monkeypatch.setattr(slides_render, "exportar_pdf", exportar)
+    # A medida do HTML é simulada (o HTML do teste é um texto qualquer): (slides, largura, altura). O deck do
+    # `cadastro` tem a capa, 2 passos e o fechamento, 4 slides.
+    medidas = {"valor": (4, 1920, 1080)}
+    monkeypatch.setattr(slides_render, "medir_html", lambda html: medidas["valor"])
     monkeypatch.chdir(projeto)
-    return {"projeto": projeto, "home": home, "chamadas": chamadas, "exportacoes": exportacoes, "agente": comportamento}
+    return {"projeto": projeto, "home": home, "chamadas": chamadas, "exportacoes": exportacoes, "agente": comportamento,
+            "medidas": medidas}
 
 
 def slides_dir(ambiente) -> Path:
@@ -327,3 +332,110 @@ def test_sem_a_flag_render_o_comando_continua_so_na_fase_1(ambiente):
     assert cli.main(["slides", "cadastro"]) == cli.EXIT_OK
     assert ambiente["chamadas"] == [] and ambiente["exportacoes"] == []
     assert [p.name for p in slides_dir(ambiente).iterdir()] == ["cadastro.md"]
+
+
+# cenario: template dos slides fixa o layout por tipo e o logo na capa e no fecho
+def test_template_dos_slides_fixa_o_layout_por_tipo_e_o_logo_na_capa_e_no_fecho(ambiente):
+    projeto = ambiente["projeto"]
+    prompt = slides_render.montar_prompt(projeto, "cadastro", "pt", deck_pronto(projeto),
+                                         Path(".sentry/slides/cadastro-pt.html"))
+    for trecho in ("a capa leva o logo do projeto, o título grande e o subtítulo",
+                   "número do passo grande na cor de acento", "o fechamento leva a frase final, o próximo passo e o logo",
+                   "1920x1080", "definida em .sentry/brand.md", "exatamente em .sentry/slides/cadastro-pt.html"):
+        assert trecho in prompt
+
+
+# cenario: slides grava o PDF quando o HTML esta no padrao
+def test_slides_grava_o_pdf_quando_o_html_esta_no_padrao(ambiente):
+    assert cli.main(["slides", "cadastro", "--render"]) == cli.EXIT_OK
+    assert (slides_dir(ambiente) / "cadastro-pt.pdf").is_file()
+
+
+def reprovado(ambiente, capsys, medida):
+    ambiente["medidas"]["valor"] = medida
+    assert cli.main(["slides", "cadastro", "--render"]) == cli.EXIT_INFRA
+    assert not (slides_dir(ambiente) / "cadastro-pt.pdf").exists()
+    return capsys.readouterr().out
+
+
+# cenario: slides conta tambem os slides extras escritos a mao
+def test_slides_conta_tambem_os_slides_extras_escritos_a_mao(ambiente, capsys):
+    slides.sincronizar(ambiente["projeto"], "cadastro", "pt")
+    deck = slides_dir(ambiente) / "cadastro.md"
+    deck.write_text(deck.read_text(encoding="utf-8").replace("## Fechamento", "## Extra\n\nTexto.\n\n## Fechamento"),
+                    encoding="utf-8")
+    saida = reprovado(ambiente, capsys, (4, 1920, 1080))
+    assert "4 slide(s) no HTML" in saida and "o deck tem 5" in saida
+
+
+# cenario: slides recusa HTML com slides a menos sem gerar o PDF
+def test_slides_recusa_html_com_slides_a_menos_sem_gerar_o_pdf(ambiente, capsys):
+    saida = reprovado(ambiente, capsys, (3, 1920, 1080))
+    assert "3 slide(s) no HTML" in saida and "o deck tem 4" in saida
+
+
+# cenario: slides recusa HTML com slides a mais sem gerar o PDF
+def test_slides_recusa_html_com_slides_a_mais_sem_gerar_o_pdf(ambiente, capsys):
+    saida = reprovado(ambiente, capsys, (6, 1920, 1080))
+    assert "6 slide(s) no HTML" in saida and "o deck tem 4" in saida
+
+
+# cenario: slides recusa HTML com palco fora de 1920x1080 sem gerar o PDF
+def test_slides_recusa_html_com_palco_fora_de_1920x1080_sem_gerar_o_pdf(ambiente, capsys):
+    saida = reprovado(ambiente, capsys, (4, 1280, 720))
+    assert "1280x720" in saida and "1920x1080" in saida
+
+
+# cenario: html reprovado nao deixa PDF de rodada anterior
+def test_html_reprovado_nao_deixa_pdf_de_rodada_anterior(ambiente, capsys):
+    slides_dir(ambiente).mkdir(parents=True, exist_ok=True)
+    (slides_dir(ambiente) / "cadastro-pt.pdf").write_bytes(b"%PDF antigo")
+    reprovado(ambiente, capsys, (4, 1280, 720))
+
+
+# cenario: conferencia dos slides vale tambem para template sobrescrito pelo projeto
+def test_conferencia_dos_slides_vale_tambem_para_template_sobrescrito_pelo_projeto(ambiente, capsys):
+    pasta = ambiente["projeto"] / ".sentry" / "prompts"
+    pasta.mkdir(parents=True)
+    (pasta / "slides.md").write_text("/frontend-slides Monte {{titulo}} em {{idioma}}, salve em {{saida}}.\n\n{{deck}}\n",
+                                     encoding="utf-8")
+    saida = reprovado(ambiente, capsys, (1, 1920, 1080))
+    assert "1 slide(s) no HTML" in saida
+
+
+def test_conferir_html_aceita_o_que_esta_no_padrao_e_diz_o_que_esta_fora():
+    slides_render.conferir_html(4, 1920, 1080, esperados=4)
+    with pytest.raises(ValueError, match="0 slide"):
+        slides_render.conferir_html(0, 0, 0, esperados=4)
+
+
+def test_o_deck_conta_os_passos_e_os_slides_extras():
+    deck = slides.ler_deck("---\nmodulo: m\n---\n# T\n\n:::passos\n1. A\n   corpo\n2. B\n   corpo\n:::\n\n## Extra\n\n## Fim\n")
+    assert (deck.passos, deck.slides_esperados) == (2, 5)
+
+
+def test_medir_html_le_o_numero_de_slides_e_o_palco_com_a_janela_em_1920x1080(tmp_path):
+    navegador_ou_pula()
+    html = escrever(tmp_path, "slides.html", PAGINA_COM_SLIDES)
+    assert slides_render.medir_html(html) == (3, 1920, 1080)
+    assert slides_render.medir_html(escrever(tmp_path, "vazio.html", "<p>sem slides</p>")) == (0, 0, 0)
+
+
+def test_falha_do_navegador_na_conferencia_vira_erro_claro(tmp_path, monkeypatch):
+    class NavegadorQuebrado:
+        def __enter__(self):
+            raise training.PlaywrightError("Executable doesn't exist at C:/chromium")
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(training, "sync_playwright", lambda: NavegadorQuebrado())
+    html = escrever(tmp_path, "slides.html", PAGINA_COM_SLIDES)
+    with pytest.raises(ValueError, match="a conferência do HTML falhou.*playwright install chromium"):
+        slides_render.medir_html(html)
+
+
+def test_medir_html_sem_o_pacote_playwright_diz_como_instalar(tmp_path, monkeypatch):
+    monkeypatch.setattr(training, "sync_playwright", None)
+    with pytest.raises(ValueError, match="pip install playwright"):
+        slides_render.medir_html(escrever(tmp_path, "slides.html", PAGINA_COM_SLIDES))
