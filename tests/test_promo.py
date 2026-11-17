@@ -4,6 +4,7 @@ O agente é simulado: o que importa aqui é o que o Sentry decide antes e depois
 dele (pré-requisitos, idioma, onde o vídeo cai, quando recusa afirmar sucesso).
 """
 import os
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -52,9 +53,13 @@ def ambiente(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(promo.Path, "home", classmethod(lambda cls: home))
     monkeypatch.setattr(promo.shutil, "which", which)
     monkeypatch.setattr(promo.subprocess, "run", run)
+    # O ffprobe é simulado: o .mp4 do teste é um texto qualquer. Cada teste muda `medidas` para
+    # entregar o vídeo que quer (largura, altura, duração em segundos).
+    medidas = {"valor": (1920, 1080, 25.0)}
+    monkeypatch.setattr(promo, "sondar_video", lambda video, **kwargs: medidas["valor"])
     monkeypatch.chdir(projeto)
     return {"projeto": projeto, "home": home, "chamadas": chamadas, "which": which, "run": run,
-            "instalacoes": instalacoes}
+            "instalacoes": instalacoes, "medidas": medidas}
 
 
 def sem(ambiente, monkeypatch, ausente):
@@ -414,3 +419,276 @@ def test_brand_md_invalido_recusa_o_promo_antes_de_acionar_o_agente(ambiente, ca
     assert ".sentry/brand.md" in saida and "cor_acento" in saida
     assert ambiente["chamadas"] == []
     assert not (ambiente["projeto"] / ".sentry" / "video").exists()
+
+
+PASTA = Path(".sentry") / "video" / "promo-pt.mp4"
+
+
+# cenario: promo grava o video que esta no padrao
+def test_promo_grava_o_video_que_esta_no_padrao(ambiente):
+    ambiente["medidas"]["valor"] = (1920, 1080, 25.0)
+    assert cli.main(["promo"]) == cli.EXIT_OK
+    assert (ambiente["projeto"] / PASTA).is_file()
+
+
+# cenario: promo aceita video de exatamente 60 segundos
+def test_promo_aceita_video_de_exatamente_60_segundos(ambiente):
+    ambiente["medidas"]["valor"] = (1920, 1080, 60.0)
+    assert cli.main(["promo"]) == cli.EXIT_OK
+    assert (ambiente["projeto"] / PASTA).is_file()
+
+
+# cenario: promo recusa video com resolucao fora do padrao sem gravar
+def test_promo_recusa_video_com_resolucao_fora_do_padrao_sem_gravar(ambiente, capsys):
+    ambiente["medidas"]["valor"] = (1280, 720, 25.0)
+    assert cli.main(["promo"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert "1280x720" in saida and "1920x1080" in saida
+    assert not (ambiente["projeto"] / PASTA).exists()
+
+
+# cenario: promo recusa video com mais de 60 segundos sem gravar
+def test_promo_recusa_video_com_mais_de_60_segundos_sem_gravar(ambiente, capsys):
+    ambiente["medidas"]["valor"] = (1920, 1080, 75.0)
+    assert cli.main(["promo"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert "75 s" in saida and "60 s" in saida
+    assert not (ambiente["projeto"] / PASTA).exists()
+
+
+# cenario: promo recusa video que o ffprobe nao consegue ler
+@pytest.mark.parametrize("ilegivel", ["falha", "duracao_zero"])
+def test_promo_recusa_video_que_o_ffprobe_nao_consegue_ler(ambiente, monkeypatch, capsys, ilegivel):
+    if ilegivel == "falha":
+        def run(comando, **kwargs):
+            return subprocess.CompletedProcess(comando, 1, stdout="", stderr="Invalid data found")
+        monkeypatch.setattr(promo, "sondar_video", lambda video, **kwargs: sondar_real(video, run=run))
+    else:
+        ambiente["medidas"]["valor"] = (1920, 1080, 0.0)
+    assert cli.main(["promo"]) == cli.EXIT_INFRA
+    assert "confer" in capsys.readouterr().out
+    assert not (ambiente["projeto"] / PASTA).exists()
+
+
+sondar_real = promo.sondar_video
+
+
+def test_sondar_video_le_largura_altura_e_duracao_do_json_do_ffprobe(tmp_path):
+    def run(comando, **kwargs):
+        assert comando[0] == "ffprobe"
+        return subprocess.CompletedProcess(
+            comando, 0, stdout='{"streams":[{"width":1920,"height":1080}],"format":{"duration":"21.280000"}}', stderr="")
+    assert sondar_real(tmp_path / "v.mp4", run=run) == (1920, 1080, 21.28)
+
+
+# cenario: video reprovado nao substitui o promo anterior
+def test_video_reprovado_nao_substitui_o_promo_anterior(ambiente):
+    anterior = ambiente["projeto"] / PASTA
+    anterior.parent.mkdir(parents=True)
+    anterior.write_bytes(b"ANTERIOR")
+    ambiente["medidas"]["valor"] = (1280, 720, 25.0)
+    assert cli.main(["promo"]) == cli.EXIT_INFRA
+    assert anterior.read_bytes() == b"ANTERIOR"
+
+
+# cenario: promo para antes de acionar o agente quando falta o ffprobe
+def test_promo_para_antes_de_acionar_o_agente_quando_falta_o_ffprobe(ambiente, monkeypatch, capsys):
+    sem(ambiente, monkeypatch, "ffprobe")
+    assert cli.main(["promo"]) == cli.EXIT_INFRA
+    assert "ffprobe" in capsys.readouterr().out
+    assert ambiente["chamadas"] == []
+
+
+# cenario: conferencia vale tambem para template sobrescrito pelo projeto
+def test_conferencia_vale_tambem_para_template_sobrescrito_pelo_projeto(ambiente, capsys):
+    modelo = ambiente["projeto"] / ".sentry" / "prompts" / "promo.pt.md"
+    modelo.parent.mkdir(parents=True)
+    modelo.write_text("/brag Faça um vídeo curto.{{brand}}\n", encoding="utf-8")
+    ambiente["medidas"]["valor"] = (1280, 720, 25.0)
+    assert cli.main(["promo"]) == cli.EXIT_INFRA
+    assert "1280x720" in capsys.readouterr().out
+    assert not (ambiente["projeto"] / PASTA).exists()
+
+
+CENAS = {"pt": ("Gancho", "Uso", "Fluxo", "Resultado", "Fecho"), "en": ("Hook", "Use", "Flow", "Result", "Closing")}
+
+
+# cenario: template do promo em portugues fixa as cinco cenas na ordem
+# cenario: template do promo em ingles fixa as mesmas cinco cenas
+@pytest.mark.parametrize("idioma", ["pt", "en"])
+def test_template_do_promo_fixa_as_cinco_cenas_na_ordem(tmp_path, idioma):
+    from sentrytest.application import prompts
+    texto = prompts.montar(tmp_path, f"promo.{idioma}", {}, idioma)
+    posicoes = [texto.index(f"{n}. {nome}:") for n, nome in enumerate(CENAS[idioma], start=1)]
+    assert posicoes == sorted(posicoes)
+    assert ("English" if idioma == "en" else "PT-BR") in texto
+
+
+# cenario: template fixa o formato e a duracao maxima do video
+@pytest.mark.parametrize("idioma", ["pt", "en"])
+def test_template_fixa_o_formato_e_a_duracao_maxima_do_video(tmp_path, idioma):
+    from sentrytest.application import prompts
+    texto = prompts.montar(tmp_path, f"promo.{idioma}", {}, idioma)
+    assert f"{promo.LARGURA_DO_VIDEO}x{promo.ALTURA_DO_VIDEO}" in texto
+    assert str(promo.DURACAO_MAXIMA_S) in texto
+    assert "logo" in texto and ("acento" in texto or "accent" in texto)
+
+
+def pasta_em_uso(monkeypatch, *, falhas=None):
+    """O `shutil.move` recusa a `composition` (PermissionError, como o WinError 32) `falhas` vezes; None é sempre.
+    Devolve a lista das tentativas de mover a composição."""
+    tentativas = []
+    original = shutil.move
+
+    def mover(origem, destino, *args, **kwargs):
+        if Path(origem).name == "composition":
+            tentativas.append(origem)
+            if falhas is None or len(tentativas) <= falhas:
+                raise PermissionError(32, "O arquivo já está sendo usado por outro processo")
+        return original(origem, destino, *args, **kwargs)
+    monkeypatch.setattr(promo.shutil, "move", mover)
+    monkeypatch.setattr(promo.time, "sleep", lambda segundos: None)
+    return tentativas
+
+
+# cenario: promo grava o video e avisa o que ficou quando a pasta do brag esta em uso
+# cenario: sentry desiste depois de tres tentativas
+def test_promo_grava_o_video_e_avisa_o_que_ficou_quando_a_pasta_do_brag_esta_em_uso(ambiente, monkeypatch, capsys):
+    _brag_que_deixa_a_composicao(ambiente, monkeypatch)
+    tentativas = pasta_em_uso(monkeypatch)
+    assert cli.main(["promo"]) == cli.EXIT_OK
+    assert len(tentativas) == promo.TENTATIVAS_DA_LIMPEZA == 3
+    saida = capsys.readouterr().out
+    assert "aviso" in saida and "composition" in saida and "brag-output" in saida
+    assert (ambiente["projeto"] / ".sentry" / "video" / "promo-pt.mp4").read_bytes() == b"video-primeira"
+    assert (ambiente["projeto"] / "brag-output" / "composition" / "index.html").is_file()
+
+
+# cenario: sentry tenta de novo e leva tudo quando o uso passa
+def test_sentry_tenta_de_novo_e_leva_tudo_quando_o_uso_passa(ambiente, monkeypatch, capsys):
+    _brag_que_deixa_a_composicao(ambiente, monkeypatch)
+    tentativas = pasta_em_uso(monkeypatch, falhas=2)
+    assert cli.main(["promo"]) == cli.EXIT_OK
+    assert len(tentativas) == 3
+    assert "aviso" not in capsys.readouterr().out
+    assert (ambiente["projeto"] / ".sentry" / "video" / "composition" / "index.html").is_file()
+    assert not (ambiente["projeto"] / "brag-output").exists()
+
+
+# cenario: item em uso nao impede que os outros sejam levados
+def test_item_em_uso_nao_impede_que_os_outros_sejam_levados(ambiente, monkeypatch, capsys):
+    _brag_que_deixa_a_composicao(ambiente, monkeypatch)
+    pasta_em_uso(monkeypatch)
+    assert cli.main(["promo"]) == cli.EXIT_OK
+    saida = capsys.readouterr().out
+    assert (ambiente["projeto"] / ".sentry" / "video" / "share-copy.txt").read_text(encoding="utf-8") == "primeira"
+    assert "composition" in saida and "share-copy.txt" not in saida
+
+
+# cenario: composicao antiga em uso no destino tambem vira aviso
+def test_composicao_antiga_em_uso_no_destino_tambem_vira_aviso(ambiente, monkeypatch, capsys):
+    antiga = ambiente["projeto"] / ".sentry" / "video" / "composition"
+    antiga.mkdir(parents=True)
+    (antiga / "velho.txt").write_text("velho", encoding="utf-8")
+    _brag_que_deixa_a_composicao(ambiente, monkeypatch)
+    original = shutil.rmtree
+
+    def apagar(caminho, *args, **kwargs):
+        if Path(caminho).name == "composition" and ".sentry" in Path(caminho).parts:
+            raise PermissionError(32, "O arquivo já está sendo usado por outro processo")
+        return original(caminho, *args, **kwargs)
+    monkeypatch.setattr(promo.shutil, "rmtree", apagar)
+    monkeypatch.setattr(promo.time, "sleep", lambda segundos: None)
+    assert cli.main(["promo"]) == cli.EXIT_OK
+    assert "composition" in capsys.readouterr().out
+    assert (ambiente["projeto"] / ".sentry" / "video" / "promo-pt.mp4").read_bytes() == b"video-primeira"
+
+
+def test_pasta_do_brag_vazia_mas_em_uso_nao_derruba_nem_avisa(ambiente, monkeypatch, capsys):
+    _brag_que_deixa_a_composicao(ambiente, monkeypatch)
+    original = Path.rmdir
+
+    def rmdir(self):
+        if self.name == "brag-output":
+            raise PermissionError(32, "O arquivo já está sendo usado por outro processo")
+        return original(self)
+    monkeypatch.setattr(Path, "rmdir", rmdir)
+    assert cli.main(["promo"]) == cli.EXIT_OK
+    assert "aviso" not in capsys.readouterr().out
+    assert (ambiente["projeto"] / ".sentry" / "video" / "composition" / "index.html").is_file()
+
+
+def prompt_do_promo(tmp_path, idioma):
+    from sentrytest.application import prompts
+    return prompts.montar(tmp_path, f"promo.{idioma}", {}, idioma)
+
+
+# cenario: gancho do promo nomeia o problema que o produto resolve
+def test_gancho_do_promo_nomeia_o_problema_que_o_produto_resolve(tmp_path):
+    texto = prompt_do_promo(tmp_path, "pt")
+    gancho = texto.split("1. Gancho:")[1].split("2. Uso:")[0]
+    for trecho in ("o logo", "o nome do produto", "diz o que ele faz", "nomeia o problema que ele resolve"):
+        assert trecho in gancho
+
+
+# cenario: gancho do promo em ingles nomeia o problema que o produto resolve
+def test_gancho_do_promo_em_ingles_nomeia_o_problema_que_o_produto_resolve(tmp_path):
+    texto = prompt_do_promo(tmp_path, "en")
+    gancho = texto.split("1. Hook:")[1].split("2. Use:")[0]
+    for trecho in ("the logo", "the product name", "says what it does", "names the problem it solves"):
+        assert trecho in gancho
+
+
+# cenario: cenas uso e fluxo se adaptam ao tipo de produto em portugues
+def test_cenas_uso_e_fluxo_se_adaptam_ao_tipo_de_produto_em_portugues(tmp_path):
+    texto = prompt_do_promo(tmp_path, "pt")
+    uso = texto.split("2. Uso:")[1].split("3. Fluxo:")[0]
+    fluxo = texto.split("3. Fluxo:")[1].split("4. Resultado:")[0]
+    assert "linha de comando" in uso and "o comando digitado e a saída real" in uso
+    assert "tem interface" in uso and "tela principal real do app em uso" in uso
+    assert "comandos com a saída" in fluxo and "telas e as ações da interface" in fluxo
+
+
+# cenario: cenas uso e fluxo se adaptam ao tipo de produto em ingles
+def test_cenas_uso_e_fluxo_se_adaptam_ao_tipo_de_produto_em_ingles(tmp_path):
+    texto = prompt_do_promo(tmp_path, "en")
+    uso = texto.split("2. Use:")[1].split("3. Flow:")[0]
+    fluxo = texto.split("3. Flow:")[1].split("4. Result:")[0]
+    assert "command line tool" in uso and "the typed command and the real output" in uso
+    assert "has an interface" in uso and "real main screen of the app in use" in uso
+    assert "commands with their output" in fluxo and "interface screens and actions" in fluxo
+
+
+# cenario: template manda mostrar telas reais e proibe inventar tela
+def test_template_manda_mostrar_telas_reais_e_proibe_inventar_tela(tmp_path):
+    pt = prompt_do_promo(tmp_path, "pt")
+    for trecho in ("capture o app em execução", "imagens já arquivadas do projeto",
+                   "nunca desenhe uma tela que não existe", "mostre o terminal e diga isso na resposta"):
+        assert trecho in pt
+    en = prompt_do_promo(tmp_path, "en")
+    for trecho in ("capture the running app", "images already archived in the project",
+                   "never draw a screen that does not exist", "show the terminal and say so in your answer"):
+        assert trecho in en
+
+
+# cenario: template deixa a instalacao so para o fecho
+def test_template_deixa_a_instalacao_so_para_o_fecho(tmp_path):
+    assert "só aparecem no fecho" in prompt_do_promo(tmp_path, "pt")
+    assert "appear only in the closing" in prompt_do_promo(tmp_path, "en")
+
+
+# cenario: ajuste preserva as cinco cenas na ordem e o formato
+@pytest.mark.parametrize("idioma", ["pt", "en"])
+def test_ajuste_preserva_as_cinco_cenas_na_ordem_e_o_formato(tmp_path, idioma):
+    texto = prompt_do_promo(tmp_path, idioma)
+    posicoes = [texto.index(f"{n}. {nome}:") for n, nome in enumerate(CENAS[idioma], start=1)]
+    assert posicoes == sorted(posicoes)
+    assert "1920x1080" in texto and str(promo.DURACAO_MAXIMA_S) in texto
+
+
+# cenario: erro de video do promo nomeia o promo
+def test_erro_de_video_do_promo_nomeia_o_promo(ambiente, capsys):
+    ambiente["medidas"]["valor"] = (1280, 720, 25.0)
+    assert cli.main(["promo"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert "o vídeo do promo está fora do padrão" in saida and "gerado pelo agente" not in saida

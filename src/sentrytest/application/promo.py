@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 from typing import NamedTuple
 
@@ -19,6 +20,9 @@ IDIOMA_PADRAO = "pt"
 SAIDA_DO_BRAG = "brag-output"
 PASTA_DE_MIDIA = Path(".sentry") / "video"
 TEMPO_MAXIMO = 1800
+# O padrão do vídeo promocional: o template pede estes números e o Sentry confere o .mp4 contra eles.
+LARGURA_DO_VIDEO, ALTURA_DO_VIDEO = 1920, 1080
+DURACAO_MAXIMA_S = 60
 TEMPO_DA_INSTALACAO = 300
 
 # O agente padrão, `claude -p`, não tem quem aprove permissão: sem esta lista o brag
@@ -33,6 +37,9 @@ ONDE_DECLARAR = "[video] agente"
 EXEMPLO_DE_AGENTE = 'agente = ["meu-agente", "--rodar", "{prompt}"]'
 INSTALAR_BRAG = "/plugin marketplace add latent-spaces/brag  e depois  /plugin install brag@brag"
 INSTALAR_FFMPEG = "https://ffmpeg.org/download.html"
+TEMPO_DA_SONDA = 60
+TENTATIVAS_DA_LIMPEZA = 3
+ESPERA_DA_LIMPEZA_S = 1.0
 
 class Agente(NamedTuple):
     """O comando que aciona o brag. `comando` ainda traz `{prompt}` no lugar do pedido."""
@@ -176,20 +183,41 @@ def _videos_novos(root: Path, antes: dict[Path, int]) -> list[Path]:
                   key=lambda v: agora[v], reverse=True)
 
 
-def _levar_o_resto_do_brag(pasta: Path, alvo: Path) -> None:
-    """Move tudo que o brag deixou em `pasta` para `alvo` e remove a pasta, já vazia.
+def _levar_item(item: Path, novo: Path) -> None:
+    if novo.is_dir() and not novo.is_symlink():
+        shutil.rmtree(novo)
+    elif novo.exists() or novo.is_symlink():
+        novo.unlink()
+    shutil.move(str(item), str(novo))
+
+
+def _levar_o_resto_do_brag(pasta: Path, alvo: Path) -> list[str]:
+    """Move tudo que o brag deixou em `pasta` para `alvo` e remove a pasta quando fica vazia.
 
     O que tiver o mesmo nome em `alvo` é substituído: uma rodada nova refaz a composição
     e os textos de divulgação da anterior, em vez de empilhar versões.
+
+    No Windows o brag pode deixar um processo aberto na composição e o sistema recusa o movimento
+    (`PermissionError`). Cada item tem `TENTATIVAS_DA_LIMPEZA` tentativas; o que continua em uso fica onde
+    está e é devolvido, para quem chama avisar. O vídeo já foi conferido e gravado: isto não o derruba.
     """
+    ficaram = []
     for item in sorted(pasta.iterdir()):
-        novo = alvo / item.name
-        if novo.is_dir() and not novo.is_symlink():
-            shutil.rmtree(novo)
-        elif novo.exists() or novo.is_symlink():
-            novo.unlink()
-        shutil.move(str(item), str(novo))
-    pasta.rmdir()
+        for tentativa in range(1, TENTATIVAS_DA_LIMPEZA + 1):
+            try:
+                _levar_item(item, alvo / item.name)
+                break
+            except OSError:
+                if tentativa == TENTATIVAS_DA_LIMPEZA:
+                    ficaram.append(item.name)
+                else:
+                    time.sleep(ESPERA_DA_LIMPEZA_S)
+    if not ficaram:
+        try:
+            pasta.rmdir()
+        except OSError:
+            pass  # vazia mas ainda em uso: sobra uma pasta vazia, sem nada a avisar
+    return ficaram
 
 
 def rodar_agente(root: Path, prompt: str, agente: Agente, *, run=None) -> str:
@@ -211,8 +239,50 @@ def rodar_agente(root: Path, prompt: str, agente: Agente, *, run=None) -> str:
     return resultado.stdout or ""
 
 
+def sondar_video(video: Path, *, run=None) -> tuple[int, int, float]:
+    """Largura, altura e duração (s) do vídeo, lidas pelo `ffprobe`. ValueError se ele não lê o arquivo."""
+    run = run or subprocess.run
+    comando = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+               "stream=width,height:format=duration", "-of", "json", str(video)]
+    try:
+        resultado = run(comando, capture_output=True, timeout=TEMPO_DA_SONDA, text=True, encoding="utf-8", errors="replace")
+        if resultado.returncode != 0:
+            raise ValueError(_detalhe(resultado))
+        dados = json.loads(resultado.stdout or "{}")
+        fluxo = dados["streams"][0]
+        return int(fluxo["width"]), int(fluxo["height"]), float(dados["format"]["duration"])
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, IndexError, TypeError) as erro:
+        raise ValueError(f"não foi possível conferir o vídeo {video.name} com o ffprobe"
+                         + (f": {erro}" if str(erro) else "")) from None
+
+
+def conferir_video(video: Path, sonda=None, *, minima: float | None = None, maxima: float = DURACAO_MAXIMA_S,
+                   quem: str = "o vídeo") -> None:
+    """Recusa o vídeo fora do padrão (1920x1080 e duração entre `minima` e `maxima`) dizendo o que está fora.
+    `quem` nomeia o comando que o gerou ("o vídeo do promo"); o vídeo fica onde foi deixado."""
+    largura, altura, duracao = (sonda or sondar_video)(video)
+    problemas = []
+    if (largura, altura) != (LARGURA_DO_VIDEO, ALTURA_DO_VIDEO):
+        problemas.append(f"resolução {largura}x{altura}; o padrão é {LARGURA_DO_VIDEO}x{ALTURA_DO_VIDEO}")
+    if duracao <= 0:
+        problemas.append("duração zero; o vídeo não pôde ser conferido")
+    elif duracao > maxima:
+        problemas.append(f"duração de {duracao:g} s; o máximo é {maxima:g} s")
+    elif minima is not None and duracao < minima:
+        problemas.append(f"duração de {duracao:g} s; o mínimo é {minima:g} s")
+    if problemas:
+        raise ValueError(f"{quem} está fora do padrão e não foi gravado em {PASTA_DE_MIDIA.as_posix()}/: "
+                         + "; ".join(problemas) + f" (ele ficou em {video.name})")
+
+
+def exigir_ffprobe(which=None) -> None:
+    """O `ffprobe` confere o vídeo entregue; sem ele o comando para antes de gastar o agente."""
+    if not (which or shutil.which)("ffprobe"):
+        raise ValueError(f"falta o `ffprobe` (o Sentry confere o vídeo com ele; vem junto com o `ffmpeg`); instale em {INSTALAR_FFMPEG}")
+
+
 def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=None,
-                 saida: Path | None = None) -> Path:
+                 saida: Path | None = None, conferir=None, avisar=print) -> Path:
     """Roda o agente com o prompt do brag e leva a saída dele para a pasta de `destino`.
 
     Com `saida`, o prompt pediu esse caminho exato: um arquivo velho nele é apagado antes
@@ -250,20 +320,30 @@ def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=
                          f"{SAIDA_DO_BRAG}*/; o vídeo não foi gerado"
                          + (f". O agente respondeu: {resposta}" if resposta else ""))
     origem = videos[0]
+    if conferir is not None:
+        conferir(origem)  # antes de mexer em `destino`: um vídeo reprovado não substitui o anterior
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.unlink(missing_ok=True)
     shutil.move(str(origem), str(destino))
-    _levar_o_resto_do_brag(origem.parent, destino.parent)
+    ficaram = _levar_o_resto_do_brag(origem.parent, destino.parent)
+    if ficaram:
+        avisar(f"aviso: o vídeo foi gravado, mas o que o brag deixou em {origem.parent.name}/ não pôde ser levado para "
+               f"{PASTA_DE_MIDIA.as_posix()}/ e ficou lá: {', '.join(ficaram)} (em uso por outro processo?); "
+               "feche o que o usa e mova à mão, ou apague a pasta")
     return destino
 
 
 def gerar_promo(root: Path, idioma: str = IDIOMA_PADRAO, *, agente=None, which=None,
-                run=None, home: Path | None = None) -> Path:
-    """Roda o brag e guarda o vídeo em `.sentry/video/promo-<idioma>.mp4`, com o resto da saída dele."""
+                run=None, home: Path | None = None, sonda=None) -> Path:
+    """Roda o brag e guarda o vídeo em `.sentry/video/promo-<idioma>.mp4`, com o resto da saída dele.
+
+    O vídeo é conferido (1920x1080, até 60 s) antes de ser gravado, e vale também para quem sobrescreve o template."""
     from . import prompts  # aqui e não no topo: o `brand` importa este módulo
     validar_idioma(idioma)
     # Brand e template do projeto são recusados antes de qualquer coisa: uma rodada do agente custa token.
     prompts.checar(root, "promo")
+    exigir_ffprobe(which)
     agente = checar_dependencias(root, agente=agente, which=which, home=home, run=run)
     destino = root / PASTA_DE_MIDIA / f"promo-{idioma}.mp4"
-    return acionar_brag(root, prompts.montar(root, f"promo.{idioma}", {}, idioma), destino, agente=agente, run=run)
+    return acionar_brag(root, prompts.montar(root, f"promo.{idioma}", {}, idioma), destino, agente=agente, run=run,
+                        conferir=lambda video: conferir_video(video, sonda, quem="o vídeo do promo"))
