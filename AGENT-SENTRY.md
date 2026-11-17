@@ -220,21 +220,24 @@ genérico: roda, mas não mede.
   `--lang en` roda o brag de novo em inglês; o padrão é português. Roda o agente e gasta tokens, só quando o usuário pede. Para alterar o
   vídeo o usuário não precisa rodar o comando de novo: ele pede ao agente que mude o
   script (o projeto do brag em `.sentry/video/`) até chegar no resultado desejado.
-- `sentry training <modulo> [--lang pt|en]` — grava o vídeo de treinamento de um
+- `sentry training <modulo> [--lang pt|en] [--agente]` — grava o vídeo de treinamento de um
   módulo. Lê o roteiro declarativo `.sentry/training/<modulo>.json` (fora do Git por padrão, o `init` o ignora):
   `base`, `titulo` e `passos`, cada passo com `titulo`, `fala` e uma `acao` que é
   dado, nunca código (`ir`, `digitar` com `valor`, `clicar` ou `apontar`); um passo pode levar
   `"manual": false` para ficar só no vídeo e fora do manual (veja `sentry manual`). Grava
-  com o Playwright do Python (já no Sentry), marcando o tempo de cada passo, e a skill brag (pelo
-  agente configurado, como no `promo`) monta o vídeo com as legendas em
-  `.sentry/video/training-<modulo>-<idioma>.mp4`. Para com erro claro e código 3
+  com o Playwright do Python (já no Sentry), marcando o tempo de cada passo, e o próprio Sentry monta o
+  vídeo com o `ffmpeg`, sem agente e sem gastar token: 1920x1080, com a gravação reduzida em cima e, embaixo,
+  uma faixa de 120 px com uma legenda por passo, sempre (a `fala` do passo, nas cores do `brand.md` e na
+  `fonte_corpo` se estiver instalada; senão, Arial ou DejaVu Sans). O resultado fica em
+  `.sentry/video/training-<modulo>-<idioma>.mp4`, depois de conferido com o `ffprobe` (1920x1080 e a duração
+  da gravação, com até 5 s a mais). Logo depois de gravar, o Sentry mede o `.webm` e o compara com o tempo que os passos levaram; se diferirem mais de 1,5 s (as legendas ficariam fora de sincronia), avisa e grava de novo, uma vez, e se a segunda também divergir, para com erro. Para com erro claro e código 3
   se o nome do módulo for inseguro, o roteiro faltar ou for inválido, o app de
-  `base` não responder, ou faltar o agente ou o `ffmpeg`. O que faltar do brag
-  e do Playwright o Sentry instala sozinho: o Playwright com o mesmo Python que o
+  `base` não responder, faltar o `ffmpeg`, o `ffprobe`, o filtro `drawtext` ou uma fonte, ou o vídeo sair fora do padrão (e o vídeo anterior continua). O Playwright o Sentry instala sozinho, com o mesmo Python que o
   executa (`python -m pip install playwright` e `python -m playwright install
   chromium`, cerca de 150 MB); se a instalação falhar, para e mostra os comandos
-  manuais. O `sentry check` valida todos os roteiros. `--lang en` roda o brag
-  de novo em inglês. Roda o agente e gasta tokens, só quando o usuário pede. Para alterar o vídeo o usuário não precisa rodar o comando de
+  manuais. O `sentry check` valida todos os roteiros. `--agente` monta o vídeo com a skill brag, pelo agente de
+  `[video] agente` (como no `promo`), e gasta tokens, só quando o usuário pede. `--lang` só nomeia o arquivo e avisa que as legendas usam o texto do roteiro (com `--agente`, o brag
+  roda de novo em inglês). Para alterar o vídeo o usuário não precisa rodar o comando de
   novo: ele pede ao agente que ajuste o roteiro (`.sentry/training/<modulo>.json`)
   até chegar no resultado desejado. O training não certifica nada: só grava e não dá
   veredito; só o veredito certifica.
@@ -252,7 +255,7 @@ genérico: roda, mas não mede.
   `:::passos` (`1. Título` e a fala recuada, fechado por `:::`), que vem do roteiro: para mudar um
   passo, mude o roteiro em `.sentry/training/<modulo>.json` e rode o comando de novo. Ao montar o roteiro,
   marque com `"manual": false` os passos de preparo que se repetem em todo módulo (entrar no sistema,
-  abrir o menu): o vídeo continua gravando, mas o manual os pula e recomeça a numeração; se o acesso
+  abrir o menu): o vídeo continua gravando, mas o manual os pula e recomeça a numeração; Todo roteiro começa pelo login, e o vídeo o grava (decisão do projeto, por causa da auditoria): não o tire do vídeo; só o marque com `"manual": false`. A senha nunca vai escrita no roteiro: no passo `digitar` de um campo de senha, use `"valor": "${NOME}"`, uma variável de ambiente (ou do `.env` do projeto) lida só na hora de gravar; o `sentry check` recusa senha literal e avisa se a variável não existir. se o acesso
   merece uma explicação, ela vai uma vez só, na introdução da primeira seção. Mantenha o manual enxuto:
   um passo por decisão de quem lê, e o nome do botão ou campo em `**negrito**`. Qualquer outra
   coisa vira parágrafo. Linha `<!-- ... -->` é comentário. O PDF abre com a faixa "MANUAL DO USUÁRIO" na
@@ -298,7 +301,7 @@ O vídeo, o manual e os slides do projeto seguem a identidade do app, que mora e
 
 Abaixo do bloco vai a prosa de direção (tom de voz, o que evitar, glossário), que o Sentry nunca toca. O `sentry check` só valida o que está preenchido (cor que não é hex, chave desconhecida e valor vazio entre aspas são erros) e não exige token ausente; os cinco que os slides usam (`cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo`, `fonte_corpo`) só são exigidos havendo slides em `.sentry/slides/`.
 
-O `promo`, o `training` e os `slides` põem os tokens preenchidos e a prosa no prompt do agente e recusam um `brand.md` inválido antes de acioná-lo. O cursor do `training` usa `cor_acento` (sem ela, a cor que o app declara; sem ela, branco). O `manual` usa `nome`, `cor_acento`, `logo` e as cores de aviso do brand no lugar do que o app declara, e com `nome` e `cor_acento` preenchidos nem lê o app; as fontes não mudam o PDF.
+O `promo` e os `slides` (e o `training --agente`) põem os tokens preenchidos e a prosa no prompt do agente e recusam um `brand.md` inválido antes de acioná-lo. As legendas do `training` usam `cor_fundo`, `cor_texto`, `cor_acento` e `fonte_corpo`, e o cursor usa `cor_acento` (sem ela, a cor que o app declara; sem ela, branco). O `manual` usa `nome`, `cor_acento`, `logo` e as cores de aviso do brand no lugar do que o app declara, e com `nome` e `cor_acento` preenchidos nem lê o app; as fontes não mudam o PDF.
 
 Os prompts do `promo` (`promo.pt.md`, `promo.en.md`), do `training` e dos `slides` são templates Markdown com variáveis `{{nome}}`, no pacote. `sentry prompts eject <tipo>` copia um para `.sentry/prompts/`, onde o projeto o edita. O briefing opcional do promo fica em `.sentry/promo.md`.
 

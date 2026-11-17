@@ -18,12 +18,11 @@ def _arvore() -> str:
     return pagina[inicio:pagina.index("</TerminalWindow>", inicio)]
 
 
-# cenario: a arvore do sentry mostra training e media
-def test_arvore_do_sentry_mostra_training_e_media():
+# cenario: a arvore do sentry mostra os videos e so o que vai para o git
+def test_arvore_do_sentry_mostra_os_videos_e_so_o_que_vai_para_o_git():
     arvore = _arvore()
-    assert "├── training/" in arvore
-    assert ".json" in arvore
-    assert '{t("# o roteiro que gera o treinamento", "# the script that makes the training")}' in arvore
+    assert "training/" not in arvore.replace("training-", "")      # o roteiro do training fica fora do Git por padrão: não está na árvore
+    assert '{t("# o roteiro que gera o treinamento"' not in arvore
     assert '{t("# o roteiro e a composição que geram o promo", "# the script and composition that make the promo")}' in arvore
     assert "├── video/" in arvore
     assert "├── composition/" in arvore and "├── share-copy.txt" in arvore
@@ -33,8 +32,19 @@ def test_arvore_do_sentry_mostra_training_e_media():
     assert arvore.count('{t("# pode ser versionado", "# can be versioned")}') == 2
     assert "brag-output/" not in arvore
     # a ordem do que já existia não muda: specs, storage e reports continuam na árvore
-    assert arvore.index("├── specs/") < arvore.index("├── training/") < arvore.index("├── storage/")
+    assert arvore.index("├── specs/") < arvore.index("├── manual/") < arvore.index("├── storage/")
     assert arvore.index("├── storage/") < arvore.index("├── video/") < arvore.index("└── reports/")
+
+
+# cenario: a arvore do sentry mostra do manual so o pdf, que vai para o git
+def test_arvore_do_sentry_mostra_do_manual_so_o_pdf_que_vai_para_o_git():
+    arvore = _arvore()
+    assert "├── manual/" in arvore
+    assert re.search(r"manual-\{t\(\"pt\", \"en\"\)\}\.pdf", arvore)
+    assert '{t("# o manual do usuário, um PDF só", "# the user manual, a single PDF")}' in arvore
+    assert "secoes" not in arvore                      # as seções ficam fora do Git por padrão: a árvore só mostra o que vai
+    # o manual vem logo depois das specs e antes do que vem a seguir
+    assert arvore.index("├── specs/") < arvore.index("├── manual/") < arvore.index("├── storage/")
 
 
 # cenario: a secao o que fica versionado diz o que vai para o git

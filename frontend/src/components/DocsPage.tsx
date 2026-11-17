@@ -2421,7 +2421,8 @@ function VideosContent({
                   roteiro declarativo em{" "}
                   <W>.sentry/training/&lt;módulo&gt;.json</W>. O roteiro é dado,
                   nunca código: o Sentry o executa com o Playwright, cronometra
-                  cada passo e a skill brag monta o vídeo com legendas. O{" "}
+                  cada passo e desenha o vídeo com uma legenda por passo,
+                  com o ffmpeg, sem agente e sem gastar tokens. O{" "}
                   <W>sentry check</W> valida todos os roteiros antes de você
                   gastar uma gravação.
                 </>
@@ -2430,7 +2431,8 @@ function VideosContent({
                   Records a module's training video from a declarative script
                   at <W>.sentry/training/&lt;module&gt;.json</W>. The script is
                   data, never code: Sentry runs it with Playwright, times every
-                  step, and the brag skill assembles the video with captions.{" "}
+                  step, and draws the video with one caption per step using
+                  ffmpeg, with no agent and no tokens.{" "}
                   <W>sentry check</W> validates every script before you spend a
                   recording.
                 </>
@@ -2863,13 +2865,15 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <FlowIcon />,
-      command: "sentry training <modulo> [--lang pt|en]",
+      command: "sentry training <modulo> [--lang pt|en] [--agente]",
       description: (
         <>
           Grava o vídeo de treinamento de um módulo a partir do roteiro{" "}
           <W>.sentry/training/&lt;modulo&gt;.json</W>, em{" "}
-          <W>.sentry/video/training-&lt;modulo&gt;-&lt;idioma&gt;.mp4</W>. Roda o
-          agente, então gasta tokens, só quando você pede. Não certifica nada:
+          <W>.sentry/video/training-&lt;modulo&gt;-&lt;idioma&gt;.mp4</W>. O
+          Sentry desenha uma legenda por passo, sem agente e sem gastar tokens;
+          com --agente, o brag monta o vídeo e gasta tokens, só quando você
+          pede. Não certifica nada:
           só o veredito certifica. Detalhes na aba Vídeos.
         </>
       ),
@@ -3057,13 +3061,15 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <FlowIcon />,
-      command: "sentry training <module> [--lang pt|en]",
+      command: "sentry training <module> [--lang pt|en] [--agente]",
       description: (
         <>
           Records a module's training video from the script{" "}
           <W>.sentry/training/&lt;module&gt;.json</W>, at{" "}
-          <W>.sentry/video/training-&lt;module&gt;-&lt;lang&gt;.mp4</W>. It runs
-          the agent, so it spends tokens, only when you ask. It certifies
+          <W>.sentry/video/training-&lt;module&gt;-&lt;lang&gt;.mp4</W>. Sentry
+          draws one caption per step, with no agent and no tokens; with
+          --agente, brag assembles the video and spends tokens, only when you
+          ask. It certifies
           nothing: only the verdict certifies. Details in the Videos tab.
         </>
       ),
