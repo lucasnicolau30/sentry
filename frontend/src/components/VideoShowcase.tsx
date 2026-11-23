@@ -113,7 +113,7 @@ export function VideoShowcase() {
   const nivelVolume = mudo ? 0 : volume;
 
   return (
-    <section id="video" aria-labelledby="video-title" className="mx-auto max-w-5xl px-6 py-14">
+    <section id="video" aria-labelledby="video-title" className="relative mx-auto max-w-6xl px-6 py-20">
       <Reveal>
         <h2 id="video-title" className="text-center text-3xl font-semibold uppercase tracking-normal sm:text-4xl">
           {t("Vídeo promocional", "Promo video")}
@@ -126,7 +126,24 @@ export function VideoShowcase() {
         </p>
       </Reveal>
 
-      <Reveal delay={0.1} className="mt-10">
+      {/* O personagem entra pela esquerda da tela, em linha reta, e para na margem à esquerda do player, no meio da altura do
+          vídeo: é onde a pessoa para de rolar. O contêiner não anima, então a medida da parada é estável. */}
+      <div className="relative mt-10">
+        <div
+          data-ghost-stop
+          data-ghost-from-left
+          data-ghost-center
+          aria-hidden="true"
+          className="pointer-events-none absolute right-full top-1/2 hidden -translate-y-1/2 min-[1360px]:block"
+          style={{
+            aspectRatio: "900 / 1020",
+            marginRight: "clamp(12px, 1.5vw, 40px)",
+            // Cabe na margem à esquerda do player (a seção tem 72rem e 1.5rem de respiro): 11.5vw nas telas largas, menos
+            // nas médias, onde a margem é estreita. Sem isso o personagem saía pela borda da janela.
+            width: "clamp(72px, min(11.5vw, calc(max(1.5rem, (100vw - 72rem) / 2 + 1.5rem) - clamp(12px, 1.5vw, 40px) - 6px)), 236px)",
+          }}
+        />
+      <Reveal delay={0.1}>
         <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] shadow-[0_0_24px_-8px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-1">
           <div
             ref={containerRef}
@@ -274,6 +291,7 @@ export function VideoShowcase() {
           </div>
         </div>
       </Reveal>
+      </div>
     </section>
   );
 }

@@ -10,6 +10,8 @@ const EYES = [
   { x: 569, y: 363 },
 ];
 const EYE_RX = 42;
+const LOOK_X = 40; // o quanto cada olho pode andar (no espaço do desenho), sem tocar as bochechas
+const LOOK_Y = 30;
 const EYE_RY = 62;
 const LEFT_HAND = { x: 194, y: 713 };
 const RIGHT_HAND = { x: 713, y: 713 };
@@ -54,21 +56,29 @@ export function CenterGhost({ className = "", onActivate }: { className?: string
   const arm = useRef<SVGLineElement>(null);
   const hand = useRef<SVGGElement>(null);
   const [following, setFollowing] = useState(!!reduce);
+  const [happy, setHappy] = useState(false); // o rostinho do "aprovado": olhos sorrindo e ✓ no notebook (evento "sentry:mood")
+  const [worried, setWorried] = useState(false); // o do "reprovado": ✗ no notebook (evento "sentry:mood" com "worried")
   const busy = useRef(false);
   const raf = useRef(0);
 
-  const lookX = useMotionValue(0);
-  const lookY = useMotionValue(0);
-  const eyeX = useSpring(lookX, { stiffness: 220, damping: 20 });
-  const eyeY = useSpring(lookY, { stiffness: 220, damping: 20 });
+  // Cada olho calcula a própria direção até o mouse (assim os dois "convergem" para ele), com a própria mola.
+  const look = [
+    { x: useMotionValue(0), y: useMotionValue(0) },
+    { x: useMotionValue(0), y: useMotionValue(0) },
+  ];
+  const eye = look.map((l) => ({ x: useSpring(l.x, { stiffness: 260, damping: 22 }), y: useSpring(l.y, { stiffness: 260, damping: 22 }) }));
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const gaze = useRef<{ x: number; y: number } | null>(null);
   const blink = useMotionValue(1);
 
   function wave() {
     if (busy.current || reduce) return;
     busy.current = true;
     setFollowing(false);
-    lookX.set(0);
-    lookY.set(0);
+    look.forEach((l) => {
+      l.x.set(0);
+      l.y.set(0);
+    });
     const start = performance.now();
     const step = (now: number) => {
       const k = Math.min(1, (now - start) / WAVE_MS);
@@ -98,25 +108,69 @@ export function CenterGhost({ className = "", onActivate }: { className?: string
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduce]);
 
-  // Os olhos seguem o mouse (só depois do oi).
+  // Os olhos seguem o mouse (só depois do oi). Também se ajustam quando o personagem se mexe com a rolagem.
   useEffect(() => {
     if (!following || reduce) return;
-    const onMove = (e: PointerEvent) => {
+    const aim = () => {
       const el = root.current;
+      const m = gaze.current ?? pointer.current; // um olhar dirigido (evento "sentry:gaze") vence o mouse enquanto durar
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height * (EYES[0].y / BODY_H);
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const dist = Math.hypot(dx, dy) || 1;
-      const mag = Math.min(1, dist / 420);
-      lookX.set((dx / dist) * mag * 26);
-      lookY.set((dy / dist) * mag * 20);
+      EYES.forEach((e, i) => {
+        if (!m) {
+          look[i].x.set(0);
+          look[i].y.set(0);
+          return;
+        }
+        const cx = r.left + (e.x / BODY_W) * r.width;
+        const cy = r.top + (e.y / BODY_H) * r.height;
+        const dx = m.x - cx;
+        const dy = m.y - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        // a deflexão chega ao máximo quando o mouse está a menos de meio personagem de distância: acompanha de perto, em qualquer tamanho
+        const mag = Math.min(1, dist / (r.width * 0.45));
+        look[i].x.set((dx / dist) * mag * LOOK_X);
+        look[i].y.set((dy / dist) * mag * LOOK_Y);
+      });
     };
+    const onMove = (e: PointerEvent) => {
+      pointer.current = { x: e.clientX, y: e.clientY };
+      aim();
+    };
+    const onLeave = () => {
+      pointer.current = null;
+      aim();
+    };
+    const onGaze = (e: Event) => {
+      gaze.current = (e as CustomEvent<{ x: number; y: number } | null>).detail;
+      aim();
+    };
+    window.addEventListener("sentry:gaze", onGaze);
     window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [following, reduce, lookX, lookY]);
+    window.addEventListener("scroll", aim, { passive: true });
+    window.addEventListener("resize", aim);
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    aim();
+    return () => {
+      window.removeEventListener("sentry:gaze", onGaze);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", aim);
+      window.removeEventListener("resize", aim);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [following, reduce]);
+
+  // O humor vem de fora: quem mostra um veredito avisa com `sentry:mood` ("happy", "worried" ou nada).
+  useEffect(() => {
+    const onMood = (e: Event) => {
+      const mood = (e as CustomEvent<string | null>).detail;
+      setHappy(mood === "happy");
+      setWorried(mood === "worried");
+    };
+    window.addEventListener("sentry:mood", onMood);
+    return () => window.removeEventListener("sentry:mood", onMood);
+  }, []);
 
   // Piscar.
   useEffect(() => {
@@ -151,7 +205,11 @@ export function CenterGhost({ className = "", onActivate }: { className?: string
         <line ref={arm} x1={SHOULDER.x} y1={SHOULDER.y} x2={RIGHT_HAND.x} y2={RIGHT_HAND.y} stroke={SKIN} strokeWidth="96" strokeLinecap="round" />
         <image href={body} width={BODY_W} height={BODY_H} />
         {/* Prompt do notebook */}
-        <polyline points="415,612 495,667 415,722" fill="none" stroke={SKIN} strokeWidth="32" strokeLinecap="round" strokeLinejoin="round" />
+        <motion.polyline points="415,612 495,667 415,722" fill="none" stroke={SKIN} strokeWidth="32" strokeLinecap="round" strokeLinejoin="round" animate={{ opacity: happy || worried ? 0 : 1 }} transition={{ duration: 0.2 }} />
+        {/* Reprovado: um X no lugar do prompt */}
+        <motion.path d="M385 600 L555 722" fill="none" stroke={SKIN} strokeWidth="48" strokeLinecap="round" initial={false} animate={{ pathLength: worried ? 1 : 0, opacity: worried ? 1 : 0 }} transition={{ duration: 0.3, delay: worried ? 0.1 : 0 }} />
+        <motion.path d="M555 600 L385 722" fill="none" stroke={SKIN} strokeWidth="48" strokeLinecap="round" initial={false} animate={{ pathLength: worried ? 1 : 0, opacity: worried ? 1 : 0 }} transition={{ duration: 0.3, delay: worried ? 0.3 : 0 }} />
+        <motion.path d="M372 647 L437 727 L563 578" fill="none" stroke={SKIN} strokeWidth="48" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: happy ? 1 : 0, opacity: happy ? 1 : 0 }} transition={{ duration: 0.45, delay: happy ? 0.15 : 0 }} />
         {/* Mão esquerda, sempre no notebook */}
         <ellipse cx={LEFT_HAND.x} cy={LEFT_HAND.y} rx={HAND_RX} ry={HAND_RY} fill={SKIN} transform={`rotate(-35 ${LEFT_HAND.x} ${LEFT_HAND.y})`} style={{ filter: "drop-shadow(0 4px 5px rgba(0,0,0,0.22))" }} />
         {/* Mão direita: segura o notebook e, no oi, sobe e acena */}
@@ -159,11 +217,13 @@ export function CenterGhost({ className = "", onActivate }: { className?: string
           <ellipse cx="0" cy="0" rx={HAND_RX} ry={HAND_RY} fill={SKIN} />
         </g>
         {/* Olhos: seguem o mouse e piscam */}
-        <motion.g style={{ x: eyeX, y: eyeY }}>
-          {EYES.map((e) => (
-            <motion.ellipse key={e.x} cx={e.x} cy={e.y} rx={EYE_RX} ry={EYE_RY} fill={INK} style={{ scaleY: blink, transformBox: "fill-box", transformOrigin: "center" }} />
-          ))}
-        </motion.g>
+        {EYES.map((e, i) => (
+          <motion.g key={e.x} style={{ x: eye[i].x, y: eye[i].y }}>
+            <motion.ellipse cx={e.x} cy={e.y} rx={EYE_RX} ry={EYE_RY} fill={INK} style={{ scaleY: blink, transformBox: "fill-box", transformOrigin: "center" }} animate={{ opacity: happy ? 0 : 1 }} transition={{ duration: 0.15 }} />
+            {/* Feliz: o olho vira um arco, "sorrindo" */}
+            <motion.path d={`M${e.x - 50} ${e.y + 26} A50 50 0 0 1 ${e.x + 50} ${e.y + 26}`} fill="none" stroke={INK} strokeWidth="36" strokeLinecap="round" initial={false} animate={{ opacity: happy ? 1 : 0 }} transition={{ duration: 0.2 }} />
+          </motion.g>
+        ))}
       </svg>
     </motion.div>
   );

@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
+import { DocsTabs, docsTabIcons } from "./DocsTabs";
+import { GlowArrowLeftIcon, GlowArrowRightIcon } from "./ui/glow-icons";
 import { menuItem, menuPanel } from "../lib/menuMotion";
 import { TerminalWindow } from "./TerminalWindow";
 import { Reveal } from "./Reveal";
@@ -111,44 +113,43 @@ function DocsSidebar({
   );
 }
 
-// Mesma arte e mesmas três faixas de verde que a CLI imprime no `init`
-// (`_WORDMARK_LINES` / `_WORDMARK_BANDS` em src/sentrytest/adapters/terminal.py):
-// duas linhas de verde vivo, duas de verde normal, duas de verde apagado, com a
-// versão colada no pé da última linha — na faixa do meio, como no terminal.
-const wordmarkLines = [
-  "███████╗███████╗███╗   ██╗████████╗██████╗ ██╗   ██╗",
-  "██╔════╝██╔════╝████╗  ██║╚══██╔══╝██╔══██╗╚██╗ ██╔╝",
-  "███████╗█████╗  ██╔██╗ ██║   ██║   ██████╔╝ ╚████╔╝ ",
-  "╚════██║██╔══╝  ██║╚██╗██║   ██║   ██╔══██╗  ╚██╔╝  ",
-  "███████║███████╗██║ ╚████║   ██║   ██║  ██║   ██║   ",
-  "╚══════╝╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚═╝  ╚═╝   ╚═╝",
+// O mesmo fantasminha branco que a CLI imprime no `init` (`_GHOST_LINES` e
+// `_GHOST_TEXT` em src/sentrytest/adapters/terminal.py): quatro linhas de
+// meios-blocos, com o nome, a versão e a frase de apresentação ao lado.
+const ghostLines = [
+  " ▄██████▄ ",
+  "██▀▀██▀▀██",
+  "██▄▄██▄▄██",
+  "██▀██▀██▀█",
 ];
 
-const wordmarkBands = ["banner-bright", "banner-mid", "banner-dim"] as const;
+const ghostGap = "   ";
 
-// As cinco primeiras linhas saem diretas; a sexta vem com a versão no mesmo
-// parágrafo, porque a CLI também cola a versão na mesma linha do rodapé.
-const wordmarkLine = (index: number) => ({
-  text: wordmarkLines[index],
-  tone: wordmarkBands[
-    Math.min(Math.floor(index / 2), wordmarkBands.length - 1)
+const ghostBeside = [
+  [
+    { text: "Sentry", tone: "banner-bright" as const },
+    { text: " v2.3.0", tone: "banner-mid" as const },
+  ],
+  [{ text: "testes que provam o que o agente fez", tone: "muted" as const }],
+  [],
+  [],
+];
+
+const ghostLine = (index: number) => ({
+  tone: "banner-white" as const,
+  segments: [
+    { text: ghostLines[index], tone: "banner-white" as const },
+    ...(ghostBeside[index].length
+      ? [{ text: ghostGap, tone: "banner-white" as const }, ...ghostBeside[index]]
+      : []),
   ],
 });
-
-const wordmarkFooter = {
-  tone: "banner-mid" as const,
-  segments: [
-    { text: wordmarkLines[5], tone: "banner-dim" as const },
-    { text: "  v2.3.0", tone: "banner-mid" as const },
-  ],
-};
 
 const heroLines = {
   pt: [
     { text: "sentry init", tone: "command" as const },
     { text: "", tone: "muted" as const },
-    ...[0, 1, 2, 3, 4].map(wordmarkLine),
-    wordmarkFooter,
+    ...[0, 1, 2, 3].map(ghostLine),
     {
       text: "[INFO] Criando .sentry/, sentry.toml e as skills...",
       tone: "info" as const,
@@ -161,8 +162,7 @@ const heroLines = {
   en: [
     { text: "sentry init", tone: "command" as const },
     { text: "", tone: "muted" as const },
-    ...[0, 1, 2, 3, 4].map(wordmarkLine),
-    wordmarkFooter,
+    ...[0, 1, 2, 3].map(ghostLine),
     {
       text: "[INFO] Creating .sentry/, sentry.toml and the skills...",
       tone: "info" as const,
@@ -194,6 +194,7 @@ const ExternalIcon = () => (
     stroke="currentColor"
     strokeWidth="2"
     aria-hidden="true"
+    className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
   >
     <path d="M7 17L17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
@@ -412,6 +413,10 @@ function CodeBlock({ lines }: { lines: string[] }) {
   );
 }
 
+/** Os botões de seção (Anterior, Próxima e Voltar) seguem as abas: ícone + texto, verde no hover; só a seta se move. */
+const pagerButton =
+  "group mt-1 inline-flex cursor-pointer items-center gap-2 rounded-md text-base font-medium text-[var(--text-h)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
+
 function PageFooter({
   prevLabel,
   onPrevClick,
@@ -438,21 +443,10 @@ function PageFooter({
           <button
             type="button"
             onClick={onPrevClick}
-            className="group mt-1 inline-flex cursor-pointer items-center gap-1.5 text-base font-medium text-[var(--text-h)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95"
+            className={pagerButton}
           >
-            <span
-              aria-hidden="true"
-              className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-x-1"
-            >
-              ←
-            </span>
-            <span className="relative">
-              {prevLabel}
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-300 ease-out group-hover:scale-x-100"
-              />
-            </span>
+            <GlowArrowLeftIcon className="h-[22px] w-[22px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-x-1" />
+            <span>{prevLabel}</span>
           </button>
         </div>
       ) : (
@@ -465,21 +459,10 @@ function PageFooter({
           <button
             type="button"
             onClick={onNextClick}
-            className="group mt-1 inline-flex cursor-pointer items-center gap-1.5 text-base font-medium text-[var(--text-h)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95"
+            className={pagerButton}
           >
-            <span className="relative">
-              {nextLabel}
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-300 ease-out group-hover:scale-x-100"
-              />
-            </span>
-            <span
-              aria-hidden="true"
-              className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:translate-x-1"
-            >
-              →
-            </span>
+            <span>{nextLabel}</span>
+            <GlowArrowRightIcon className="h-[22px] w-[22px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:translate-x-1" />
           </button>
         </div>
       ) : (
@@ -518,7 +501,7 @@ function DocCard({ icon, title, description, external, href, className = "" }: C
         {title}
       </h3>
       <div className="mb-4 h-px w-6 bg-[var(--border)]" />
-      <p className="text-justify text-base leading-relaxed text-[var(--text)]/70">
+      <p className="text-left sm:text-justify text-base leading-relaxed text-[var(--text)]/70">
         {description}
       </p>
     </>
@@ -530,7 +513,7 @@ function DocCard({ icon, title, description, external, href, className = "" }: C
         href={href}
         target="_blank"
         rel="noreferrer"
-        className={`glow-card flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] px-6 py-5 transition-colors duration-200 hover:border-[var(--accent)]/40 ${className}`}
+        className={`glow-card group flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] px-6 py-5 transition-colors duration-200 hover:border-[var(--accent)]/40 ${className}`}
       >
         {content}
       </a>
@@ -988,7 +971,7 @@ function GetStartedContent({ onNextClick }: { onNextClick: () => void }) {
         <h2 className="text-xl font-semibold text-[var(--text-h)]">
           {t("O que é o Sentry?", "What is Sentry?")}
         </h2>
-        <p className="mt-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+        <p className="mt-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
           {lang === "pt" ? (
             <>
               O <span className="text-[var(--text-h)]">Sentry</span> é uma CLI
@@ -1203,7 +1186,7 @@ function SetupContent({
               {t("Setup e configuração", "Setup & configuration")}
             </h1>
             {lang === "pt" ? (
-              <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Três comandos preparam o repositório para o ciclo intenção →
                 veredito: instalar a CLI, rodar{" "}
                 <span className="text-[var(--text-h)]">
@@ -1216,7 +1199,7 @@ function SetupContent({
                 e nunca sobrescreve configuração existente.
               </p>
             ) : (
-              <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Three commands prepare the repository for the intent → verdict
                 cycle: install the CLI, run{" "}
                 <span className="text-[var(--text-h)]">
@@ -1238,7 +1221,7 @@ function SetupContent({
             >
               {t("Prepare o ambiente", "Prepare the environment")}
             </h2>
-            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Quase todo mundo já tem Python instalado, mas vale confirmar a
@@ -1256,7 +1239,7 @@ function SetupContent({
               )}
             </p>
             <CodeBlock lines={["python --version", "Python 3.11.0"]} />
-            <p className="mb-3 mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 mt-4 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Se a versão for menor que 3.11 ou o comando não existir, instale uma versão atual antes de continuar. Recomendamos usar uma venv (ambiente virtual) em cada projeto: ela isola as dependências do Sentry das do resto da máquina e evita conflito entre projetos. Crie e ative a sua:",
                 "If the version is below 3.11 or the command doesn't exist, install a current version before continuing. We recommend using a venv (virtual environment) for each project: it keeps Sentry's dependencies apart from the rest of your machine and avoids conflicts between projects. Create and activate yours:",
@@ -1278,7 +1261,7 @@ function SetupContent({
             >
               {t("Instale a CLI", "Install the CLI")}
             </h2>
-            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Com a venv ativa, instale via pip e confirme a versão do pacote:",
                 "With the venv active, install via pip and confirm the package version:",
@@ -1298,7 +1281,7 @@ function SetupContent({
               {t("Inicialize o repositório", "Initialize the repository")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Dentro do seu projeto, rode{" "}
                 <span className="text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> sentry init
@@ -1317,7 +1300,7 @@ function SetupContent({
                 raiz, para outros agentes.
               </p>
             ) : (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Inside your project, run{" "}
                 <span className="text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> sentry init
@@ -1346,7 +1329,7 @@ function SetupContent({
               {t("Dependências ausentes", "Missing dependencies")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Se faltar pytest{" "}
                 ou coverage, o{" "}
                 <span className="text-[var(--text-h)]">init</span> avisa em vez
@@ -1357,7 +1340,7 @@ function SetupContent({
                 :
               </p>
             ) : (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 If pytest or{" "}
                 coverage are
                 missing, <span className="text-[var(--text-h)]">init</span>{" "}
@@ -1378,7 +1361,7 @@ function SetupContent({
             >
               {t("Configure o sentry.toml", "Configure sentry.toml")}
             </h2>
-            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Fica na raiz, é versionável e sem segredos. Tudo além do que o{" "}
@@ -1603,7 +1586,7 @@ function SetupContent({
                 rotas = <span className="text-[var(--accent)]">["/", "/docs"]</span>
               </p>
             </TerminalWindow>
-            <p className="mt-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Sem limiar declarado em [policy.thresholds], o{" "}
@@ -1627,7 +1610,7 @@ function SetupContent({
             >
               {t("Stacks suportadas", "Supported stacks")}
             </h2>
-            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   A derivação, do pedido à matriz de casos, é agnóstica de
@@ -1657,13 +1640,13 @@ function SetupContent({
                   <p className="text-base font-semibold text-[var(--text-h)]">
                     {item.capability}
                   </p>
-                  <p className="mt-1 text-justify text-base leading-relaxed text-[var(--text)]/70">
+                  <p className="mt-1 text-left sm:text-justify text-base leading-relaxed text-[var(--text)]/70">
                     {item.support}
                   </p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Camada <span className="text-[var(--text-h)]">frontend</span>{" "}
@@ -1695,7 +1678,7 @@ function SetupContent({
             >
               {t("O que fica versionado", "What gets versioned")}
             </h2>
-            <p className="text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   A evidência gerada (execuções, banco e relatórios) fica fora
@@ -1864,7 +1847,7 @@ function WorkflowContent({
             <h1 className="text-3xl font-semibold uppercase tracking-normal text-[var(--text-h)]">
               {t("O fluxo de trabalho", "The workflow")}
             </h1>
-            <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Seis passos entre o pedido em texto livre e o veredito auditável. Todo passo também funciona sem agente, pelos comandos abaixo; o agente só automatiza a parte de redação.",
                 "Six steps between the free-text request and the auditable verdict. Every step also works without an agent, via the commands below; the agent just automates the writing part.",
@@ -1880,7 +1863,7 @@ function WorkflowContent({
               {t("1. Declare a intenção", "1. Declare intent")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Cria{" "}
                 <span className="text-[var(--text-h)]">
                   .sentry/specs/&lt;slug&gt;/
@@ -1891,7 +1874,7 @@ function WorkflowContent({
                 branco.
               </p>
             ) : (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Creates{" "}
                 <span className="text-[var(--text-h)]">
                   .sentry/specs/&lt;slug&gt;/
@@ -1919,7 +1902,7 @@ function WorkflowContent({
               {t("2. Preencha com o agente", "2. Fill in with the agent")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 A skill{" "}
                 <span className="text-[var(--text-h)]">sentry-cases</span>{" "}
                 pergunta o que estiver ambíguo antes de escrever, e preenche o{" "}
@@ -1930,7 +1913,7 @@ function WorkflowContent({
                 <span className="text-[var(--text-h)]">Sentry</span>.
               </p>
             ) : (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 The <span className="text-[var(--text-h)]">sentry-cases</span>{" "}
                 skill asks about anything ambiguous before writing, and fills in{" "}
                 <span className="text-[var(--text-h)]">CASES.md</span> following
@@ -1985,7 +1968,7 @@ function WorkflowContent({
             >
               {t("3. Valide a estrutura", "3. Validate the structure")}
             </h2>
-            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Confere vocabulário, estrutura e a cobrança das classes de equivalência do catálogo antes de rodar qualquer teste:",
                 "Checks vocabulary, structure and required catalog equivalence classes before running any test:",
@@ -2001,7 +1984,7 @@ function WorkflowContent({
             />
 
             {lang === "pt" ? (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 O catálogo é uma tabela fixa de situações que precisam de teste,
                 por tipo de campo; não gera casos, cobra os que o agente deixou
                 de declarar. Tipos conhecidos:{" "}
@@ -2027,7 +2010,7 @@ function WorkflowContent({
                 de virar caso artificial:
               </p>
             ) : (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 The catalog is a fixed table of situations that need a test, per
                 field type; it doesn't generate cases, it charges for the ones
                 the agent left undeclared. Known types:{" "}
@@ -2072,7 +2055,7 @@ function WorkflowContent({
               </p>
             </TerminalWindow>
 
-            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "A cobertura é medida em cinco dimensões, cada uma reportando coberta, parcial, não coberta ou não aplicável, com evidência:",
                 "Coverage is measured across five dimensions, each reporting covered, partial, not covered or not applicable, with evidence:",
@@ -2087,13 +2070,13 @@ function WorkflowContent({
                   <p className="text-base font-semibold text-[var(--text-h)]">
                     {item.dimension}
                   </p>
-                  <p className="mt-1 text-justify text-base leading-relaxed text-[var(--text)]/70">
+                  <p className="mt-1 text-left sm:text-justify text-base leading-relaxed text-[var(--text)]/70">
                     {item.evidence}
                   </p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 '"Não aplicável" é distinto de "não coberta": um projeto sem rotas não é punido na dimensão de segurança.',
                 '"Not applicable" is different from "not covered": a project without routes isn\'t penalized on the security dimension.',
@@ -2109,14 +2092,14 @@ function WorkflowContent({
               {t("4. Ligue caso a teste", "4. Link case to test")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Seu agente liga cada caso do{" "}
                 <span className="text-[var(--text-h)]">CASES.md</span> ao teste
                 real com um marcador de comentário, com o nome exato do caso;
                 funciona em qualquer linguagem com comentário:
               </p>
             ) : (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Your agent links each case in{" "}
                 <span className="text-[var(--text-h)]">CASES.md</span> to the
                 real test with a comment marker, using the case's exact name;
@@ -2146,7 +2129,7 @@ function WorkflowContent({
               {t("5. Rode e persista", "5. Run and persist")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Roda a suíte, lê diff e cobertura, aplica as dez regras
                 determinísticas e persiste o resultado. Sem{" "}
                 <span className="text-[var(--text-h)]">
@@ -2155,7 +2138,7 @@ function WorkflowContent({
                 não há cobertura, e o veredito tende a inconclusivo:
               </p>
             ) : (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Runs the suite, reads diff and coverage, applies the ten
                 deterministic rules and persists the result. Without{" "}
                 <span className="text-[var(--text-h)]">
@@ -2182,13 +2165,13 @@ function WorkflowContent({
               {t("6. Releia e compare", "6. Read back and compare")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 <Cmd>report</Cmd> exibe o último relatório; <Cmd>history</Cmd>{" "}
                 lista execuções e compara as duas últimas: cobertura, testes,
                 achados novos, resolvidos e persistentes.
               </p>
             ) : (
-              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 <Cmd>report</Cmd> shows the latest report; <Cmd>history</Cmd>{" "}
                 lists runs and compares the last two: coverage, tests, new,
                 resolved and persistent findings.
@@ -2248,7 +2231,7 @@ function VideosContent({
 }) {
   const { lang, t } = useLanguage();
   const paragraph =
-    "mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80";
+    "mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80";
   const heading = "mt-14 text-xl font-semibold text-[var(--text-h)]";
   // Exemplo do roteiro, no padrão dos outros terminais: nomes do Sentry em branco, valores em cinza.
   const linha = "whitespace-pre text-[var(--text)]/70";
@@ -2262,7 +2245,7 @@ function VideosContent({
             <h1 className="text-3xl font-semibold uppercase tracking-normal text-[var(--text-h)]">
               {t("Vídeos", "Videos")}
             </h1>
-            <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   O <W>Sentry</W> também faz vídeo. O <W>sentry promo</W> gera o
@@ -2359,7 +2342,7 @@ function VideosContent({
                 {'agente = ["meu-agente", "--rodar", "{prompt}"]'}
               </p>
             </TerminalWindow>
-            <p className="mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-4 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Com agente declarado, o Sentry não procura nem instala a skill
@@ -2549,7 +2532,7 @@ function VideosContent({
               <p className={linha}>{"  ]"}</p>
               <p className={linha}>{"}"}</p>
             </TerminalWindow>
-            <p className="mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-4 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Cada passo tem <W>titulo</W>, <W>fala</W> e uma <W>acao</W>.
@@ -2601,7 +2584,7 @@ function VideosContent({
                 </>
               )}
             </p>
-            <p className="mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-4 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   O texto também é padronizado: o <W>sentry check</W> avisa, sem
@@ -3356,7 +3339,7 @@ function CommandsContent({
                 </p>
               ))}
             </TextMarquee>
-            <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Dezessete comandos, um ciclo só: declarar intenção, validar
@@ -3399,7 +3382,7 @@ function CommandsContent({
                         <span className="text-[var(--accent)]">$</span>{" "}
                         {item.command}
                       </code>
-                      <p className="mt-1.5 text-justify text-base leading-relaxed text-[var(--text)]/70">
+                      <p className="mt-1.5 text-left sm:text-justify text-base leading-relaxed text-[var(--text)]/70">
                         {item.description}
                       </p>
                     </div>
@@ -3416,7 +3399,7 @@ function CommandsContent({
             >
               {t("Códigos de saída", "Exit codes")}
             </h2>
-            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 'Quatro estados distinguíveis, para separar "código mal testado" de "meu ambiente quebrou". Erro de infraestrutura nunca produz veredito aprovado.',
                 'Four distinguishable states, to separate "poorly tested code" from "my environment broke". An infrastructure error never produces a passing verdict.',
@@ -3452,7 +3435,7 @@ function CommandsContent({
             >
               {t("Regras determinísticas", "Deterministic rules")}
             </h2>
-            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Dez regras, com severidade configurável por projeto em [policy.severities].",
                 "Ten rules, with severity configurable per project in [policy.severities].",
@@ -3492,7 +3475,7 @@ function CommandsContent({
               {t("Skill sentry-cases", "sentry-cases skill")}
             </h2>
             {lang === "pt" ? (
-              <p className="text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Gravada pelo <Cmd>sentry init</Cmd> na pasta de{" "}
                 <span className="text-[var(--text-h)]">[init] skills_dirs</span>{" "}
                 (padrão{" "}
@@ -3512,7 +3495,7 @@ function CommandsContent({
                 raiz do projeto.
               </p>
             ) : (
-              <p className="text-justify text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Written by <Cmd>sentry init</Cmd> to the folder of{" "}
                 <span className="text-[var(--text-h)]">[init] skills_dirs</span>{" "}
                 (default{" "}
@@ -3696,7 +3679,7 @@ function SectionLabel({
 
 function PrincipleQuote({ children }: { children: ReactNode }) {
   return (
-    <blockquote className="relative mt-3 border-l-2 border-[var(--accent)] pl-4 text-justify text-base italic leading-relaxed text-[var(--text)]/80">
+    <blockquote className="relative mt-3 border-l-2 border-[var(--accent)] pl-4 text-left sm:text-justify text-base italic leading-relaxed text-[var(--text)]/80">
       <span
         aria-hidden="true"
         className="mr-1 font-serif text-2xl not-italic leading-none text-[var(--accent)]"
@@ -3720,7 +3703,7 @@ function GroundsList({ items }: { items: ReactNode[] }) {
             aria-hidden="true"
             className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]"
           />
-          <span className="text-justify">{item}</span>
+          <span className="text-left sm:text-justify">{item}</span>
         </li>
       ))}
     </ul>
@@ -4308,7 +4291,7 @@ function PapersContent({ onPrevClick }: { onPrevClick: () => void }) {
             <h1 className="text-3xl font-semibold uppercase tracking-normal text-[var(--text-h)]">
               Papers
             </h1>
-            <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   As regras do{" "}
@@ -4349,7 +4332,7 @@ function PapersContent({ onPrevClick }: { onPrevClick: () => void }) {
                   <span className="text-[var(--accent)]">{paper.venue}</span>
                 </p>
                 <div className="mb-4 mt-4 h-px w-6 bg-[var(--border)]" />
-                <p className="text-justify text-base leading-relaxed text-[var(--text)]/70">
+                <p className="text-left sm:text-justify text-base leading-relaxed text-[var(--text)]/70">
                   {paper.summary}
                 </p>
 
@@ -4389,7 +4372,7 @@ function PapersContent({ onPrevClick }: { onPrevClick: () => void }) {
                     href={paper.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="glow-card block scroll-mt-24 cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] px-6 py-5 transition-colors duration-200 hover:border-[var(--accent)]/40"
+                    className="glow-card group block scroll-mt-24 cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] px-6 py-5 transition-colors duration-200 hover:border-[var(--accent)]/40"
                   >
                     {cardContent}
                   </a>
@@ -4427,27 +4410,10 @@ function DocsBackLink() {
   return (
     <Link
       to="/"
-      className="group absolute left-6 top-0 z-10 inline-flex h-11 cursor-pointer lg:left-[max(1.5rem,calc((100%-64rem)/2+1.5rem))] items-center gap-1.5 text-sm text-[var(--text)] transition-colors duration-200 hover:text-[var(--accent)]"
+      className="group absolute left-6 top-0 z-10 inline-flex h-11 cursor-pointer items-center gap-2 rounded-md text-sm text-[var(--text)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:left-[max(1.5rem,calc((100%-64rem)/2+1.5rem))]"
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="transition-transform duration-300 group-hover:-translate-x-1"
-      >
-        <path d="M19 12H5M12 19l-7-7 7-7" />
-      </svg>
+      <GlowArrowLeftIcon className="h-[22px] w-[22px] transition-transform duration-300 group-hover:-translate-x-1" />
       <span className="max-[420px]:sr-only">{t("Voltar", "Back")}</span>
-      <span
-        aria-hidden="true"
-        className="absolute -bottom-0.5 left-1/2 h-px w-full origin-left -translate-x-1/2 scale-x-0 bg-[var(--accent)] transition-transform duration-300 ease-out group-hover:scale-x-100"
-      />
     </Link>
   );
 }
@@ -4459,12 +4425,7 @@ export function DocsPage() {
   const requestedTab = searchParams.get("tab");
   const activeTab =
     requestedTab && tabIds.includes(requestedTab) ? requestedTab : tabs[0].id;
-  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
-  const [hoverTab, setHoverTab] = useState<string | null>(null);
   const [tabsMenuOpen, setTabsMenuOpen] = useState(false);
-  const tabsNavRef = useRef<HTMLElement | null>(null);
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const indicatorTarget = hoverTab ?? activeTab;
 
   function goToTab(id: string) {
     setTabsMenuOpen(false);
@@ -4476,56 +4437,16 @@ export function DocsPage() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }
 
-  useEffect(() => {
-    const el = tabRefs.current[indicatorTarget];
-    if (el) {
-      setIndicator({ left: el.offsetLeft, width: el.offsetWidth });
-    }
-  }, [indicatorTarget, lang]);
-
-  useEffect(() => {
-    const container = tabsNavRef.current;
-    const el = tabRefs.current[activeTab];
-    if (container && el) {
-      const target =
-        el.offsetLeft - container.clientWidth / 2 + el.clientWidth / 2;
-      container.scrollTo({ left: target, behavior: "smooth" });
-    }
-  }, [activeTab]);
-
   return (
     <div className="min-h-screen bg-[var(--bg)]">
       <div className="relative border-b border-[var(--border)]">
         <DocsBackLink />
-        <nav
-          ref={tabsNavRef}
-          className="scroll-fade-x relative mx-auto hidden w-fit max-w-full items-center justify-center gap-6 overflow-x-auto px-6 text-sm lg:flex"
-          onMouseLeave={() => setHoverTab(null)}
-        >
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[tab.id] = el;
-              }}
-              type="button"
-              onClick={() => goToTab(tab.id)}
-              onMouseEnter={() => setHoverTab(tab.id)}
-              className={`cursor-pointer whitespace-nowrap py-3 transition-colors duration-300 ${
-                activeTab === tab.id
-                  ? "text-[var(--accent)]"
-                  : "text-[var(--text)]/60 hover:text-[var(--accent)]"
-              }`}
-            >
-              {tab[lang]}
-            </button>
-          ))}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 h-[2px] rounded-full bg-[var(--accent)] transition-all duration-300 ease-out"
-            style={{ left: indicator.left, width: indicator.width }}
-          />
-        </nav>
+        <DocsTabs
+          tabs={tabs.map((tab) => ({ id: tab.id, label: tab[lang] }))}
+          activeTab={activeTab}
+          onSelect={goToTab}
+          label={t("Seções da documentação", "Documentation sections")}
+        />
 
         <div className="lg:hidden">
           <button
@@ -4574,7 +4495,10 @@ export function DocsPage() {
                         : "text-[var(--text)]/60 hover:text-[var(--accent)]"
                     }`}
                   >
-                    {tab[lang]}
+                    <span className="flex items-center gap-2.5">
+                      {docsTabIcons[tab.id]}
+                      {tab[lang]}
+                    </span>
                   </button>
                 </motion.li>
               ))}

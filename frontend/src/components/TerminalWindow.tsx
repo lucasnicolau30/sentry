@@ -7,7 +7,8 @@ type TerminalTone =
   | "muted"
   | "banner-bright"
   | "banner-mid"
-  | "banner-dim";
+  | "banner-dim"
+  | "banner-white";
 
 type TerminalLine = {
   text?: string;
@@ -30,13 +31,14 @@ const toneClass: Record<TerminalTone, string> = {
   "banner-bright": "text-[var(--wordmark-bright)]",
   "banner-mid": "text-[var(--wordmark-mid)]",
   "banner-dim": "text-[var(--wordmark-dim)]",
+  "banner-white": "text-white",
 };
 
 // A arte do wordmark só fecha certo com entrelinha curta: o desenho foi
 // montado para linhas de terminal, uma linha por linha de texto. A fonte
 // encolhe junto com o card (100cqw/34 ≈ 53 colunas de monoespaçada) para a arte
 // caber inteira em telas estreitas, sem rolagem lateral.
-const bannerTones: TerminalTone[] = ["banner-bright", "banner-mid", "banner-dim"];
+const bannerTones: TerminalTone[] = ["banner-bright", "banner-mid", "banner-dim", "banner-white"];
 
 export function TerminalWindow({ title = "sentry", lines, children, className = "" }: TerminalWindowProps) {
   return (
@@ -63,7 +65,7 @@ export function TerminalWindow({ title = "sentry", lines, children, className = 
                 <p
                   key={index}
                   className={`${wrapClass} ${
-                    bannerTones.includes(tone) ? "leading-[1.05] text-[min(0.875rem,calc(100cqw/34))]" : ""
+                    bannerTones.includes(tone) ? "leading-none text-[min(0.875rem,calc(100cqw/34))]" : ""
                   } ${
                     toneClass[tone]
                   }`}

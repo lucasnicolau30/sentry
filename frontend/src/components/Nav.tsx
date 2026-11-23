@@ -184,7 +184,7 @@ export function Nav() {
 
   return (
     <header className="bg-[var(--bg)]">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-6 py-4">
+      <div className={`mx-auto flex ${isHome ? "max-w-6xl" : "max-w-5xl"} items-center justify-between gap-3 px-6 py-4`}>
         {isHome ? (
           <div className="group flex min-w-0 shrink items-center gap-2 sm:gap-2.5">
             <SentryMark />

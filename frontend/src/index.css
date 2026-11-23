@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -13,6 +14,10 @@
   --text-muted: #8f9994;
   --border: #2a2a2a;
   --accent: #39ff14;
+  /* Veredictos do Sentry: verde = aprovado, âmbar = inconclusivo, vermelho = reprovado.
+     O verde fica reservado para "passou"; as outras duas contam o resto da história. */
+  --warn: #ffb020;
+  --fail: #ff5c5c;
   --accent-hover: #6dff4d;
   --accent-dark: #1f8f0a;
   /* Wordmark do Sentry em três faixas, de cima pra baixo: o mesmo degrau que a
@@ -308,3 +313,24 @@ body {
   outline-offset: 2px;
   border-radius: 999px;
 }
+
+/* Logo do Sentry: pulso ao passar o mouse. Os bicos saem e voltam; o prompt cresce um pouco e volta. */
+@keyframes sentry-spike-y {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(1.75); }
+}
+@keyframes sentry-spike-x {
+  0%, 100% { transform: scaleX(1); }
+  45% { transform: scaleX(1.75); }
+}
+@keyframes sentry-grow {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.14); }
+}
+
+@keyframes sentry-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+

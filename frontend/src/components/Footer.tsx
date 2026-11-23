@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { Link, useLocation, type LinkProps } from "react-router-dom";
 import { Package } from "lucide-react";
 import { motion } from "motion/react";
@@ -48,23 +48,49 @@ export function Footer() {
   const githubShake = useShake();
   const pypiShake = useShake();
 
+  // Efeito cortina: o conteúdo da página sobe e revela o footer, que fica parado embaixo da tela. O espaçador reserva a
+  // altura do footer no fim da página; o footer em si é `fixed`. Se ele for mais alto que a janela (telas muito baixas),
+  // volta a ser um footer comum, senão o topo dele nunca apareceria.
+  const ref = useRef<HTMLElement>(null);
+  const [height, setHeight] = useState(0);
+  const [viewport, setViewport] = useState(() => (typeof window === "undefined" ? 0 : window.innerHeight));
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      setHeight(el.offsetHeight);
+      setViewport(window.innerHeight);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  const reveal = height > 0 && height <= viewport;
+
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }
 
   return (
-    <footer className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--bg)]">
-      <div className="relative z-10 mx-auto flex max-w-5xl flex-col gap-8 px-6 py-14 sm:flex-row sm:items-start sm:justify-between">
+    <>
+    {reveal && <div aria-hidden="true" style={{ height }} />}
+    <footer ref={ref} className={`overflow-hidden border-t border-[var(--border)] bg-[var(--bg)] ${reveal ? "fixed inset-x-0 bottom-0 z-0" : "relative"}`}>
+      <div className={`relative z-10 mx-auto flex ${isDocs ? "max-w-5xl" : "max-w-6xl"} flex-col gap-8 px-6 py-14 sm:flex-row sm:items-start sm:justify-between`}>
         <div>
           {isDocs ? (
-            <Link to="/" onClick={scrollToTop} className="flex w-fit cursor-pointer items-center gap-3">
-              <img src={logo} alt="" aria-hidden="true" className="h-11 w-11 rounded-[22%] object-cover" />
-              <span className="font-sans text-[28px] font-extrabold leading-none tracking-[-0.045em] text-[var(--text-h)]">SENTRY</span>
+            <Link to="/" onClick={scrollToTop} className="group flex w-fit cursor-pointer items-center gap-3">
+              <img src={logo} alt="" aria-hidden="true" className="h-11 w-11 shrink-0 object-contain transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:transform-none" />
+              <span className="font-sans text-[28px] font-extrabold leading-none tracking-[-0.045em] text-[var(--text-h)] transition-transform duration-500 ease-out group-hover:translate-x-2 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">SENTRY</span>
             </Link>
           ) : (
-            <div className="flex items-center gap-3">
-              <img src={logo} alt="" aria-hidden="true" className="h-11 w-11 rounded-[22%] object-cover" />
-              <span className="font-sans text-[28px] font-extrabold leading-none tracking-[-0.045em] text-[var(--text-h)]">SENTRY</span>
+            <div className="group flex w-fit items-center gap-3">
+              <img src={logo} alt="" aria-hidden="true" className="h-11 w-11 shrink-0 object-contain transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:transform-none" />
+              <span className="font-sans text-[28px] font-extrabold leading-none tracking-[-0.045em] text-[var(--text-h)] transition-transform duration-500 ease-out group-hover:translate-x-2 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">SENTRY</span>
             </div>
           )}
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--text)]/60">
@@ -119,11 +145,12 @@ export function Footer() {
         </div>
       </div>
       {/* A mesma palavra gigante da hero, subida para aparecer inteira, até a base das letras */}
-      <div aria-hidden="true" className="pointer-events-none relative h-[0.75em] select-none overflow-hidden text-[clamp(190px,26vw,640px)]">
+      <div aria-hidden="true" className="pointer-events-none relative h-[0.75em] select-none overflow-hidden text-[clamp(56px,26vw,640px)]">
         <span className="absolute left-1/2 top-[-0.13em] -translate-x-1/2 whitespace-nowrap bg-gradient-to-b from-[color-mix(in_srgb,var(--accent)_30%,#000)] to-[color-mix(in_srgb,var(--accent)_5%,#000)] bg-clip-text font-sans font-extrabold leading-none tracking-[-0.05em] text-transparent">
           SENTRY
         </span>
       </div>
     </footer>
+    </>
   );
 }

@@ -69,8 +69,8 @@ export function InstallCommand() {
   }
 
   return (
-    <div className="flex w-fit max-w-full items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-alt)] px-5 py-3.5 shadow-[0_0_16px_-6px_rgba(255,255,255,0.08)]">
-      <code className="flex items-baseline whitespace-nowrap font-mono text-base text-[var(--accent)] sm:text-lg">
+    <div className="flex w-fit max-w-full items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-alt)] px-4 py-3 shadow-[0_0_16px_-6px_rgba(255,255,255,0.08)] xl:px-5 xl:py-3.5">
+      <code className="flex items-baseline whitespace-nowrap font-mono text-base text-[var(--accent)] lg:text-sm xl:text-lg">
         <span aria-hidden="true" className="flex items-baseline">
           <span>$ {output}</span>
           <span

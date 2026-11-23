@@ -1,233 +1,204 @@
-import { FeatureCard } from "./FeatureCard";
+import type { ReactNode } from "react";
 import { Reveal } from "./Reveal";
 import { useLanguage } from "../i18n/LanguageContext";
-import arrowIcon from "../assets/arrow-icon.png";
+import { GlowChartUpIcon, GlowLinkIcon, GlowListIcon, GlowShieldIcon, GlowSlashIcon, GlowVideoIcon } from "./ui/glow-icons";
 
-const iconProps = {
-  width: 22,
-  height: 22,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.6,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
+const icon = (Icon: (props: { className?: string }) => ReactNode) => <Icon className="h-[22px] w-[22px]" />;
+const cmd = (name: string) => <span className="text-[var(--text-h)]">{name}</span>;
 
-const TargetIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <circle cx="12" cy="12" r="9" />
-    <circle cx="12" cy="12" r="5" />
-    <circle cx="12" cy="12" r="1" />
-  </svg>
-);
-
-const ShieldIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
-    <path d="M9 12l2 2 4-4" />
-  </svg>
-);
-
-const HistoryIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 3" />
-  </svg>
-);
-
-const LayersIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path d="M12 3l8 4-8 4-8-4 8-4z" />
-    <path d="M4 11l8 4 8-4" />
-    <path d="M4 15l8 4 8-4" />
-  </svg>
-);
-
-const CpuIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <rect x="7" y="7" width="10" height="10" rx="1.5" />
-    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19" />
-  </svg>
-);
-
-const FilmIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <rect x="3" y="5" width="18" height="14" rx="2.5" />
-    <path d="M10.2 9.4v5.2l4.4-2.6-4.4-2.6z" />
-  </svg>
-);
-
+/**
+ * A história em seis passos, em linguagem simples: o pedido vira casos, cada caso ganha um teste de verdade, a
+ * porcentagem sobe com isso, e o veredito sai pronto. Há testes que fixam o título "Zero chamada de IA no veredito",
+ * a frase "usam o agente" e a frase do `sentry manual`: mexa nelas junto com `tests/test_docs_*.py`.
+ */
 const featuresByLang = {
   pt: [
     {
-      icon: <TargetIcon />,
-      title: "Cobertura do que mudou",
+      icon: icon(GlowListIcon),
+      title: "Do seu pedido aos casos",
       description: (
         <>
-          95% de cobertura no projeto inteiro não impede a linha que você acabou de mudar de ficar sem teste nenhum.
-          O <span className="text-[var(--text-h)]">Sentry</span> mede exatamente o{" "}
-          diff, não a média que esconde isso.
+          Você escreve o que precisa em texto livre: o prompt. O seu agente de IA o transforma numa lista de casos, em
+          português simples, como “aceita nome com acento” e “recusa e-mail inválido”. O {cmd("Sentry")} guarda o
+          pedido e confere se a lista está completa.
         </>
       ),
     },
     {
-      icon: <ShieldIcon />,
-      title: "Veredito com contexto",
+      icon: icon(GlowLinkIcon),
+      title: "Cada caso precisa de um teste de verdade",
       description: (
         <>
-          Um CI verde não significa que alguém leu o resultado. O veredito (aprovado, reprovado ou inconclusivo)
-          sai como código de saída, pronto para travar o merge sozinho.
+          Um comentário no teste liga ele ao caso. Sem esse vínculo, o caso aparece como “não coberto”: o{" "}
+          {cmd("Sentry")} não aceita um “confia em mim”. Teste vazio não conta como prova.
         </>
       ),
     },
     {
-      icon: <HistoryIcon />,
-      title: "Histórico auditável",
+      icon: icon(GlowChartUpIcon),
+      title: "A porcentagem sobe quando os casos viram testes",
       description: (
         <>
-          Queda de cobertura costuma só aparecer quando já é tarde. Cada execução fica salva e comparável com a
-          anterior, e a regressão aparece no dia em que aconteceu, não três sprints depois.
+          Cada caso ligado a um teste que roda faz a cobertura subir. E ela mede só o código que você acabou de mudar,
+          não a média do projeto inteiro, que esconde a linha nova sem nenhum teste.
         </>
       ),
     },
     {
-      icon: <LayersIcon />,
-      title: (
-        <span className="inline-flex items-center gap-1.5">
-          Rastreabilidade caso
-          <img src={arrowIcon} alt="" aria-hidden="true" className="h-3 w-auto" />
-          teste
-        </span>
-      ),
+      icon: icon(GlowShieldIcon),
+      title: "Veredito que trava o merge",
       description: (
         <>
-          Um teste vazio passa em qualquer suíte e não prova nada. Cada caso do{" "}
-          <span className="text-[var(--text-h)]">CASES.md</span> se liga a um teste real por um marcador de
-          comentário; sem ele, o <span className="text-[var(--text-h)]">Sentry</span> não inventa que foi coberto.
+          O resultado sai pronto: aprovado, reprovado ou inconclusivo, como código de saída. Se algo falhar, o merge
+          trava sozinho. Cada rodada fica salva, então uma queda de cobertura aparece no dia em que aconteceu, não
+          três sprints depois.
         </>
       ),
     },
     {
-      icon: <CpuIcon />,
+      icon: icon(GlowSlashIcon),
       title: "Zero chamada de IA no veredito",
       description: (
         <>
-          Rodar a mesma mudança duas vezes num revisor de IA pode dar dois vereditos diferentes, e cada rodada tem
-          custo de token. O <span className="text-[var(--text-h)]">Sentry</span> não chama nenhum modelo: é{" "}
-          determinístico, e o mesmo commit sempre produz o mesmo
-          resultado, de graça. Só os vídeos opcionais usam o agente e gastam tokens, e só quando você pede;
-          o veredito, nunca.
+          O {cmd("Sentry")} não usa IA para julgar: o mesmo commit sempre dá o mesmo resultado, de graça, sem gastar
+          token. Só o vídeo promocional e a renderização dos slides usam o agente, e só quando você pede; o veredito,
+          nunca.
         </>
       ),
     },
     {
-      icon: <FilmIcon />,
-      title: "Vídeos prontos pelo próprio Sentry",
+      icon: icon(GlowVideoIcon),
+      title: "Manual, vídeo e slides saem do repositório",
       description: (
         <>
-          Gravar a tela e montar o vídeo à mão costuma ficar para depois. O <span className="text-[var(--text-h)]">sentry training</span>{" "}
-          grava o roteiro do módulo e o <span className="text-[var(--text-h)]">sentry promo</span> gera o vídeo do projeto, direto do repositório.
-          Os dois usam o agente e gastam tokens, só quando você pede; para mudar o vídeo, peça ao agente. O vídeo
-          mostra, só o veredito certifica. Prefere por escrito? O <span className="text-[var(--text-h)]">sentry manual</span> monta o
-          manual do usuário em PDF a partir do mesmo roteiro, sem agente e sem gastar token.
+          Documentar costuma ficar para depois. O <span className="text-[var(--text-h)]">sentry manual</span> monta o
+          manual do usuário em PDF a partir do mesmo roteiro, sem agente e sem gastar token. O{" "}
+          <span className="text-[var(--text-h)]">sentry training</span> grava a tela e legenda cada passo, também sem
+          agente. O <span className="text-[var(--text-h)]">sentry slides</span> monta a apresentação e o{" "}
+          <span className="text-[var(--text-h)]">sentry promo</span> gera o vídeo do projeto. O vídeo mostra, só o
+          veredito certifica.
         </>
       ),
     },
   ],
   en: [
     {
-      icon: <TargetIcon />,
-      title: "Coverage of what changed",
+      icon: icon(GlowListIcon),
+      title: "From your request to cases",
       description: (
         <>
-          95% coverage on the whole project doesn't stop the line you just changed from having zero tests.{" "}
-          <span className="text-[var(--text-h)]">Sentry</span> measures the{" "}
-          diff itself, not the average that hides it.
+          You write what you need in plain text: the prompt. Your AI agent turns it into a list of cases, in simple
+          language, like “accepts a name with accents” and “rejects an invalid e-mail”. {cmd("Sentry")} keeps the
+          request and checks the list is complete.
         </>
       ),
     },
     {
-      icon: <ShieldIcon />,
-      title: "Verdict with context",
+      icon: icon(GlowLinkIcon),
+      title: "Every case needs a real test",
       description: (
         <>
-          A green CI doesn't mean anyone read the result. The verdict (passed, failed or inconclusive) comes out as
-          an exit code, ready to block the merge on its own.
+          A comment on the test links it to the case. Without that link, the case shows as “not covered”:{" "}
+          {cmd("Sentry")} doesn't accept a “trust me”. An empty test doesn't count as proof.
         </>
       ),
     },
     {
-      icon: <HistoryIcon />,
-      title: "Auditable history",
+      icon: icon(GlowChartUpIcon),
+      title: "The percentage rises as cases become tests",
       description: (
         <>
-          Coverage regressions usually surface once it's already too late. Every run is saved and compared against
-          the last one, and a drop shows up the day it happened, not three sprints later.
+          Every case linked to a test that runs raises coverage. And it measures only the code you just changed, not
+          the average of the whole project, which hides the new line with no test at all.
         </>
       ),
     },
     {
-      icon: <LayersIcon />,
-      title: (
-        <span className="inline-flex items-center gap-1.5">
-          Case
-          <img src={arrowIcon} alt="" aria-hidden="true" className="h-3 w-auto" />
-          test traceability
-        </span>
-      ),
+      icon: icon(GlowShieldIcon),
+      title: "A verdict that blocks the merge",
       description: (
         <>
-          An empty test passes in any suite and proves nothing. Every case in{" "}
-          <span className="text-[var(--text-h)]">CASES.md</span> links to a real test through a comment marker;
-          without it, <span className="text-[var(--text-h)]">Sentry</span> never assumes it was covered.
+          The result comes out ready: passed, failed or inconclusive, as an exit code. If something fails, the merge
+          blocks on its own. Every run is saved, so a coverage drop shows up the day it happened, not three sprints
+          later.
         </>
       ),
     },
     {
-      icon: <CpuIcon />,
+      icon: icon(GlowSlashIcon),
       title: "Zero AI calls in the verdict",
       description: (
         <>
-          Running the same change twice through an AI reviewer can give two different verdicts, and every run costs
-          tokens. <span className="text-[var(--text-h)]">Sentry</span> calls no model at all: it's{" "}
-          deterministic, and the same commit always produces the same
-          result, for free. Only the optional videos use the agent and spend tokens, and only when you ask;
-          the verdict never does.
+          {cmd("Sentry")} doesn't use AI to judge: the same commit always gives the same result, for free, with no
+          tokens spent. Only the promo video and the rendered slides use the agent, and only when you ask; the verdict
+          never does.
         </>
       ),
     },
     {
-      icon: <FilmIcon />,
-      title: "Videos made by Sentry itself",
+      icon: icon(GlowVideoIcon),
+      title: "Manual, video and slides come from the repository",
       description: (
         <>
-          Recording the screen and cutting a video by hand usually gets pushed to later.{" "}
-          <span className="text-[var(--text-h)]">sentry training</span> records the module's script and <span className="text-[var(--text-h)]">sentry promo</span> builds the
-          project video, straight from the repository. Both use the agent and spend tokens, only when you ask; to
-          change a video, ask the agent. The video shows, only the verdict certifies. Prefer it in writing?{" "}
-          <span className="text-[var(--text-h)]">sentry manual</span> builds the user manual as a PDF from the same script,
-          with no agent and no tokens spent.
+          Documenting usually gets pushed to later. <span className="text-[var(--text-h)]">sentry manual</span> builds
+          the user manual as a PDF from the same script, with no agent and no tokens spent.{" "}
+          <span className="text-[var(--text-h)]">sentry training</span> records the screen and captions every step,
+          also with no agent. <span className="text-[var(--text-h)]">sentry slides</span> builds the presentation and{" "}
+          <span className="text-[var(--text-h)]">sentry promo</span> makes the project video. The video shows, only the
+          verdict certifies.
         </>
       ),
     },
   ],
 };
 
+/** Quantas das 6 colunas cada cartão ocupa no desktop: 3 + 2 + 1 linhas, com o último de largura inteira. */
+const spans = ["md:col-span-2", "md:col-span-2", "md:col-span-2", "md:col-span-3", "md:col-span-3", "md:col-span-6"];
+
 export function FeatureGrid() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const features = featuresByLang[lang];
 
   return (
-    <section className="mx-auto max-w-5xl px-6 py-10">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {features.map((feature, index) => (
-          <Reveal key={index} delay={index * 0.08} className="h-full">
-            <FeatureCard {...feature} />
-          </Reveal>
-        ))}
-      </div>
+    <section className="relative mx-auto max-w-6xl px-6 py-20">
+      <Reveal>
+        <h2 className="text-center text-3xl font-semibold uppercase tracking-normal sm:text-4xl">
+          {t("Por que o Sentry", "Why Sentry")}
+        </h2>
+        <p className="mx-auto mt-2 max-w-xl text-center text-base text-[var(--text)]/60 sm:text-lg">
+          {t(
+            "Você descreve o que quer, e o Sentry prova que foi feito.",
+            "You describe what you want, and Sentry proves it was done.",
+          )}
+        </p>
+      </Reveal>
 
+      <div role="list" className="relative mt-10 grid grid-cols-1 gap-4 md:grid-cols-6">
+        {/* O personagem para aqui, em pé na borda de cima dos cartões; sai com a rolagem e volta pela direita nos terminais. */}
+        <div data-ghost-stop data-ghost-hold aria-hidden="true" className="pointer-events-none absolute hidden w-[clamp(84px,8vw,118px)] lg:block left-8 top-0 -translate-y-full" style={{ aspectRatio: "900 / 1020" }} />
+        {features.map((feature, index) => {
+          const wide = index === features.length - 1;
+          return (
+            <Reveal key={index} delay={index * 0.06} className={`h-full ${spans[index]}`}>
+              <div
+                role="listitem"
+                className={`glow-card flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] px-7 py-6 transition-colors duration-200 hover:border-[var(--accent)]/40 ${
+                  wide ? "md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-10 md:p-8" : ""
+                }`}
+              >
+                <div>
+                  <div className="mb-3 text-[var(--accent)]">{feature.icon}</div>
+                  <h3 className="mb-3 text-lg font-semibold">{feature.title}</h3>
+                  <div className="mb-4 h-px w-6 bg-[var(--border)]" />
+                </div>
+                <p className={`text-base leading-relaxed text-[var(--text)]/70 ${wide ? "md:mt-0" : ""}`}>
+                  {feature.description}
+                </p>
+              </div>
+            </Reveal>
+          );
+        })}
+      </div>
     </section>
   );
 }
