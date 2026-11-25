@@ -979,19 +979,6 @@ perde a entrada `check`, já sem uso.
 - **Então:** o wordmark aparece antes do cabeçalho de nome/versão/badge, sem
   nenhuma moldura retangular ao redor
 
-## Caso: wordmark usa tres faixas de verde
-
-- **Requisito:** "três faixas de verde (vivo, normal, apagado), duas linhas
-  cada, de cima pra baixo -- sem sombra nem gradiente por pixel, a fonte
-  já carrega o peso visual sozinha"
-- **Camada:** backend
-- **Tipo:** unitário
-- **Prioridade:** média
-- **Dado:** o wordmark renderizado com cor habilitada
-- **Quando:** `render_wordmark` monta as linhas
-- **Então:** a primeira, a do meio e a última linha usam três códigos de cor
-  diferentes entre si
-
 ## Caso: wordmark sem cor fica so' com o texto puro
 
 - **Requisito:** "sem cor habilitada, é só o texto da fonte figlet, sem

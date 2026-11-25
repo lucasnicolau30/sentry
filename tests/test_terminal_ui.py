@@ -736,24 +736,24 @@ def test_wordmark_grande_aparece_no_topo_do_init(tmp_path: Path, monkeypatch, ca
     assert saida.index(linhas[5]) < saida.index("INICIALIZANDO")
 
 
-# cenario: wordmark usa tres faixas de verde
-def test_wordmark_usa_tres_faixas_de_verde():
-    wordmark = render_wordmark(enabled=True)
+# cenario: wordmark vai do branco ao verde em degrade
+def test_wordmark_vai_do_branco_ao_verde_em_degrade():
+    linhas = render_wordmark("9.9.9", enabled=True).splitlines()
 
-    linhas = wordmark.splitlines()
     assert len(linhas) == 6
-    codigo_do_topo = linhas[0].split("m", 1)[0]
-    codigo_do_meio = linhas[2].split("m", 1)[0]
-    codigo_de_baixo = linhas[5].split("m", 1)[0]
-    assert len({codigo_do_topo, codigo_do_meio, codigo_de_baixo}) == 3
-    assert codigo_do_topo == "\x1b[38;2;57;255;20"  # verde vivo (truecolor)
-    assert codigo_de_baixo == "\x1b[38;2;19;87;7"  # verde apagado (truecolor)
+    cores = [tuple(int(n) for n in linha.split("m", 1)[0].split(";")[2:]) for linha in linhas]
+    assert cores[0] == (255, 255, 255)
+    assert cores[-1] == (57, 255, 20)
+    vermelhos = [cor[0] for cor in cores]
+    assert vermelhos == sorted(vermelhos, reverse=True) and len(set(cores)) == 6
+    assert all(cor[1] == 255 for cor in cores)  # nenhuma faixa de verde escuro
+    assert "\x1b[38;2;57;255;20mv9.9.9" in linhas[-1]
 
 
 # cenario: wordmark sem cor fica so' com o texto puro
 def test_wordmark_sem_cor_fica_so_com_o_texto_puro():
-    wordmark = render_wordmark(enabled=False)
+    wordmark = render_wordmark("9.9.9", enabled=False)
 
     assert strip_ansi(wordmark) == wordmark
     assert "SENTRY" not in wordmark  # e' a fonte figlet, nao o texto literal
-    assert "█" in wordmark
+    assert "╗" in wordmark and "v9.9.9" in wordmark.splitlines()[-1]

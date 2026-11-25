@@ -26,7 +26,9 @@ RESET = "\x1b[0m"
 # o verde da CLI ser visualmente o mesmo verde da landing page, não o verde
 # genérico que cada terminal decide sozinho para o código 32.
 _CODES = {"red": "31", "yellow": "33", "green": "38;2;35;158;12", "gray": "90", "blue": "34", "magenta": "35",
-         "bright_green": "38;2;57;255;20", "dim_green": "38;2;19;87;7"}
+         "bright_green": "38;2;57;255;20", "dim_green": "38;2;19;87;7",
+         "wordmark_1": "38;2;255;255;255", "wordmark_2": "38;2;225;255;219", "wordmark_3": "38;2;192;255;181",
+         "wordmark_4": "38;2;156;255;137", "wordmark_5": "38;2;116;255;90"}
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -222,25 +224,21 @@ _WORDMARK_LINES = (
     "███████║███████╗██║ ╚████║   ██║   ██║  ██║   ██║   ",
     "╚══════╝╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚═╝  ╚═╝   ╚═╝   ",
 )
-# Três faixas, duas linhas cada, de cima pra baixo: verde vivo, verde
-# normal, verde apagado -- sem sombra nem gradiente por pixel, a fonte já
-# carrega o peso visual sozinha.
-_WORDMARK_BANDS = ("bright_green", "green", "dim_green")
+# Degradê do branco ao verde da landing (#39ff14), um tom por linha, de cima pra baixo.
+_WORDMARK_GRADIENT = ("wordmark_1", "wordmark_2", "wordmark_3", "wordmark_4", "wordmark_5", "bright_green")
 
 
 def render_wordmark(version: str | None = None, *, enabled: bool | None = None) -> str:
-    """SENTRY na fonte figlet "ANSI Shadow", em três faixas de verde (vivo,
-    normal, apagado) de cima pra baixo. Com `version`, a versão do pacote
-    aparece no pezinho direito -- colada depois da última letra, na mesma
-    linha, sem ganhar cabeçalho ou caixa própria."""
+    """SENTRY na fonte figlet "ANSI Shadow", em degradê do branco (topo) ao
+    verde vivo (base). Com `version`, a versão do pacote aparece no pezinho
+    direito -- colada depois da última letra, na mesma linha, sem ganhar
+    cabeçalho ou caixa própria."""
     if enabled is None:
         enabled = supports_color()
-    band_height = len(_WORDMARK_LINES) // len(_WORDMARK_BANDS)
-    colors = [_WORDMARK_BANDS[min(i // band_height, len(_WORDMARK_BANDS) - 1)] for i in range(len(_WORDMARK_LINES))]
-    rendered = [paint(line, color, enabled=enabled) for line, color in zip(_WORDMARK_LINES, colors)]
+    rendered = [paint(line, color, enabled=enabled) for line, color in zip(_WORDMARK_LINES, _WORDMARK_GRADIENT)]
     if version:
-        last_body = paint(_WORDMARK_LINES[-1].rstrip(), colors[-1], enabled=enabled)
-        rendered[-1] = last_body + "  " + paint(f"v{version}", "green", enabled=enabled)
+        last_body = paint(_WORDMARK_LINES[-1].rstrip(), _WORDMARK_GRADIENT[-1], enabled=enabled)
+        rendered[-1] = last_body + "  " + paint(f"v{version}", "bright_green", enabled=enabled)
     return "\n".join(rendered)
 
 

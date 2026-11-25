@@ -113,43 +113,47 @@ function DocsSidebar({
   );
 }
 
-// O mesmo fantasminha branco que a CLI imprime no `init` (`_GHOST_LINES` e
-// `_GHOST_TEXT` em src/sentrytest/adapters/terminal.py): quatro linhas de
-// meios-blocos, com o nome, a versão e a frase de apresentação ao lado.
-const ghostLines = [
-  " ▄██████▄ ",
-  "██▀▀██▀▀██",
-  "██▄▄██▄▄██",
-  "██▀██▀██▀█",
+const wordmarkLines = [
+  "███████╗███████╗███╗   ██╗████████╗██████╗ ██╗   ██╗",
+  "██╔════╝██╔════╝████╗  ██║╚══██╔══╝██╔══██╗╚██╗ ██╔╝",
+  "███████╗█████╗  ██╔██╗ ██║   ██║   ██████╔╝ ╚████╔╝ ",
+  "╚════██║██╔══╝  ██║╚██╗██║   ██║   ██╔══██╗  ╚██╔╝  ",
+  "███████║███████╗██║ ╚████║   ██║   ██║  ██║   ██║   ",
+  "╚══════╝╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚═╝  ╚═╝   ╚═╝",
 ];
 
-const ghostGap = "   ";
+// Degradê do branco ao verde do site, um tom por linha, como na CLI
+// (`_WORDMARK_GRADIENT` em src/sentrytest/adapters/terminal.py).
+const wordmarkTones = [
+  "banner-1",
+  "banner-2",
+  "banner-3",
+  "banner-4",
+  "banner-5",
+  "banner-bright",
+] as const;
 
-const ghostBeside = [
-  [
-    { text: "Sentry", tone: "banner-bright" as const },
-    { text: " v2.4.0", tone: "banner-mid" as const },
-  ],
-  [{ text: "testes que provam o que o agente fez", tone: "muted" as const }],
-  [],
-  [],
-];
-
-const ghostLine = (index: number) => ({
-  tone: "banner-white" as const,
-  segments: [
-    { text: ghostLines[index], tone: "banner-white" as const },
-    ...(ghostBeside[index].length
-      ? [{ text: ghostGap, tone: "banner-white" as const }, ...ghostBeside[index]]
-      : []),
-  ],
+// As cinco primeiras linhas saem diretas; a sexta vem com a versão no mesmo
+// parágrafo, porque a CLI também cola a versão na mesma linha do rodapé.
+const wordmarkLine = (index: number) => ({
+  text: wordmarkLines[index],
+  tone: wordmarkTones[index],
 });
+
+const wordmarkFooter = {
+  tone: "banner-bright" as const,
+  segments: [
+    { text: wordmarkLines[5], tone: "banner-bright" as const },
+    { text: "  v2.4.0", tone: "banner-bright" as const },
+  ],
+};
 
 const heroLines = {
   pt: [
     { text: "sentry init", tone: "command" as const },
     { text: "", tone: "muted" as const },
-    ...[0, 1, 2, 3].map(ghostLine),
+    ...[0, 1, 2, 3, 4].map(wordmarkLine),
+    wordmarkFooter,
     {
       text: "[INFO] Criando .sentry/, sentry.toml e as skills...",
       tone: "info" as const,
@@ -162,7 +166,8 @@ const heroLines = {
   en: [
     { text: "sentry init", tone: "command" as const },
     { text: "", tone: "muted" as const },
-    ...[0, 1, 2, 3].map(ghostLine),
+    ...[0, 1, 2, 3, 4].map(wordmarkLine),
+    wordmarkFooter,
     {
       text: "[INFO] Creating .sentry/, sentry.toml and the skills...",
       tone: "info" as const,

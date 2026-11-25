@@ -6,9 +6,11 @@ type TerminalTone =
   | "success"
   | "muted"
   | "banner-bright"
-  | "banner-mid"
-  | "banner-dim"
-  | "banner-white";
+  | "banner-1"
+  | "banner-2"
+  | "banner-3"
+  | "banner-4"
+  | "banner-5";
 
 type TerminalLine = {
   text?: string;
@@ -29,16 +31,20 @@ const toneClass: Record<TerminalTone, string> = {
   success: "text-[var(--accent)]",
   muted: "text-[var(--text)]/60",
   "banner-bright": "text-[var(--wordmark-bright)]",
-  "banner-mid": "text-[var(--wordmark-mid)]",
-  "banner-dim": "text-[var(--wordmark-dim)]",
-  "banner-white": "text-white",
+  "banner-1": "text-[var(--wordmark-1)]",
+  "banner-2": "text-[var(--wordmark-2)]",
+  "banner-3": "text-[var(--wordmark-3)]",
+  "banner-4": "text-[var(--wordmark-4)]",
+  "banner-5": "text-[var(--wordmark-5)]",
 };
 
 // A arte do wordmark só fecha certo com entrelinha curta: o desenho foi
 // montado para linhas de terminal, uma linha por linha de texto. A fonte
 // encolhe junto com o card (100cqw/34 ≈ 53 colunas de monoespaçada) para a arte
 // caber inteira em telas estreitas, sem rolagem lateral.
-const bannerTones: TerminalTone[] = ["banner-bright", "banner-mid", "banner-dim", "banner-white"];
+const bannerTones: TerminalTone[] = [
+  "banner-1", "banner-2", "banner-3", "banner-4", "banner-5", "banner-bright",
+];
 
 export function TerminalWindow({ title = "sentry", lines, children, className = "" }: TerminalWindowProps) {
   return (
