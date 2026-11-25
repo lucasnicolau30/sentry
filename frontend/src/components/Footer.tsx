@@ -96,7 +96,7 @@ export function Footer() {
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--text)]/60">
             <span>© 2026 Sentry</span>
             <br />
-            {t("MIT License · Versão 2.3.0 · Local-first, sem telemetria", "MIT License · Version 2.3.0 · Local-first, no telemetry")}
+            {t("MIT License · Versão 2.4.0 · Local-first, sem telemetria", "MIT License · Version 2.4.0 · Local-first, no telemetry")}
           </p>
         </div>
 

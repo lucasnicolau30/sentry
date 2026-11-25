@@ -128,7 +128,7 @@ const ghostGap = "   ";
 const ghostBeside = [
   [
     { text: "Sentry", tone: "banner-bright" as const },
-    { text: " v2.3.0", tone: "banner-mid" as const },
+    { text: " v2.4.0", tone: "banner-mid" as const },
   ],
   [{ text: "testes que provam o que o agente fez", tone: "muted" as const }],
   [],
