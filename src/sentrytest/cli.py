@@ -20,7 +20,7 @@ from .adapters.local_tools import LocalGitAdapter
 from .adapters.terminal import (
     COMMAND_ICON, SEVERITY_SYMBOL, VERDICT_COLOR, VERDICT_SYMBOL,
     Spinner, colorize_report, paint, render_checklist_item, render_dashboard,
-    render_dependency_row, render_git_row, render_masthead, render_section,
+    render_git_row, render_masthead, render_section,
     render_wordmark,
 )
 from .domain.models import to_json

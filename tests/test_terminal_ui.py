@@ -16,10 +16,7 @@ import pytest
 from sentrytest import __version__ as sentry_version
 from sentrytest import cli
 from sentrytest.adapters.terminal import (
-    COMMAND_ICON, SEVERITY_SYMBOL, VERDICT_SYMBOL,
-    Spinner, colorize_report, paint, render_checklist_item, render_dashboard, render_masthead,
-    render_section, render_wordmark, spinner_frame, strip_ansi,
-)
+    COMMAND_ICON, SEVERITY_SYMBOL, VERDICT_SYMBOL, Spinner, colorize_report, paint, render_dashboard, render_section, render_wordmark, spinner_frame, strip_ansi)
 from sentrytest.application.analyze import analyze
 from sentrytest.application.reporting import latest_reports
 

@@ -9,7 +9,6 @@ Tudo que dá para recusar antes de gastar uma rodada do agente é recusado antes
 os cinco tokens obrigatórios, template do projeto inválido, deck inválido, agente e skill ausentes.
 Faltou algo, ou o agente falhou, ou não deixou o HTML: erro claro, sem fallback silencioso.
 """
-import re
 import shutil
 from dataclasses import dataclass
 from io import BytesIO

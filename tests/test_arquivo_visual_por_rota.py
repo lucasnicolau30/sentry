@@ -15,9 +15,7 @@ import pytest
 
 from sentrytest.application import archive as archive_module
 from sentrytest.application.archive import (
-    is_route_module, module_requires_login, module_route_specs, module_routes,
-    render_readme_rotas, resolve_credentials, resolve_login, storage_path,
-    write_archive_rotas)
+    is_route_module, render_readme_rotas, storage_path, write_archive_rotas)
 from sentrytest.init_project import initialize_project
 
 

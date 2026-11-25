@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
-from .models import Evidence, Finding, Severity, TestStatus, Verdict, VerdictStatus
+from .models import Finding, Severity, TestStatus, Verdict, VerdictStatus
 
 DEFAULT_SEVERITIES={'test-failing':Severity.CRITICAL,'changed-code-uncovered':Severity.HIGH,'requirement-without-scenario':Severity.MEDIUM,'scenario-without-test':Severity.HIGH,'coverage-missing':Severity.MEDIUM,'error-path-without-test':Severity.HIGH,'missing-equivalence-class':Severity.HIGH,'case-spec-invalid':Severity.CRITICAL,'orphan-scenario-marker':Severity.MEDIUM,'coverage-below-threshold':Severity.HIGH,'global-coverage-below-threshold':Severity.MEDIUM}
 # Sem limiar declarado o Sentry nao inventa um numero: so cobra zero de cobertura,

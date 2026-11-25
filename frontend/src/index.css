@@ -2,7 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
-@import "@fontsource/instrument-serif/400-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -17,9 +16,7 @@
   /* Veredictos do Sentry: verde = aprovado, âmbar = inconclusivo, vermelho = reprovado.
      O verde fica reservado para "passou"; as outras duas contam o resto da história. */
   --warn: #ffb020;
-  --fail: #ff5c5c;
   --accent-hover: #6dff4d;
-  --accent-dark: #1f8f0a;
   /* Wordmark do Sentry em degradê do branco ao verde do site, um tom por
      linha: os mesmos RGB do banner da CLI. */
   --wordmark-1: #ffffff;
@@ -147,29 +144,6 @@ body {
   html {
     @apply font-sans;
   }
-}
-
-.tab-btn {
-  position: relative;
-}
-
-.tab-btn::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: linear-gradient(to right, rgba(31,143,10,0.22), var(--accent-hover), rgba(31,143,10,0.22), rgba(31,143,10,0.22), var(--accent-hover), rgba(31,143,10,0.22));
-  background-size: 250%;
-  background-position: left;
-  opacity: 0;
-  transition: opacity 0.3s, background-position 1s;
-}
-
-.tab-btn:hover::after {
-  opacity: 1;
-  background-position: right;
 }
 
 .glow-card {
@@ -314,24 +288,3 @@ body {
   outline-offset: 2px;
   border-radius: 999px;
 }
-
-/* Logo do Sentry: pulso ao passar o mouse. Os bicos saem e voltam; o prompt cresce um pouco e volta. */
-@keyframes sentry-spike-y {
-  0%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(1.75); }
-}
-@keyframes sentry-spike-x {
-  0%, 100% { transform: scaleX(1); }
-  45% { transform: scaleX(1.75); }
-}
-@keyframes sentry-grow {
-  0%, 100% { transform: scale(1); }
-  45% { transform: scale(1.14); }
-}
-
-@keyframes sentry-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
-

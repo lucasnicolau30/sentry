@@ -270,23 +270,6 @@ def render_checklist_item(text: str, *, detail: str | None = None, detail_color:
     return line
 
 
-def render_dependency_row(name: str, version: str | None, status_label: str, ok: bool, *,
-                          enabled: bool | None = None) -> str:
-    """Uma linha de dependência: símbolo, nome, versão e o rótulo de status
-    (`presente`/`ausente`), sem colchetes -- inspirado nos badges de
-    ambiente que editores mostram na barra de status (ex.:
-    `✓ .venv 3.12.4`). A linha inteira carrega a cor do status (verde
-    presente, vermelho ausente) -- o mesmo par que já colore `sentry check`
-    (`✗ erro:`/`✓ sucesso`)."""
-    color = "green" if ok else "red"
-    symbol = VERDICT_SYMBOL["aprovado"] if ok else VERDICT_SYMBOL["reprovado"]
-    label = f"{name} {version}" if version else name
-    text = f"{symbol} {label}"
-    if status_label:
-        text += f" {status_label}"
-    return paint(text, color, enabled=enabled)
-
-
 def render_git_row(branch: str, clean: bool, *, enabled: bool | None = None) -> str:
     """A linha `git repo` do `init`: informa o branch e se a árvore tem alterações. Árvore com
     alterações não é erro -- o próprio `init` acabou de criar arquivos que ninguém commitou --,

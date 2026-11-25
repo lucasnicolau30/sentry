@@ -1,5 +1,3 @@
-import json
-from pathlib import Path
 from sentrytest.application.formatting import format_instant
 from sentrytest.application.reporting import compare, markdown_report, staleness
 
