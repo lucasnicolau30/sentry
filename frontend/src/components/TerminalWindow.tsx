@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TerminalFrame } from "./TerminalFrame";
 
 type TerminalTone =
   | "command"
@@ -46,17 +47,9 @@ const bannerTones: TerminalTone[] = [
   "banner-1", "banner-2", "banner-3", "banner-4", "banner-5", "banner-bright",
 ];
 
-export function TerminalWindow({ title = "sentry", lines, children, className = "" }: TerminalWindowProps) {
+export function TerminalWindow({ title, lines, children, className }: TerminalWindowProps) {
   return (
-    <div
-      className={`w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] shadow-[0_0_24px_-8px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-1 ${className}`}
-    >
-      <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-        <span className="ml-2 font-mono text-xs text-[var(--text)]/60">{title}</span>
-      </div>
+    <TerminalFrame title={title} className={className}>
       <div className="scroll-fade-x overflow-x-auto [container-type:inline-size] px-4 py-3.5 font-mono text-sm leading-relaxed">
         {lines
           ? lines.map((line, index) => {
@@ -91,6 +84,6 @@ export function TerminalWindow({ title = "sentry", lines, children, className = 
             })
           : children}
       </div>
-    </div>
+    </TerminalFrame>
   );
 }

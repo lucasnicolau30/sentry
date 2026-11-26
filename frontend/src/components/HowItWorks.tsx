@@ -1,3 +1,4 @@
+import { TerminalFrame } from "./TerminalFrame";
 import { useEffect, useRef, useState } from "react";
 import {
   animate,
@@ -115,13 +116,7 @@ const TONE_MARK: Record<Tone, string> = { ok: "✓ ", okraw: "", warn: "⚠ ", p
 
 function Terminal({ step }: { step: Step }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] shadow-[0_0_60px_-20px_rgba(57,255,20,0.25)]">
-      <div className="flex items-center gap-1.5 border-b border-[var(--border)] px-4 py-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-        <span className="ml-3 text-xs text-[var(--text-muted)]">sentry</span>
-      </div>
+    <TerminalFrame data-home-terminal>
       <motion.div
         key={step.command}
         initial={{ opacity: 0, y: 8 }}
@@ -140,7 +135,7 @@ function Terminal({ step }: { step: Step }) {
           </p>
         ))}
       </motion.div>
-    </div>
+    </TerminalFrame>
   );
 }
 
@@ -189,7 +184,7 @@ function CubeFace({ item, i, pos, active }: { item: Step; i: number; pos: Motion
   const opacity = useTransform(pos, (p) => (Math.abs(i - p) <= 1 ? 1 : 0));
   const shade = useTransform(pos, (p) => Math.min(Math.abs(i - p), 1) * 0.65);
   return (
-    <motion.div className="absolute inset-0 [backface-visibility:hidden]" style={{ transform, opacity }} aria-hidden={!active}>
+    <motion.div className={`absolute inset-0 [backface-visibility:hidden] ${active ? "" : "pointer-events-none"}`} style={{ transform, opacity }} aria-hidden={!active}>
       <Terminal step={item} />
       <motion.div style={{ opacity: shade }} className="pointer-events-none absolute inset-0 rounded-xl bg-black" />
     </motion.div>

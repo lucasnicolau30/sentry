@@ -1,3 +1,4 @@
+import { GlowCheckIcon, GlowCopyIcon } from "./ui/glow-icons";
 import { useEffect, useState } from "react";
 
 const COMMAND = "pip install sentry-test";
@@ -41,22 +42,9 @@ function useTypewriter(
   return { output: text.slice(0, length), idle: phase === "pausing" };
 }
 
-const CopyIcon = () => (
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <rect x="9" y="9" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="2" />
-    <path
-      d="M6 15H4.8A1.8 1.8 0 0 1 3 13.2V4.8A1.8 1.8 0 0 1 4.8 3h8.4A1.8 1.8 0 0 1 15 4.8V6"
-      stroke="currentColor"
-      strokeWidth="2"
-    />
-  </svg>
-);
+const CopyIcon = () => <GlowCopyIcon width={17} height={17} />;
 
-const CheckIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4 12l5 5L20 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const CheckIcon = () => <GlowCheckIcon width={16} height={16} />;
 
 export function InstallCommand() {
   const [copied, setCopied] = useState(false);

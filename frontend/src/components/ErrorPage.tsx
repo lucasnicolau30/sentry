@@ -1,3 +1,4 @@
+import { GlowArrowLeftIcon } from "./ui/glow-icons";
 import { useEffect } from "react";
 import { motion } from "motion/react";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -59,20 +60,11 @@ function ErrorPage({ code, title, message, image, imageClassName }: ErrorPagePro
             href="/"
             className="group relative mt-6 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+            <GlowArrowLeftIcon
+              width={16}
+              height={16}
               className="transition-transform duration-300 group-hover:-translate-x-1"
-            >
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
+            />
             {t("Voltar para a home", "Back to home")}
             <span
               aria-hidden="true"

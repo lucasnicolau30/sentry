@@ -1,3 +1,4 @@
+import { TerminalFrame } from "./TerminalFrame";
 import { useEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { animate, svg, type JSAnimation } from "animejs";
@@ -8,9 +9,9 @@ const CASES = {
   en: ["rejects badly formatted e-mail", "accepts names with accents", "blocks duplicate sign-ups", "requires the empty mandatory field", "limits the name to 80 characters"],
 };
 
-// Um X traçado de uma vez só (com a volta pelo centro) vira um ✓: o morph precisa de um único caminho.
-const X_PATH = "M6 6L18 18L12 12L18 6L6 18";
-const CHECK_PATH = "M5 12.5L10 17.5L19 7";
+// O X e o ✓ do Glow Icons (Outline): um caminho preenchido cada, para o morph.
+const X_PATH = "M4.70711 3.29289C4.31658 2.90237 3.68342 2.90237 3.29289 3.29289C2.90237 3.68342 2.90237 4.31658 3.29289 4.70711L10.5858 12L3.29289 19.2929C2.90237 19.6834 2.90237 20.3166 3.29289 20.7071C3.68342 21.0976 4.31658 21.0976 4.70711 20.7071L12 13.4142L19.2929 20.7071C19.6834 21.0976 20.3166 21.0976 20.7071 20.7071C21.0976 20.3166 21.0976 19.6834 20.7071 19.2929L13.4142 12L20.7071 4.70711C21.0976 4.31658 21.0976 3.68342 20.7071 3.29289C20.3166 2.90237 19.6834 2.90237 19.2929 3.29289L12 10.5858L4.70711 3.29289Z";
+const CHECK_PATH = "M21.5821 5.54289C21.9726 5.93342 21.9726 6.56658 21.5821 6.95711L10.2526 18.2867C9.86452 18.6747 9.23627 18.6775 8.84475 18.293L2.29929 11.8644C1.90527 11.4774 1.89956 10.8443 2.28655 10.4503C2.67354 10.0562 3.30668 10.0505 3.70071 10.4375L9.53911 16.1717L20.1679 5.54289C20.5584 5.15237 21.1916 5.15237 21.5821 5.54289Z";
 const FAIL = "#ff5f56";
 const OK = "#39ff14";
 const SPAN = 1000;
@@ -55,7 +56,7 @@ export function CoverageProof() {
     if (!check) return;
     anims.current = icons.current.map((el) =>
       el
-        ? animate(el, { d: svg.morphTo(check), stroke: [FAIL, OK], duration: SPAN, ease: "inOutQuad", autoplay: false })
+        ? animate(el, { d: svg.morphTo(check), fill: [FAIL, OK], duration: SPAN, ease: "inOutQuad", autoplay: false })
         : (null as unknown as JSAnimation),
     );
     return () => {
@@ -139,13 +140,7 @@ export function CoverageProof() {
 
         <div ref={panel} className="relative mt-12">
           {/* O terminal: a mesma janela do "Como funciona", agora com a saída do `sentry check`. */}
-          <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] shadow-[0_0_60px_-20px_rgba(57,255,20,0.25)]">
-            <div className="flex items-center gap-1.5 border-b border-[var(--border)] px-4 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-              <span className="ml-3 text-xs text-[var(--text-muted)]">sentry</span>
-            </div>
+          <TerminalFrame data-home-terminal className="mx-auto max-w-2xl">
             <div className="space-y-2 p-5 font-mono text-sm leading-relaxed">
               <p className="break-all text-[var(--text-h)]">
                 <span className="text-[var(--accent)]">$ </span>sentry check cadastro-de-cliente
@@ -162,8 +157,8 @@ export function CoverageProof() {
                     }}
                     className={`flex items-center gap-3 transition-colors duration-500 ${i < doneCases ? "text-[var(--text-h)]" : "text-[var(--text)]/55"}`}
                   >
-                    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path ref={(el) => { icons.current[i] = el; }} d={reduce ? CHECK_PATH : X_PATH} stroke={reduce ? OK : FAIL} />
+                    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
+                      <path ref={(el) => { icons.current[i] = el; }} d={reduce ? CHECK_PATH : X_PATH} fill={reduce ? OK : FAIL} />
                     </svg>
                     {name}
                   </li>
@@ -182,7 +177,7 @@ export function CoverageProof() {
                 ✓ {t("Veredito: aprovado.", "Verdict: approved.")}
               </p>
             </div>
-          </div>
+          </TerminalFrame>
 
           {/* Onde o personagem pousa (telas grandes): ao lado do terminal, de olho na lista. */}
           <div

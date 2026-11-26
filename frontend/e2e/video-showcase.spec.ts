@@ -95,9 +95,11 @@ test("o play do centro é verde com ícone branco e alterna com o pause", async 
   expect(Math.abs(centroPlay.y - centroDisco.y)).toBeLessThanOrEqual(1);
   // e o triângulo, dentro do svg: a caixa dele fica 1 unidade (de 24) à direita do meio, que deixa
   // o centro de massa 1 unidade à esquerda: um meio-termo que parece centralizado
+  // medido como aparece na tela, em unidades de 24, para valer com qualquer enquadramento do svg
   const meioDoTriangulo = await disco.locator("svg path").first().evaluate((caminho) => {
-    const caixa = (caminho as SVGGraphicsElement).getBBox();
-    return caixa.x + caixa.width / 2;
+    const svg = (caminho as SVGPathElement).ownerSVGElement!.getBoundingClientRect();
+    const caixa = caminho.getBoundingClientRect();
+    return 12 + ((caixa.x + caixa.width / 2 - (svg.x + svg.width / 2)) / svg.width) * 24;
   });
   expect(Math.abs(meioDoTriangulo - 13)).toBeLessThanOrEqual(0.3);
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom";
 import { Reveal } from "./Reveal";
 import { useLanguage } from "../i18n/LanguageContext";
-import { GlowArrowLeftIcon, GlowArrowRightIcon } from "./ui/glow-icons";
+import { GlowArrowLeftIcon, GlowArrowRightIcon, GlowExternalLinkIcon } from "./ui/glow-icons";
 
 /**
  * "Um roteiro, quatro entregas": manual, treino, slides e promo num carrossel de cards, cada um com uma ilustração em
@@ -176,18 +176,11 @@ export function Deliverables() {
               <div className="aspect-[16/9] w-full">{item.art}</div>
               <div className="mt-5 flex items-start justify-between gap-3">
                 <h3 className="text-lg font-semibold text-[var(--text-h)] transition-colors duration-150 ease-out group-hover:text-[var(--accent)]">{item.title}</h3>
-                <svg
-                  viewBox="0 0 16 16"
+                <GlowExternalLinkIcon
+                  width={16}
+                  height={16}
                   className="mt-1.5 h-4 w-4 shrink-0 text-[var(--text-h)] transition-[color,transform] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)] motion-reduce:transition-colors motion-reduce:group-hover:transform-none"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
-                </svg>
+                />
               </div>
               <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[var(--text)]/70">{item.text}</p>
             </Link>

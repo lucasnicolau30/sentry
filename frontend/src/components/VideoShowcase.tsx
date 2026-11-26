@@ -1,3 +1,11 @@
+import {
+  GlowFullscreenExitIcon,
+  GlowFullscreenIcon,
+  GlowPauseIcon,
+  GlowPlayIcon,
+  GlowSpeakerIcon,
+  GlowSpeakerMutedIcon,
+} from "./ui/glow-icons";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Reveal } from "./Reveal";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -21,27 +29,13 @@ function preenchido(valor: number, maximo: number): CSSProperties {
 }
 
 function IconeVolume({ mudo }: { mudo: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`h-5 w-5 ${sombraIcone}`}>
-      {mudo ? (
-        <path d="M16.5 12A4.5 4.5 0 0014 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0021 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 003.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
-      ) : (
-        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05A4.5 4.5 0 0016.5 12zM14 3.23v2.06a7 7 0 010 13.42v2.06a9 9 0 000-17.54z" />
-      )}
-    </svg>
-  );
+  const Icone = mudo ? GlowSpeakerMutedIcon : GlowSpeakerIcon;
+  return <Icone className={`h-5 w-5 ${sombraIcone}`} />;
 }
 
 function IconeTelaCheia({ ativa }: { ativa: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`h-5 w-5 ${sombraIcone}`}>
-      {ativa ? (
-        <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
-      ) : (
-        <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
-      )}
-    </svg>
-  );
+  const Icone = ativa ? GlowFullscreenExitIcon : GlowFullscreenIcon;
+  return <Icone className={`h-5 w-5 ${sombraIcone}`} />;
 }
 
 export function VideoShowcase() {
@@ -200,12 +194,9 @@ export function VideoShowcase() {
                     playing ? "scale-50 opacity-0" : "scale-100 opacity-100"
                   }`}
                 >
-                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6 sm:h-8 sm:w-8">
-                    {/* Meio-termo entre a caixa e o centro de massa: a caixa do triângulo
-                        (de 7.3 a 18.7) fica 1 unidade à direita do centro, e o centro de massa
-                        1 unidade à esquerda. Centrar só a caixa o faz parecer à esquerda. */}
-                    <path d="M7.3 5.4a.9.9 0 011.35-.78l9.6 6.6a.9.9 0 010 1.56l-9.6 6.6A.9.9 0 017.3 18.6V5.4z" />
-                  </svg>
+                  {/* O enquadramento anda 1,4 unidade: o triângulo fica 1 unidade à direita do meio, um meio-termo entre a
+                      caixa e o centro de massa que parece centralizado. */}
+                  <GlowPlayIcon viewBox="-1.4 0 24 24" className="h-6 w-6 sm:h-8 sm:w-8" />
                 </span>
                 <span
                   aria-hidden="true"
@@ -213,10 +204,7 @@ export function VideoShowcase() {
                     playing ? "scale-100 opacity-100" : "scale-50 opacity-0"
                   }`}
                 >
-                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6 sm:h-8 sm:w-8">
-                    <rect x="6.5" y="5" width="4" height="14" rx="1.2" />
-                    <rect x="13.5" y="5" width="4" height="14" rx="1.2" />
-                  </svg>
+                  <GlowPauseIcon className="h-6 w-6 sm:h-8 sm:w-8" />
                 </span>
               </span>
             </button>

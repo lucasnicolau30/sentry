@@ -3,9 +3,35 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { DocsTabs, docsTabIcons } from "./DocsTabs";
-import { GlowArrowLeftIcon, GlowArrowRightIcon } from "./ui/glow-icons";
+import {
+  GlowAlertIcon,
+  GlowArchiveIcon,
+  GlowArrowLeftIcon,
+  GlowArrowRightIcon,
+  GlowBoxIcon,
+  GlowCheckIcon,
+  GlowChevronDownIcon,
+  GlowClockIcon,
+  GlowCodeIcon,
+  GlowCopyIcon,
+  GlowDocIcon,
+  GlowDownloadIcon,
+  GlowEditIcon,
+  GlowExternalLinkIcon,
+  GlowFilmIcon,
+  GlowFlowIcon,
+  GlowLayersIcon,
+  GlowPlayIcon,
+  GlowQuoteIcon,
+  GlowRepeatIcon,
+  GlowSearchIcon,
+  GlowShareIcon,
+  GlowSlidersIcon,
+  GlowTrashIcon,
+} from "./ui/glow-icons";
 import { menuItem, menuPanel } from "../lib/menuMotion";
 import { TerminalWindow } from "./TerminalWindow";
+import { TerminalFrame } from "./TerminalFrame";
 import { Reveal } from "./Reveal";
 import { BlurReveal } from "./blur-reveal";
 import { TextMarquee } from "./TextMarquee";
@@ -179,199 +205,45 @@ const heroLines = {
   ],
 };
 
-const iconProps = {
-  width: 18,
-  height: 18,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.6,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
-
 const ExternalIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    aria-hidden="true"
+  <GlowExternalLinkIcon
+    width={14}
+    height={14}
     className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
-  >
-    <path d="M7 17L17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+  />
 );
 
-const DownloadIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path
-      d="M12 3v12m0 0l-4-4m4 4l4-4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-  </svg>
-);
+const DownloadIcon = () => <GlowDownloadIcon width={18} height={18} />;
 
-const SlidersIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path
-      d="M4 6h10M17 6h3M4 12h3M9 12h11M4 18h7M14 18h6"
-      strokeLinecap="round"
-    />
-    <circle cx="16" cy="6" r="2" />
-    <circle cx="7" cy="12" r="2" />
-    <circle cx="12" cy="18" r="2" />
-  </svg>
-);
+const SlidersIcon = () => <GlowSlidersIcon width={18} height={18} />;
 
-const FilmIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <rect x="3" y="5" width="18" height="14" rx="2.5" />
-    <path d="M10.2 9.4v5.2l4.4-2.6-4.4-2.6z" />
-  </svg>
-);
+const FilmIcon = () => <GlowFilmIcon width={18} height={18} />;
 
-const FlowIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path d="M6 3v6a3 3 0 003 3h6a3 3 0 013 3v6" strokeLinecap="round" />
-    <circle cx="6" cy="3" r="2" />
-    <circle cx="18" cy="21" r="2" />
-  </svg>
-);
+const FlowIcon = () => <GlowFlowIcon width={18} height={18} />;
 
-const TerminalIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <path
-      d="M7 10l3 2-3 2M12 14h5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const TerminalIcon = () => <GlowCodeIcon width={18} height={18} />;
 
-const PenIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path
-      d="M4 20l4-1 11-11-3-3L5 16l-1 4z"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const PenIcon = () => <GlowEditIcon width={18} height={18} />;
 
-const ScanIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path
-      d="M4 8V5a1 1 0 011-1h3M20 8V5a1 1 0 00-1-1h-3M4 16v3a1 1 0 001 1h3M20 16v3a1 1 0 01-1 1h-3"
-      strokeLinecap="round"
-    />
-    <circle cx="12" cy="12" r="3" />
-  </svg>
-);
+const ScanIcon = () => <GlowSearchIcon width={18} height={18} />;
 
-const RunIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path d="M6 4l14 8-14 8V4z" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const RunIcon = () => <GlowPlayIcon width={18} height={18} />;
 
-const ReportIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path
-      d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"
-      strokeLinejoin="round"
-    />
-    <path d="M9 12h6M9 16h6" strokeLinecap="round" />
-  </svg>
-);
+const ReportIcon = () => <GlowDocIcon width={18} height={18} />;
 
-const HistoryIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 3" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const HistoryIcon = () => <GlowClockIcon width={18} height={18} />;
 
-const BranchIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <circle cx="6" cy="6" r="2" />
-    <circle cx="6" cy="18" r="2" />
-    <circle cx="18" cy="12" r="2" />
-    <path d="M6 8v8M6 8c0 4 4 4 10 4" strokeLinecap="round" />
-  </svg>
-);
+const BranchIcon = () => <GlowShareIcon width={18} height={18} />;
 
-const PackageIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path d="M12 3l8 4v10l-8 4-8-4V7l8-4z" strokeLinejoin="round" />
-    <path d="M4 7l8 4 8-4M12 11v10" strokeLinecap="round" />
-  </svg>
-);
+const PackageIcon = () => <GlowBoxIcon width={18} height={18} />;
 
-const IssueIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 8v5M12 16h.01" strokeLinecap="round" />
-  </svg>
-);
+const IssueIcon = () => <GlowAlertIcon width={18} height={18} />;
 
-const ArchiveIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path
-      d="M3 7h18v3H3zM5 10v9a2 2 0 002 2h10a2 2 0 002-2v-9M10 14h4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const ArchiveIcon = () => <GlowArchiveIcon width={18} height={18} />;
 
-const CopyIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden="true"
-  >
-    <rect
-      x="9"
-      y="9"
-      width="12"
-      height="12"
-      rx="2"
-      stroke="currentColor"
-      strokeWidth="2"
-    />
-    <path
-      d="M6 15H4.8A1.8 1.8 0 0 1 3 13.2V4.8A1.8 1.8 0 0 1 4.8 3h8.4A1.8 1.8 0 0 1 15 4.8V6"
-      stroke="currentColor"
-      strokeWidth="2"
-    />
-  </svg>
-);
+const CopyIcon = () => <GlowCopyIcon width={14} height={14} />;
 
-const CheckIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M4 12l5 5L20 6"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const CheckIcon = () => <GlowCheckIcon width={14} height={14} />;
 
 function CodeBlock({ lines }: { lines: string[] }) {
   const { t } = useLanguage();
@@ -384,23 +256,18 @@ function CodeBlock({ lines }: { lines: string[] }) {
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] shadow-[0_0_24px_-8px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-1">
-      <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-        <span className="ml-2 font-mono text-xs text-[var(--text)]/60">
-          sentry
-        </span>
+    <TerminalFrame
+      action={
         <button
           type="button"
           onClick={handleCopy}
           aria-label={t("Copiar comando", "Copy command")}
-          className="ml-auto shrink-0 cursor-pointer text-[var(--accent)] transition-colors hover:text-[var(--text-h)]"
+          className="shrink-0 cursor-pointer text-[var(--accent)] transition-colors hover:text-[var(--text-h)]"
         >
           {copied ? <CheckIcon /> : <CopyIcon />}
         </button>
-      </div>
+      }
+    >
       <div className="space-y-0.5 px-4 py-3.5 font-mono text-base">
         {lines.map((line, index) => (
           <p
@@ -414,7 +281,7 @@ function CodeBlock({ lines }: { lines: string[] }) {
           </p>
         ))}
       </div>
-    </div>
+    </TerminalFrame>
   );
 }
 
@@ -2699,15 +2566,7 @@ function VideosContent({
   );
 }
 
-const TrashIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path
-      d="M4 7h16M9 7V4h6v3M6 7l1 13a2 2 0 002 2h6a2 2 0 002-2l1-13"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const TrashIcon = () => <GlowTrashIcon width={18} height={18} />;
 
 type Command = { icon: ReactNode; command: string; description: ReactNode };
 
@@ -3540,75 +3399,13 @@ function CommandsContent({
   );
 }
 
-const PaperIcon = () => (
-  <svg {...iconProps} aria-hidden="true">
-    <path
-      d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"
-      strokeLinejoin="round"
-    />
-    <path d="M9 12h6M9 15h6M9 9h2" strokeLinecap="round" />
-  </svg>
-);
+const PaperIcon = () => <GlowDocIcon width={18} height={18} />;
 
-const QuoteIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    aria-hidden="true"
-  >
-    <path
-      d="M7 8a3 3 0 00-3 3v2a3 3 0 003 3M7 8c0-2 1-4 3-5M17 8a3 3 0 00-3 3v2a3 3 0 003 3m0-8c0-2 1-4 3-5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const QuoteIcon = () => <GlowQuoteIcon width={14} height={14} />;
 
-const TransformIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    aria-hidden="true"
-  >
-    <path
-      d="M4 7h11a4 4 0 014 4v1M20 17H9a4 4 0 01-4-4v-1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M15 4l3 3-3 3M9 20l-3-3 3-3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const TransformIcon = () => <GlowRepeatIcon width={14} height={14} />;
 
-const GroundIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="6" r="2" />
-    <path
-      d="M12 8v4M6 20v-4a2 2 0 012-2h8a2 2 0 012 2v4M6 20h12"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const GroundIcon = () => <GlowLayersIcon width={14} height={14} />;
 
 type FlowStep = { icon: ReactNode; label: string };
 
@@ -3626,22 +3423,7 @@ type Paper = {
 };
 
 const FlowArrowIcon = () => (
-  <svg
-    aria-hidden="true"
-    className="hidden shrink-0 text-[var(--accent)] sm:block"
-    width="40"
-    height="16"
-    viewBox="0 0 40 16"
-    fill="none"
-  >
-    <path
-      d="M0 8h34M28 2l6 6-6 6"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
+  <GlowArrowRightIcon width={20} height={20} className="hidden shrink-0 text-[var(--accent)] sm:block" />
 );
 
 function FlowDiagram({ steps }: { steps: FlowStep[] }) {
@@ -4463,20 +4245,11 @@ export function DocsPage() {
             className="flex w-full cursor-pointer items-center justify-center gap-2 px-6 py-3 text-sm text-[var(--text-h)]"
           >
             <span>{tabs.find((tab) => tab.id === activeTab)?.[lang]}</span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+            <GlowChevronDownIcon
+              width={16}
+              height={16}
               className={`shrink-0 text-[var(--accent)] transition-transform duration-200 ${tabsMenuOpen ? "rotate-180" : ""}`}
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+            />
           </button>
           <AnimatePresence initial={false}>
             {tabsMenuOpen && (
@@ -4570,7 +4343,7 @@ export function DocsPage() {
               </p>
 
               <div className="mt-10 w-full max-w-lg text-left">
-                <TerminalWindow lines={heroLines[lang]} title="sentry" />
+                <TerminalWindow lines={heroLines[lang]} />
               </div>
             </div>
           </section>
