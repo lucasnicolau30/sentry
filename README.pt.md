@@ -56,7 +56,7 @@ Para outros agentes (Cursor, Windsurf, Codex, opencode), aponte-os para o `AGENT
 Para escrever ou revisar casos de teste, siga AGENT-SENTRY.md.
 ```
 
-`init` é idempotente: não apaga histórico, não sobrescreve configuração existente, não duplica estruturas.
+`init` é idempotente: não apaga histórico, não sobrescreve configuração existente, não duplica estruturas. A skill e o guia de agente que você editou ficam como estão: o `init` avisa e, para pegar a versão nova, guarde o que quiser manter, apague o arquivo e rode de novo (o Sentry sabe o que gravou pelo `.sentry/generated.json`; sem esse registro, um arquivo diferente também é mantido). As análises (`run`, `review`, `status` e `watch`) não rodam o `init`: criam só o banco e as pastas de resultado, não mexem no `.gitignore` da raiz e apenas avisam se a skill ou o guia estiverem diferentes. Por isso, regras novas de uma versão nova chegam quando você roda `sentry init`.
 
 ## O fluxo
 

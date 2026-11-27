@@ -9,6 +9,8 @@ e devolve o controle para a CLI, que valida de forma determinística.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -262,7 +264,7 @@ genérico: roda, mas não mede.
   já chama isso implicitamente). Idempotente. A skill `sentry-cases` vai para a(s) pasta(s)
   de `[init] skills_dirs` no `sentry.toml` (padrão `.claude/skills`); `--skills-dir` escolhe
   outra e a registra lá. Também cria `.sentry/brand.md` (a identidade do projeto, versionada) sem sobrescrever;
-  com `--app-url`, lê o app no ar e preenche só os tokens vazios (veja "Identidade e estilo de texto").
+  com `--app-url`, lê o app no ar e preenche só os tokens vazios (veja "Identidade e estilo de texto"). As análises (`run`, `review`, `status` e `watch`) não rodam o `init`: criam só o banco e as pastas de resultado. Skill ou guia que foi editado fica como está (o `init` avisa; para pegar a versão nova, guarde o que quiser manter, apague o arquivo e rode de novo). O Sentry sabe o que gravou pelo `.sentry/generated.json`.
 - `sentry report` — reexibe o último relatório sem rodar nada de novo.
 - `sentry history` — lista execuções e compara as duas últimas: cobertura,
   testes, achados novos, resolvidos e persistentes.
@@ -442,20 +444,70 @@ def validar_pastas_de_skills(valor) -> list[str] | None:
     return list(dict.fromkeys(pastas))
 
 
-def install_skills(root: Path, pastas: list[str] | None = None) -> list[str]:
-    """Grava as skills em <pasta>/<nome>/SKILL.md, em cada pasta. Sobrescreve só o que gerou.
+# O que o Sentry gravou em cada arquivo de agente, pela impressão digital do conteúdo. É o que separa um arquivo
+# só desatualizado (pode ser trocado) de um que o usuário editou (não pode). Sem registro, vale como editado.
+REGISTRO_DOS_GERADOS = ".sentry/generated.json"
+# JSON não tem comentário: a explicação para quem abrir o arquivo vai num campo, o primeiro.
+SOBRE_O_REGISTRO = ("Arquivo do Sentry, não precisa editar. Ajuda o `sentry init` a não apagar suas alterações "
+                    "na skill e no guia. Recomendado versionar no Git.")
+
+
+def _digital(texto: str) -> str:
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def _ler_registro(root: Path) -> dict:
+    try:
+        dados = json.loads((root / REGISTRO_DOS_GERADOS).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return dados if isinstance(dados, dict) else {}
+
+
+def _gravar_gerado(root: Path, relativo: Path, conteudo: str, preservados: list | None) -> list[str]:
+    """Grava um arquivo de agente sem apagar edição: cria o que falta e atualiza só o que continua igual ao
+    que o Sentry gravou. O que está diferente por outro motivo fica como está e entra em `preservados`."""
+    path, nome = root / relativo, relativo.as_posix()
+    registro = _ler_registro(root)
+    atual = path.read_text(encoding="utf-8") if path.exists() else None
+    gravou = atual != conteudo
+    if atual is not None and gravou and registro.get(nome) != _digital(atual):
+        if preservados is not None:
+            preservados.append(nome)
+        return []
+    if gravou:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(conteudo, encoding="utf-8")
+    if registro.get(nome) != _digital(conteudo) or registro.get("_sobre") != SOBRE_O_REGISTRO:
+        destino = root / REGISTRO_DOS_GERADOS
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        registro[nome] = _digital(conteudo)
+        ordenado = {"_sobre": SOBRE_O_REGISTRO, **{chave: registro[chave] for chave in sorted(registro) if chave != "_sobre"}}
+        destino.write_text(json.dumps(ordenado, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    return [str(relativo)] if gravou else []
+
+
+def _arquivos_de_agente(pastas: list[str] | None):
+    for pasta in [SKILLS_DIR] if pastas is None else pastas:
+        for name, content in SKILLS.items():
+            yield Path(pasta) / name / "SKILL.md", content
+
+
+def install_skills(root: Path, pastas: list[str] | None = None, preservados: list | None = None) -> list[str]:
+    """Grava as skills em <pasta>/<nome>/SKILL.md, em cada pasta, sem apagar o que o usuário editou.
 
     Sem `pastas`, vale o padrão (`.claude/skills`); lista vazia não grava nada."""
     created = []
-    for pasta in [SKILLS_DIR] if pastas is None else pastas:
-        for name, content in SKILLS.items():
-            directory = root / pasta / name
-            directory.mkdir(parents=True, exist_ok=True)
-            path = directory / "SKILL.md"
-            if not path.exists() or path.read_text(encoding="utf-8") != content:
-                path.write_text(content, encoding="utf-8")
-                created.append(str(path.relative_to(root)))
+    for relativo, content in _arquivos_de_agente(pastas):
+        created += _gravar_gerado(root, relativo, content, preservados)
     return created
+
+
+def arquivos_de_agente_diferentes(root: Path, pastas: list[str] | None = None) -> list[str]:
+    """Os arquivos de agente que existem e não são os desta versão. Só lê: é o aviso das análises."""
+    esperados = [*_arquivos_de_agente(pastas), (Path(AGENT_GUIDE_FILE), AGENT_GUIDE)]
+    return [relativo.as_posix() for relativo, content in esperados
+            if (root / relativo).is_file() and (root / relativo).read_text(encoding="utf-8", errors="replace") != content]
 
 
 AGENT_GUIDE_FILE = "AGENT-SENTRY.md"
@@ -479,14 +531,9 @@ def generated_artifacts() -> tuple[str, ...]:
     `sentry.toml` e `.gitignore` ficam de fora desta lista de proposito: o
     Sentry os cria, mas quem os edita depois e' o usuario.
     """
-    return (AGENT_GUIDE_FILE, *(f"{SKILLS_DIR}/{name}/" for name in SKILLS))
+    return (AGENT_GUIDE_FILE, REGISTRO_DOS_GERADOS, *(f"{SKILLS_DIR}/{name}/" for name in SKILLS))
 
 
-def install_agent_guide(root: Path) -> list[str]:
-    """Grava o guia agnóstico de agente na raiz do projeto. Mesma semântica de
-    install_skills: sobrescreve só quando o conteúdo instalado ficou desatualizado."""
-    path = root / AGENT_GUIDE_FILE
-    if not path.exists() or path.read_text(encoding="utf-8") != AGENT_GUIDE:
-        path.write_text(AGENT_GUIDE, encoding="utf-8")
-        return [str(path.relative_to(root))]
-    return []
+def install_agent_guide(root: Path, preservados: list | None = None) -> list[str]:
+    """Grava o guia agnóstico de agente na raiz do projeto, com a mesma regra de install_skills."""
+    return _gravar_gerado(root, Path(AGENT_GUIDE_FILE), AGENT_GUIDE, preservados)

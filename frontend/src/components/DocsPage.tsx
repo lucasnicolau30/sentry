@@ -1068,7 +1068,11 @@ function SetupContent({
                 <span className="text-[var(--text-h)]">sentry.toml</span>. Nada
                 disso é destrutivo:{" "}
                 <span className="text-[var(--text-h)]">init</span> é idempotente
-                e nunca sobrescreve configuração existente.
+                e nunca sobrescreve configuração existente. Ele também mantém a
+                skill e o guia que você editou, e avisa. Para pegar a versão
+                nova, guarde o que quiser manter, apague o arquivo e rode o
+                comando de novo. As análises não rodam o{" "}
+                <span className="text-[var(--text-h)]">init</span>.
               </p>
             ) : (
               <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
@@ -1081,7 +1085,11 @@ function SetupContent({
                 <span className="text-[var(--text-h)]">sentry.toml</span>. None
                 of it is destructive:{" "}
                 <span className="text-[var(--text-h)]">init</span> is idempotent
-                and never overwrites existing configuration.
+                and never overwrites existing configuration. It also keeps the
+                skill and the guide you edited, and tells you. To get the new
+                version, save what you want to keep, delete the file and run it
+                again. Analyses don't run{" "}
+                <span className="text-[var(--text-h)]">init</span>.
               </p>
             )}
           </Reveal>

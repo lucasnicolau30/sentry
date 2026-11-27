@@ -56,7 +56,7 @@ For other agents (Cursor, Windsurf, Codex, opencode), point them to `AGENT-SENTR
 To write or review test cases, follow AGENT-SENTRY.md.
 ```
 
-`init` is idempotent: it doesn't erase history, doesn't overwrite existing configuration, doesn't duplicate structures.
+`init` is idempotent: it doesn't erase history, doesn't overwrite existing configuration, doesn't duplicate structures. A skill or agent guide you edited stays as it is: `init` warns you and, to get the new version, save what you want to keep, delete the file and run it again (Sentry knows what it wrote through `.sentry/generated.json`; without that record, a different file is also kept). Analyses (`run`, `review`, `status` and `watch`) don't run `init`: they only create the database and the result folders, leave the root `.gitignore` alone and just warn when the skill or the guide differ. So new rules from a new version arrive when you run `sentry init`.
 
 It also creates `.sentry/brand.md`, the project's identity for videos, manual and slides, versioned in Git. With `sentry init --app-url <url>` it reads the running app and fills the empty tokens (see [Presentations](#presentations-one-identity)).
 

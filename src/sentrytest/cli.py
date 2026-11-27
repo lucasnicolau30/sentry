@@ -37,6 +37,7 @@ from .application.slides import sincronizar as sincronizar_slides, tokens_ausent
 from .application.slides_render import gerar_slides
 from .application.training import gerar_training, validar_roteiros_declarados, variaveis_ausentes
 from .application.reporting import clear_history, load_runs, staleness, write_reports, compare
+from .skills import arquivos_de_agente_diferentes, pastas_de_skills_declaradas, validar_pastas_de_skills
 
 _COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts", "slides")
 _CHOICES_LINE = re.compile(r'^\{[\w,]+\}$')
@@ -524,7 +525,7 @@ def _print_pretty(payload: dict, markdown: str) -> None:
     print()
     print(render_dashboard(payload))
 
-def _init_checklist(created: list[str], deps: dict) -> list[dict]:
+def _init_checklist(created: list[str], deps: dict, mantidos: list[str] = ()) -> list[dict]:
     """Agrupa a lista crua de `initialize_project` (um caminho por linha) nas
     categorias que o usuário reconhece -- ninguém pensa em ".sentry/specs"
     como item separado de ".sentry/runs", pensa em ".sentry/ inteiro".
@@ -563,9 +564,29 @@ def _init_checklist(created: list[str], deps: dict) -> list[dict]:
             "text": f"Instalando skill — {', '.join(skills)}" if skills else "Skill",
         },
         {
-            "text": "Gravando AGENT-SENTRY.md",
+            "text": "AGENT-SENTRY.md não foi alterado" if "AGENT-SENTRY.md" in mantidos else "Gravando AGENT-SENTRY.md",
         },
     ]
+
+def _avisar_agente_diferente(root: Path) -> None:
+    """A análise não mexe nos arquivos de agente; só avisa, na saída de erro, para não sujar o `--json`."""
+    try:
+        pastas = validar_pastas_de_skills(pastas_de_skills_declaradas(load_config(root)))
+    except ValueError:
+        return  # pasta declarada inválida: quem a recusa é o `init`
+    diferentes = arquivos_de_agente_diferentes(root, pastas)
+    if diferentes:
+        print(f"{paint('⚠', 'yellow')} arquivos do agente diferentes da versão instalada: {', '.join(diferentes)}; "
+              "a análise não os altera (veja `sentry init`)", file=sys.stderr)
+
+def _aviso_de_arquivos_mantidos(mantidos: list[str]) -> str:
+    """O que o `init` não alterou, o motivo e como pegar a versão nova sem perder o que a pessoa escreveu."""
+    um = len(mantidos) == 1
+    motivo = ("O arquivo está diferente da versão nova e pode ter edições suas." if um
+              else "Os arquivos estão diferentes da versão nova e podem ter edições suas.")
+    return (f"{paint('⚠', 'yellow')} Mantive sua versão de: {', '.join(mantidos)}\n"
+            f"  {motivo}\n"
+            f"  Para atualizar: guarde o que quiser manter, apague {'o arquivo' if um else 'os arquivos'} e rode `sentry init`.")
 
 def _run_and_report(root: Path, slug: str | None, run_tests: bool | None,
                     base: str | None, print_report: bool = False, whole_project: bool = False,
@@ -584,6 +605,7 @@ def _run_and_report(root: Path, slug: str | None, run_tests: bool | None,
         return EXIT_INFRA
     payload = json.loads(to_json(run))
     markdown = write_reports(root, payload)
+    _avisar_agente_diferente(root)
     if as_json:
         # Mesmo padrao de `new`/`context`: a saida existe para ser consumida por
         # maquina, entao nada alem do JSON vai para stdout.
@@ -829,7 +851,8 @@ def main(argv=None):
                 _print_app_error(str(error), parser=init_parser)
                 return EXIT_INFRA
         try:
-            created = initialize_project(root, args.skills_dirs)
+            mantidos: list[str] = []
+            created = initialize_project(root, args.skills_dirs, preserved=mantidos)
         except ValueError as error:
             _print_app_error(str(error), parser=init_parser)
             return EXIT_INFRA
@@ -838,9 +861,11 @@ def main(argv=None):
         print(render_wordmark(__version__))
         print()
         print(render_section("Inicializando", "─"))
-        for item in _init_checklist(created, deps):
+        for item in _init_checklist(created, deps, mantidos):
             print(render_checklist_item(item["text"], detail=item.get("detail"),
                                         detail_color=item.get("detail_color", "blue")))
+        if mantidos:
+            print(_aviso_de_arquivos_mantidos(mantidos))
         if identidade is not None:
             print(render_checklist_item(f"Lendo a identidade do app — {args.app_url}",
                                         detail=", ".join(preenchidos) or "nada novo a preencher"))

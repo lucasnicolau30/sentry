@@ -6,7 +6,7 @@ from ..adapters.case_specs import CaseDocument, CaseSpecAdapter, validate_docume
 from ..domain.models import InfrastructureError, Run, Severity, to_json
 from ..domain.rules import EvaluationContext, Thresholds, evaluate
 from ..domain.catalog import merge_catalog, missing_classes, unknown_field_types
-from ..init_project import initialize_project
+from ..init_project import prepare_state, protect_local_state
 from ..adapters.local_tools import LocalGitAdapter, SuiteAdapter, CoverageAdapter
 from ..adapters.toml_config import load_config
 from ..ports.inputs import GitChange, SpecScenario
@@ -148,7 +148,9 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # real. Sem cobertura nenhuma nao ha o que reportar sobre o projeto inteiro, entao
     # aqui `run_tests` nao e' escolha de quem chama -- e sempre True.
     if whole_project: slug='all'; run_tests=True
-    initialize_project(root)
+    # So' o estado da analise: configurar o projeto (gitignore, guia, skills, brand, toml) e' do `sentry init`.
+    prepare_state(root)
+    protect_local_state(root)
     config=load_config(root)
     # [test] e' a secao atual; [pytest] continua aceita para nao quebrar
     # sentry.toml ja existentes.

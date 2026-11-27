@@ -111,8 +111,9 @@ def _declarar_pastas_de_skills(config: Path, pastas: list[str]) -> None:
     lista=', '.join('"'+pasta+'"' for pasta in pastas)
     config.write_text(texto+('' if texto.endswith('\n') or not texto else '\n')+f'\n[init]\nskills_dirs = [{lista}]\n', encoding='utf-8')
 
-def initialize_project(root: Path, skills_dirs: list[str] | None = None) -> list[str]:
-    pastas, declarar = _pastas_de_skills(root, skills_dirs)
+def prepare_state(root: Path) -> list[str]:
+    """Só o que a análise precisa para guardar o próprio resultado: as pastas em `.sentry/` e o banco.
+    Não toca em nenhum arquivo do projeto; configurar o projeto é do `initialize_project`."""
     created=[]
     sentry=root/'.sentry'
     for name in ('reports','runs','test-plans','specs'):
@@ -124,6 +125,25 @@ def initialize_project(root: Path, skills_dirs: list[str] | None = None) -> list
     with sqlite3.connect(db) as connection:
         migrate(connection)
     if not db_existed: created.append(str(db.relative_to(root)))
+    return created
+
+# Num projeto que nunca rodou o `init`, o estado local se protege sozinho, de dentro de `.sentry/`: a
+# analise nao mexe no .gitignore da raiz. O arquivo ignora a si mesmo, para nao aparecer no diff.
+LOCAL_STATE_GITIGNORE = ('.gitignore', 'sentry.db', 'runs/', 'test-plans/', 'reports/*', '!reports/latest-*.md')
+
+def protect_local_state(root: Path) -> None:
+    raiz=root/'.gitignore'
+    linhas=raiz.read_text(encoding='utf-8').splitlines() if raiz.exists() else []
+    local=root/'.sentry'/'.gitignore'
+    if '.sentry/sentry.db' in linhas or '!.sentry/sentry.db' in linhas or local.exists():
+        return
+    local.write_text('\n'.join(LOCAL_STATE_GITIGNORE)+'\n',encoding='utf-8')
+
+def initialize_project(root: Path, skills_dirs: list[str] | None = None, preserved: list | None = None) -> list[str]:
+    """Configura o projeto. `preserved` recebe os arquivos de agente que ficaram como estavam por terem edição."""
+    pastas, declarar = _pastas_de_skills(root, skills_dirs)
+    created=prepare_state(root)
+    sentry=root/'.sentry'
     # A identidade do projeto e' escrita a mao e versionada: o init so' cria o esqueleto,
     # nunca toca num brand.md que ja existe, e nao o poe no .gitignore.
     brand=root/BRAND_FILE
@@ -148,8 +168,8 @@ def initialize_project(root: Path, skills_dirs: list[str] | None = None) -> list
         lines.extend(missing)
     if lines!=existing:
         gitignore.write_text('\n'.join(lines)+'\n',encoding='utf-8'); created.append('.gitignore')
-    created += install_skills(root, pastas)
-    created += install_agent_guide(root)
+    created += install_skills(root, pastas, preserved)
+    created += install_agent_guide(root, preserved)
     return created
 
 def _module_available(module: str) -> bool:

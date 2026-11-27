@@ -178,7 +178,7 @@ genérico: roda, mas não mede.
   já chama isso implicitamente). Idempotente. A skill `sentry-cases` vai para a(s) pasta(s)
   de `[init] skills_dirs` no `sentry.toml` (padrão `.claude/skills`); `--skills-dir` escolhe
   outra e a registra lá. Também cria `.sentry/brand.md` (a identidade do projeto, versionada) sem sobrescrever;
-  com `--app-url`, lê o app no ar e preenche só os tokens vazios (veja "Identidade e estilo de texto").
+  com `--app-url`, lê o app no ar e preenche só os tokens vazios (veja "Identidade e estilo de texto"). As análises (`run`, `review`, `status` e `watch`) não rodam o `init`: criam só o banco e as pastas de resultado. Skill ou guia que foi editado fica como está (o `init` avisa; para pegar a versão nova, guarde o que quiser manter, apague o arquivo e rode de novo). O Sentry sabe o que gravou pelo `.sentry/generated.json`.
 - `sentry report` — reexibe o último relatório sem rodar nada de novo.
 - `sentry history` — lista execuções e compara as duas últimas: cobertura,
   testes, achados novos, resolvidos e persistentes.
