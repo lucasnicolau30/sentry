@@ -6,7 +6,7 @@ As legendas do vídeo de treinamento eram desenhadas pelo agente (brag) e saíam
 
 Decisões do Lucas: legenda por ação é obrigatória e vale para todo vídeo de treinamento; o Sentry a desenha pelo fluxo, com o ffmpeg.
 
-Decisões de implementação: o `sentry training` passa a montar o vídeo sozinho: grava o roteiro no Playwright, reduz a gravação para 1707x960, centraliza em cima de um fundo na cor do brand e desenha as legendas numa faixa de 120 px embaixo, separada por uma linha na cor de acento. Cada legenda fica na tela do início do seu passo até o início do próximo (a última, até o fim). O texto é o da `fala` do passo, em até duas linhas de 38 px (três linhas de 28 px se for longo). Cores: `cor_fundo`, `cor_texto` e `cor_acento` do brand.md, com padrões sem brand; fonte: `fonte_corpo`, procurada nas fontes instaladas, com Arial ou DejaVu Sans como reserva. O vídeo continua conferido (1920x1080 e duração da gravação até +5 s). O fluxo antigo, com o brag, fica disponível com `--agente`. Como não há agente para traduzir, `--lang` só nomeia o arquivo e avisa que o texto é o do roteiro. Passos marcados `"manual": false` também ganham legenda.
+Decisões de implementação: o `sentry training` passa a montar o vídeo sozinho: grava o roteiro no Playwright, reduz a gravação para 1707x960, centraliza em cima de um fundo na cor do brand e desenha as legendas numa faixa de 120 px embaixo, separada por uma linha na cor de acento. Cada legenda fica na tela do início do seu passo até o início do próximo (a última, até o fim). O texto é o da `fala` do passo, em até duas linhas de 38 px (três linhas de 28 px se for longo). Cores: `cor_fundo`, `cor_texto` e `cor_acento` do brand.md, com padrões sem brand; fonte: `fonte_corpo`, procurada nas fontes instaladas, com Arial ou DejaVu Sans como reserva. O vídeo continua conferido (1920x1080 e duração da gravação até +5 s). O fluxo antigo, com o brag, fica disponível com `--agent`. Como não há agente para traduzir, `--lang` só nomeia o arquivo e avisa que o texto é o do roteiro. Passos marcados `"manual": false` também ganham legenda.
 
 ## Campos
 
@@ -168,9 +168,9 @@ Decisões de implementação: o `sentry training` passa a montar o vídeo sozinh
 - **Prioridade:** média
 - **Classe:** ffmpeg/presente
 - **Dado:** um projeto com o agente e o brag instalados
-- **Quando:** `sentry training <modulo> --agente` roda
+- **Quando:** `sentry training <modulo> --agent` roda
 - **Então:** o agente é acionado como antes, com o prompt do template `training`
-- **Entrada:** `--agente`
+- **Entrada:** `--agent`
 
 ## Caso: lang en avisa que a legenda usa o texto do roteiro
 

@@ -6,7 +6,7 @@ Duas falhas reais do training: (1) a gravação do Playwright às vezes sai 11 a
 
 Decisões do Lucas: grava de novo uma vez quando a gravação diverge do relógio; a mensagem de erro nomeia o comando que gerou o vídeo.
 
-Decisões de implementação: logo depois de gravar, o Sentry mede o `.webm` com o ffprobe e compara com o tempo que os passos levaram; se a diferença passa de 1,5 s, avisa e grava de novo, uma vez; se a segunda gravação também diverge, o comando para dizendo as duas medidas e que as legendas ficariam fora de sincronia. Vale para o `training` com e sem `--agente`. A mensagem de vídeo fora do padrão começa por "o vídeo do promo" ou "o vídeo do treinamento".
+Decisões de implementação: logo depois de gravar, o Sentry mede o `.webm` com o ffprobe e compara com o tempo que os passos levaram; se a diferença passa de 1,5 s, avisa e grava de novo, uma vez; se a segunda gravação também diverge, o comando para dizendo as duas medidas e que as legendas ficariam fora de sincronia. Vale para o `training` com e sem `--agent`. A mensagem de vídeo fora do padrão começa por "o vídeo do promo" ou "o vídeo do treinamento".
 
 ## Caso: gravacao que bate com o relogio nao e repetida
 
@@ -48,9 +48,9 @@ Decisões de implementação: logo depois de gravar, o Sentry mede o `.webm` com
 - **Tipo:** integração
 - **Prioridade:** média
 - **Dado:** uma primeira gravação desalinhada e uma segunda correta
-- **Quando:** `sentry training <modulo> --agente` roda
+- **Quando:** `sentry training <modulo> --agent` roda
 - **Então:** grava de novo antes de acionar o agente, e o agente só recebe a segunda gravação
-- **Entrada:** `--agente, diferenca = 11 s, depois 0 s`
+- **Entrada:** `--agent, diferenca = 11 s, depois 0 s`
 
 ## Caso: erro de video do promo nomeia o promo
 
@@ -69,7 +69,18 @@ Decisões de implementação: logo depois de gravar, o Sentry mede o `.webm` com
 - **Camada:** integração
 - **Tipo:** integração
 - **Prioridade:** alta
-- **Dado:** um vídeo de treinamento fora do padrão, com e sem `--agente`
+- **Dado:** um vídeo de treinamento fora do padrão, com e sem `--agent`
 - **Quando:** `sentry training <modulo>` roda
 - **Então:** o erro começa por "o vídeo do treinamento" e não fala em agente
 - **Entrada:** `resolucao = 1280x720`
+
+## Caso: video final aceita a mesma tolerancia da gravacao alinhada
+
+- **Requisito:** a conferência do vídeo final não pode ser mais rígida que o alinhamento da gravação
+- **Camada:** integração
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Dado:** uma gravação aceita pelo alinhamento (diferença de 1,2 s para o relógio) e um vídeo final 1,2 s mais curto que o relógio
+- **Quando:** `sentry training <modulo>` roda
+- **Então:** o vídeo final passa na conferência de duração e substitui o anterior
+- **Entrada:** `diferenca = 1,2 s`

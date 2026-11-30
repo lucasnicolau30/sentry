@@ -186,13 +186,13 @@ Fase 4: alcancar a aplicacao inteira. (a) Camada frontend com Playwright: Layer.
 
 ## Caso: landing mostra o titulo e os cards de feature
 
-- **Requisito:** a landing renderiza o título e os quatro cards de feature
+- **Requisito:** a landing renderiza o título e os seis cards de feature
 - **Camada:** frontend
 - **Tipo:** e2e
 - **Prioridade:** alta
 - **Dado:** a landing carregada em `/`
 - **Quando:** a página termina de renderizar
-- **Então:** o título e os quatro cards de feature estão visíveis
+- **Então:** o título e os seis cards de feature estão visíveis, na ordem
 
 ## Caso: menu mobile abre e fecha ao clicar no hamburguer
 

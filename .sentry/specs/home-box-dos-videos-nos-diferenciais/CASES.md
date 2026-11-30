@@ -24,19 +24,19 @@ inteira. O texto mantém o Sentry como ferramenta de testes: o vídeo mostra, s�
 - **Classe:** viewport/desktop
 - **Dado:** a home aberta em português, em tela de desktop
 - **Quando:** a página carrega
-- **Então:** a última box dos diferenciais é "Vídeos prontos pelo próprio Sentry", logo depois de "Zero chamada de IA no veredito", e o texto, no mesmo padrão das outras boxes (o problema e depois o que o Sentry faz), cita `sentry training`, `sentry promo`, que os vídeos gastam tokens só quando o usuário pede, o pedido ao agente para mudar o vídeo e que só o veredito certifica
+- **Então:** a última box dos diferenciais é "Manual, vídeo e slides saem do repositório", logo depois de "Zero chamada de IA no veredito"; a primeira diz que só o vídeo promocional e a renderização dos slides usam o agente, só quando o usuário pede, e a segunda cita `sentry manual`, `sentry training`, `sentry slides`, `sentry promo` e que só o veredito certifica
 - **Entrada:** `viewport = desktop`, `idioma = pt`
 
-## Caso: com seis boxes o grid fica em tres fileiras de duas colunas
+## Caso: com seis boxes o grid fica em tres fileiras com a ultima inteira
 
-- **Requisito:** "com 6 boxes, o grid de 2 colunas fecha em 3 fileiras iguais"
+- **Requisito:** layout da home redesenhada: três fileiras, com três, duas e uma box
 - **Camada:** frontend
 - **Tipo:** e2e
 - **Prioridade:** média
 - **Classe:** viewport/desktop
 - **Dado:** a home aberta em tela de desktop
 - **Quando:** as boxes dos diferenciais são exibidas
-- **Então:** são seis boxes em três fileiras de duas, todas com a mesma largura, e nenhuma ocupa a linha inteira
+- **Então:** são seis boxes em fileiras de três, duas e uma; em cada fileira elas têm a mesma largura, e a última ocupa a linha inteira
 - **Entrada:** `viewport = desktop`
 
 ## Caso: em celular as boxes ficam em uma coluna
@@ -60,7 +60,7 @@ inteira. O texto mantém o Sentry como ferramenta de testes: o vídeo mostra, s�
 - **Classe:** idioma/en
 - **Dado:** a home aberta em português
 - **Quando:** o usuário troca o idioma para inglês
-- **Então:** a box passa a se chamar "Videos made by Sentry itself", com o texto em inglês, e o player da área de vídeo promocional aponta para o vídeo em inglês, com o pôster em inglês
+- **Então:** os diferenciais ficam em inglês, com a ressalva de que o agente só roda quando o usuário pede, e o player da área de vídeo promocional aponta para o vídeo em inglês, com o pôster em inglês
 - **Entrada:** `idioma = en`
 
 ## Classes não aplicáveis

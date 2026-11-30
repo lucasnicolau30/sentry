@@ -92,6 +92,18 @@ da um expmplo pratico aq e parte pra correção (o run nao deve rodar o init esc
 - **Então:** a saída de erro cita o arquivo e o `sentry init`, o arquivo não muda e o JSON da saída continua limpo
 - **Entrada:** `arquivos_do_projeto = guia diferente`
 
+## Caso: fotos do manual ficam fora do git mesmo sem init
+
+- **Requisito:** as fotos continuam protegidas sem a análise mexer no gitignore
+- **Camada:** integração
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Classe:** arquivos_do_projeto/ausentes
+- **Dado:** um repositório sem `sentry init`
+- **Quando:** as fotos de um módulo são tiradas
+- **Então:** o Git ignora as fotos; quem escreveu `!.sentry/manual/fotos/` no `.gitignore` não ganha a proteção
+- **Entrada:** `arquivos_do_projeto = (nenhum)`
+
 ## Caso: pasta de skill invalida nao derruba a analise
 
 - **Requisito:** o aviso sobre os arquivos de agente não pode impedir a análise

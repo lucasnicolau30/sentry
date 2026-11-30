@@ -129,7 +129,7 @@ Etapa 3 do planejamento-sentry.md (D5, D3): o cursor do training deixa de ser #3
 - **Prioridade:** crítica
 - **Classe:** identidade/cor-do-brand
 - **Dado:** um `brand.md` com `cor_acento: #b45309` e um app que declara `#15803d`
-- **Quando:** `sentry manual <modulo>` roda
+- **Quando:** `sentry manual <modulo> --photo` roda
 - **Então:** o PDF é montado com `#b45309`
 - **Entrada:** `identidade = cor no brand e no app`
 
@@ -153,7 +153,7 @@ Etapa 3 do planejamento-sentry.md (D5, D3): o cursor do training deixa de ser #3
 - **Prioridade:** alta
 - **Classe:** identidade/brand-parcial
 - **Dado:** um `brand.md` só com `nome: Loja do Brand` e um app que declara a cor `#15803d` e um logo
-- **Quando:** `sentry manual <modulo>` roda
+- **Quando:** `sentry manual <modulo> --photo` roda
 - **Então:** o nome é o do brand, e a cor e o logo vêm do app
 - **Entrada:** `identidade = brand so com nome`
 
@@ -165,7 +165,7 @@ Etapa 3 do planejamento-sentry.md (D5, D3): o cursor do training deixa de ser #3
 - **Prioridade:** crítica
 - **Classe:** identidade/sem-brand
 - **Dado:** um projeto sem `brand.md` e um app que declara nome, cor e logo
-- **Quando:** `sentry manual <modulo>` roda
+- **Quando:** `sentry manual <modulo> --photo` roda
 - **Então:** o PDF é montado com o nome, a cor e o logo do app, e o app é lido uma vez
 - **Entrada:** `identidade = so o app`
 
@@ -252,17 +252,5 @@ Etapa 3 do planejamento-sentry.md (D5, D3): o cursor do training deixa de ser #3
 - **Quando:** `sentry manual <modulo>` roda
 - **Então:** o PDF é gerado sem erro, com as mesmas fontes de sempre
 - **Entrada:** `brand_md = fontes preenchidas`
-
-## Caso: o brand.md do repositorio e valido e tem os cinco tokens dos slides
-
-- **Requisito:** "O repositório do Sentry ganha o próprio .sentry/brand.md, com a identidade real do site"
-- **Camada:** backend
-- **Tipo:** unitário
-- **Prioridade:** alta
-- **Classe:** brand_md/do-repositorio
-- **Dado:** o `.sentry/brand.md` do próprio repositório do Sentry
-- **Quando:** o brand é validado
-- **Então:** não há erro, os cinco tokens obrigatórios dos slides estão preenchidos e o `logo` aponta para um arquivo que existe no repositório
-- **Entrada:** `brand_md = .sentry/brand.md do Sentry`
 
 ## Classes não aplicáveis

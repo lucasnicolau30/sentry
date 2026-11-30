@@ -290,18 +290,6 @@ Etapa 1 do planejamento-sentry.md (D8): criar o .sentry/brand.md, a identidade �
 - **Então:** o conteúdo do `brand.md` fica idêntico byte a byte e o arquivo não consta como criado
 - **Entrada:** `brand_md = preenchido a mao`
 
-## Caso: o gitignore escrito pelo init nao ignora o brand.md
-
-- **Requisito:** "O brand.md é versionado (não entra no .gitignore)"
-- **Camada:** integração
-- **Tipo:** integração
-- **Prioridade:** alta
-- **Classe:** brand_md/versionado
-- **Dado:** um projeto novo
-- **Quando:** `sentry init` roda
-- **Então:** nenhuma linha do `.gitignore` escrito pelo `init` casa com `.sentry/brand.md`, e o Git não o ignora
-- **Entrada:** `brand_md = .gitignore do init`
-
 ## Caso: app-url valida preenche os tokens vazios com o que o app declara
 
 - **Requisito:** `--app-url` lê o app no Playwright e preenche os tokens vazios

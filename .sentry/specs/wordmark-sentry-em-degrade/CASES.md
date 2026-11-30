@@ -28,7 +28,3 @@ Não há campos de entrada: o banner é uma saída fixa de `render_wordmark`.
 - **Dado:** o terminal do `sentry init` na página de documentação
 - **Quando:** a página é renderizada
 - **Então:** aparece SENTRY nas letras grandes, branco no topo e verde na base, com a versão, e sem o fantasminha
-
-## Classes não aplicáveis
-
-- **banner/entrada**: o banner não recebe entrada do usuário além da versão, que vem do pacote.

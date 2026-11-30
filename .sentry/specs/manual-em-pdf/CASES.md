@@ -154,7 +154,7 @@ e o resto é escrito à mão ou pelo agente e nunca é tocado. O Sentry não aci
 - **Prioridade:** alta
 - **Classe:** app_na_base/fora-do-ar
 - **Dado:** nada respondendo na URL de `base`
-- **Quando:** o usuário roda `sentry manual`
+- **Quando:** o usuário roda `sentry manual --photo`
 - **Então:** o comando sai com código 3, o erro pede para subir o app, e nenhum PDF é gravado
 - **Entrada:** `base = http://127.0.0.1:8100`
 
@@ -545,8 +545,8 @@ e o resto é escrito à mão ou pelo agente e nunca é tocado. O Sentry não aci
 - **Prioridade:** média
 - **Classe:** secao/sem-roteiro
 - **Dado:** o manual tem uma só seção e o roteiro dela foi apagado
-- **Quando:** o usuário roda `sentry manual` sem módulo
-- **Então:** sai com 3 e a mensagem diz que nenhuma seção tem roteiro em `.sentry/training/`, de onde viriam o nome, a cor e a logo do app
+- **Quando:** o usuário roda `sentry manual --photo` sem módulo
+- **Então:** sai com 3 e a mensagem diz que nenhuma seção tem roteiro em `.sentry/training/`, e que sem roteiro não há tela para fotografar
 - **Entrada:** `roteiro = (apagado)`
 
 ## Caso: secao so de texto convive com as secoes de roteiro
@@ -558,7 +558,7 @@ e o resto é escrito à mão ou pelo agente e nunca é tocado. O Sentry não aci
 - **Classe:** secao/so-texto
 - **Dado:** o manual tem uma seção com roteiro e outra escrita só em Markdown, sem roteiro, com `sentry init --install` no texto
 - **Quando:** o usuário roda `sentry manual` sem módulo e depois `sentry manual <modulo da seção só de texto>`
-- **Então:** a seção só de texto não é alterada e entra no PDF, com os dois traços de `--install` visíveis; a identidade do app vem da primeira
+- **Então:** a seção só de texto não é alterada e entra no PDF, com os dois traços de `--install` visíveis; com `--photo`, a identidade que faltar vem da primeira
   seção que tem roteiro; pedir o módulo sem roteiro continua sendo erro de roteiro não encontrado
 - **Entrada:** `roteiro = (ausente)`
 
