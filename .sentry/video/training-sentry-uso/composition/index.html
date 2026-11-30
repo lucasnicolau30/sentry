@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1280" />
+<title>Sentry — Como usar o Sentry (treinamento)</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --g:#39ff14; --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1280px; background: #000; overflow: hidden; }
+  body { font-family: "Geist", system-ui, sans-serif; }
+  #root { position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; }
+
+  #rec { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+
+  #strip { position: absolute; left: 0; top: 1080px; width: 1920px; height: 200px; background: #050806; border-top: 1px solid rgba(57,255,20,.35); }
+  #prog { position: absolute; left: 0; top: 0; width: 100%; height: 6px; display: flex; gap: 4px; background: #050806; }
+  #prog .seg { position: relative; flex: 1; background: rgba(255,255,255,.08); overflow: hidden; }
+  #prog .seg i { position: absolute; inset: 0; background: var(--g); transform-origin: 0 50%; }
+
+  .cap { position: absolute; left: 0; top: 6px; width: 1920px; height: 194px; }
+  .cap-in { position: absolute; left: 120px; right: 120px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .head { display: flex; align-items: baseline; gap: 20px; }
+  .badge { font-family: var(--mono); font-size: 33px; font-weight: 700; letter-spacing: .06em; color: #000; background: var(--g); padding: 4px 14px; border-radius: 6px; }
+  .title { font-size: 34px; font-weight: 700; color: #fff; letter-spacing: -.01em; }
+  .fala { font-size: 34px; line-height: 1.3; font-weight: 400; color: #d9dedb; }
+  .intro .cap-in { align-items: center; justify-content: center; text-align: center; gap: 8px; }
+  .intro .t1 { font-size: 64px; font-weight: 800; color: #fff; letter-spacing: -.02em; }
+  .intro .t1 b { color: var(--g); font-weight: 800; }
+  .intro .t2 { font-family: var(--mono); font-size: 33px; letter-spacing: .14em; color: #8f9994; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1280" data-duration="64.64">
+
+  <video id="rec" class="clip" src="assets/gravacao.mp4" data-start="0" data-duration="64.64" data-track-index="0" muted playsinline></video>
+
+  <div id="strip">
+    <div id="prog">
+      <div class="seg"><i id="pg1"></i></div><div class="seg"><i id="pg2"></i></div><div class="seg"><i id="pg3"></i></div>
+      <div class="seg"><i id="pg4"></i></div><div class="seg"><i id="pg5"></i></div><div class="seg"><i id="pg6"></i></div>
+      <div class="seg"><i id="pg7"></i></div><div class="seg"><i id="pg8"></i></div>
+    </div>
+
+    <div id="cap0" class="clip cap intro" data-start="0" data-duration="2.45" data-track-index="1">
+      <div class="cap-in">
+        <div class="t1">Como usar o <b>Sentry</b></div>
+        <div class="t2">Treinamento · 8 passos</div>
+      </div>
+    </div>
+
+    <div id="cap1" class="clip cap" data-start="2.45" data-duration="9.11" data-track-index="1">
+      <div class="cap-in">
+        <div class="head"><span class="badge">PASSO 1/8</span><span class="title">Abrir o site e ver como instalar</span></div>
+        <div class="fala">Esta é a página inicial do Sentry. Ele se instala com um comando só, o pip install sentry-test, de preferência dentro de uma venv.</div>
+      </div>
+    </div>
+
+    <div id="cap2" class="clip cap" data-start="11.56" data-duration="5.71" data-track-index="1">
+      <div class="cap-in">
+        <div class="head"><span class="badge">PASSO 2/8</span><span class="title">Copiar o comando</span></div>
+        <div class="fala">Clique no ícone de copiar e cole o comando no terminal, com a venv ativa.</div>
+      </div>
+    </div>
+
+    <div id="cap3" class="clip cap" data-start="17.27" data-duration="6.09" data-track-index="1">
+      <div class="cap-in">
+        <div class="head"><span class="badge">PASSO 3/8</span><span class="title">Abrir a documentação</span></div>
+        <div class="fala">A documentação reúne tudo o que o Sentry faz. Clique em DOCS, no topo da página.</div>
+      </div>
+    </div>
+
+    <div id="cap4" class="clip cap" data-start="23.36" data-duration="7.61" data-track-index="1">
+      <div class="cap-in">
+        <div class="head"><span class="badge">PASSO 4/8</span><span class="title">Preparar o projeto</span></div>
+        <div class="fala">Na aba Setup e configuração você cria a venv, instala a CLI e roda o sentry init no seu projeto.</div>
+      </div>
+    </div>
+
+    <div id="cap5" class="clip cap" data-start="30.97" data-duration="10.64" data-track-index="1">
+      <div class="cap-in">
+        <div class="head"><span class="badge">PASSO 5/8</span><span class="title">Conhecer o fluxo de trabalho</span></div>
+        <div class="fala">Na aba O fluxo de trabalho está o ciclo de cada mudança: declarar a intenção, validar a matriz de casos, rodar com cobertura e revisar antes de commitar.</div>
+      </div>
+    </div>
+
+    <div id="cap6" class="clip cap" data-start="41.61" data-duration="6.47" data-track-index="1">
+      <div class="cap-in">
+        <div class="head"><span class="badge">PASSO 6/8</span><span class="title">Consultar os comandos</span></div>
+        <div class="fala">Em Comandos e Habilidades fica a referência de todos os comandos, com o que cada flag faz.</div>
+      </div>
+    </div>
+
+    <div id="cap7" class="clip cap" data-start="48.08" data-duration="9.14" data-track-index="1">
+      <div class="cap-in">
+        <div class="head"><span class="badge">PASSO 7/8</span><span class="title">Gerar o manual do usuário</span></div>
+        <div class="fala">O sentry manual monta o manual do usuário do seu projeto em PDF, a partir dos mesmos roteiros, sem agente e sem gastar token.</div>
+      </div>
+    </div>
+
+    <div id="cap8" class="clip cap" data-start="57.22" data-duration="6.84" data-track-index="1">
+      <div class="cap-in">
+        <div class="head"><span class="badge">PASSO 8/8</span><span class="title">Ver os vídeos</span></div>
+        <div class="fala">Na aba Vídeos você aprende a gerar o vídeo promocional e o vídeo de treinamento do seu projeto.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tl = gsap.timeline({ paused: true });
+  // [início, fim] de cada legenda, em segundos (0 = abertura, 1..8 = passos)
+  const T = [[0, 2.45], [2.45, 11.56], [11.56, 17.27], [17.27, 23.36], [23.36, 30.97],
+             [30.97, 41.61], [41.61, 48.08], [48.08, 57.22], [57.22, 64.06]];
+  T.forEach(([s, e], i) => {
+    const inner = `#cap${i} .cap-in`;
+    tl.fromTo(inner, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, s);
+    tl.to(inner, { opacity: 0, duration: 0.2, ease: "power1.in" }, e - 0.2);
+    if (i > 0) tl.fromTo(`#pg${i}`, { scaleX: 0 }, { scaleX: 1, duration: e - s, ease: "none" }, s);
+  });
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

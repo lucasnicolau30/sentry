@@ -1,0 +1,1 @@
+Como usar o Sentry em 8 passos: do pip install sentry-test ao manual do usuário em PDF, em pouco mais de 1 minuto.
