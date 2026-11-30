@@ -61,10 +61,9 @@ consegue validar, rastrear e cobrar.
        ...
    ```
 
-   Sem isso o Sentry tenta adivinhar pela semelhança entre o nome do caso e o
-   nome da função — o que falha quando o caso está em português e o teste em
-   inglês, e o caso sai como `não coberto` embora o teste exista. O marcador é o
-   vínculo declarado; a semelhança de nome é só o palpite de reserva.
+   Só o marcador com o nome exato do caso vincula (maiúscula e acento não
+   contam). Sem ele o caso sai como `não coberto`, mesmo que o teste exista:
+   o relatório aponta testes de nome parecido, mas parecido não é cobertura.
 
 6. Só então rode `sentry run --spec <slug> --run-tests`.
 
@@ -130,9 +129,9 @@ não sua.
    ```
 
    O marcador funciona em qualquer linguagem, com qualquer comentário
-   (`// cenario:`, `-- cenario:`), e tolera diferença de acento. Sem ele o
-   vínculo cai no palpite de reserva por semelhança de nome, que falha quando o
-   caso está em português e o teste em inglês.
+   (`// cenario:`, `-- cenario:`), e tolera diferença de acento. Só o nome exato vincula:
+   sem ele o caso sai como `não coberto`, e um nome parecido só aparece no
+   relatório como sugestão.
 
    A extração de nomes de teste reconhece `.py`, `.js`/`.ts`, `.go`, `.java`,
    `.kt`, `.cs`, `.rb`, `.php` e `.rs`, em `tests/`, `test/`, `spec/` e

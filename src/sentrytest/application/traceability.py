@@ -128,24 +128,30 @@ def collect_test_files(root: Path, test_paths: tuple[str, ...]) -> list[Path]:
             found.add(path)
     return sorted(found)
 
-def _associated_tests(tests: dict[str, list[str]], scenario_name: str, test_functions: dict[str, list[str]]) -> list[str]:
-    associated = []
+def _associated_tests(tests: dict[str, list[str]], scenario_name: str) -> list[str]:
+    """Os arquivos com o marcador do caso. So o nome exato (sem contar maiuscula e acento) vincula:
+    aceitar nome contido noutro, ou adivinhar pelo nome da funcao, marcava como coberto caso sem teste."""
+    return sorted(set(tests.get(_normalize(scenario_name), [])))
+
+def _similar_tests(tests: dict[str, list[str]], scenario_name: str, test_functions: dict[str, list[str]]) -> list[str]:
+    """Testes que *talvez* sejam do caso: viram sugestao no relatorio, nunca cobertura."""
+    similar = []
     name = _normalize(scenario_name)
-    for key, paths_for_key in tests.items():
-        if key == name or key in name or name in key:
-            associated.extend(paths_for_key)
+    for key, paths_for_key in sorted(tests.items()):
+        if key != name and (key in name or name in key):
+            similar.extend(f'{path} (marcador "{key}")' for path in sorted(set(paths_for_key)))
     scenario_tokens = _tokenize(scenario_name)
     if scenario_tokens:
-        for path, functions in test_functions.items():
+        for path, functions in sorted(test_functions.items()):
             for function in functions:
                 function_tokens = _tokenize(_strip_test_prefix(function))
                 if not function_tokens:
                     continue
                 overlap = len(scenario_tokens & function_tokens) / min(len(scenario_tokens), len(function_tokens))
                 if overlap >= _OVERLAP_THRESHOLD:
-                    associated.append(path)
+                    similar.append(f"{path} (função {function})")
                     break
-    return sorted(set(associated))
+    return similar
 
 def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: tuple[str, ...] = (), issue_text_by_behavior: dict[str, str] | None = None, test_paths: tuple[str, ...] = DEFAULT_TEST_PATHS, declared_names: tuple[str, ...] | None = None, changed_test_lines: dict[str, tuple[int, ...]] | None = None) -> dict:
     issue_text_by_behavior = issue_text_by_behavior or {}
@@ -171,18 +177,21 @@ def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: t
             test_functions[relative] = functions
     scenarios = []
     missing = []
+    similar_tests = {}
     for scenario in specs:
-        associated = _associated_tests(tests, scenario.name, test_functions)
+        associated = _associated_tests(tests, scenario.name)
         scenarios.append({"name": scenario.name, "tests": associated, "covered": bool(associated)})
         if not associated:
             missing.append(scenario.name)
+            similar = _similar_tests(tests, scenario.name, test_functions)
+            if similar:
+                similar_tests[scenario.name] = similar
     # Marcador que nao aponta para caso nenhum. Renomear um caso quebrava o vinculo em
     # silencio: o marcador continuava la, o caso caia para "nao coberto", e o relatorio
     # nao dizia por que -- um gerador de falso negativo sem rastro.
     #
-    # A comparacao e' a mesma de `_associated_tests` (igualdade ou containment
-    # normalizado), e nao a de tokens: o palpite por sobreposicao existe para associar
-    # teste sem marcador, e usa-lo aqui perdoaria justamente o marcador errado.
+    # A comparacao e' a mesma de `_associated_tests` (nome exato normalizado): aceitar
+    # semelhanca aqui perdoaria justamente o marcador errado.
     #
     # `declared_names` sao os casos declarados no projeto inteiro, nao so os da spec
     # analisada: o mesmo diretorio de testes atende todas as specs, e comparar contra
@@ -205,14 +214,15 @@ def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: t
         declared = [_normalize(name) for name in known]
         for marker, occurrences in sorted(marker_lines.items()):
             touched = sorted({path for path, line in occurrences if line in changed.get(path, ())})
-            if touched and not any(marker == name or marker in name or name in marker for name in declared):
+            if touched and marker not in declared:
                 orphan_markers.append({"marker": marker, "tests": touched})
     requirements_without_scenarios = []
     for behavior in behaviors:
         matched_scenario = any(_normalize(scenario.name) == _normalize(behavior) or _normalize(behavior) in _normalize(scenario.name) for scenario in specs)
-        matched_test = bool(_associated_tests(tests, behavior, test_functions))
+        matched_test = bool(_associated_tests(tests, behavior) or _similar_tests(tests, behavior, test_functions))
         if not matched_test and behavior in issue_text_by_behavior:
-            matched_test = bool(_associated_tests(tests, issue_text_by_behavior[behavior], test_functions))
+            matched_test = bool(_associated_tests(tests, issue_text_by_behavior[behavior])
+                                or _similar_tests(tests, issue_text_by_behavior[behavior], test_functions))
         if not matched_scenario and not matched_test:
             requirements_without_scenarios.append(behavior)
-    return {"scenarios": scenarios, "scenarios_without_tests": missing, "requirements_without_scenarios": requirements_without_scenarios, "orphan_markers": orphan_markers}
+    return {"scenarios": scenarios, "scenarios_without_tests": missing, "requirements_without_scenarios": requirements_without_scenarios, "orphan_markers": orphan_markers, "similar_tests": similar_tests}

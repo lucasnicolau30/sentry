@@ -24,9 +24,10 @@ JUNIT = """<testsuites tests="2" failures="0">
 </testsuite>
 </testsuites>"""
 
+# o marcador de exemplo e montado em partes, para o Sentry nao o ler como um de verdade
 SPEC_TS = """import { test, expect } from "@playwright/test";
 
-// cenario: landing mostra o titulo
+{marca} landing mostra o titulo
 test("mostra o titulo", async ({ page }) => {
   await page.goto("/");
 });
@@ -34,7 +35,7 @@ test("mostra o titulo", async ({ page }) => {
 test("abre o menu sem marcador", async ({ page }) => {
   await page.goto("/");
 });
-"""
+""".replace("{marca}", "// " + "cenario:")
 
 
 def _write(tmp_path: Path, name: str, content: str) -> Path:

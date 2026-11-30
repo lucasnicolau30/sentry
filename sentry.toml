@@ -5,7 +5,9 @@ name = "sentry"
 path = ".sentry/specs"
 
 [pytest]
-command = "pytest"
+# em paralelo (pytest-xdist). A cobertura de cada processo e' juntada pelo Sentry: ver [tool.coverage.run]
+# no pyproject.toml e tests/conftest.py
+command = "pytest -n 8"
 
 [tests]
 paths = ["tests", "frontend/e2e"]
@@ -19,6 +21,12 @@ junit_xml = "frontend/reports/junit.xml"
 cwd = "frontend"
 paths = ["frontend/e2e"]
 output_dir = "frontend/test-results"
+# Numa mudanca so no site, da suite de Python rodam apenas estes: os que conferem arquivos reais do site.
+# Teste novo que leia o site precisa casar com um destes padroes (a suite inteira continua no CI).
+site_tests = ["tests/test_docs_*.py", "tests/test_analise_sem_init.py"]
+# O que, fora de frontend/, afeta os testes de navegador: se a mudanca nao toca isto nem o site, eles nao rodam.
+# Teste de navegador novo que leia outro arquivo precisa entrar aqui (no CI e no `status` rodam sempre).
+affected_by = ["src/sentrytest/assets/*", "sentry.toml"]
 
 [analysis]
 run_tests_by_default = false

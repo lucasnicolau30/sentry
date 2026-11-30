@@ -307,6 +307,15 @@ class _RootArgumentParser(_ArgumentParserPT):
         return f"{render_wordmark(__version__)}\n\n{corpo}"
 
 
+class _UmaSpecPorVez(argparse.Action):
+    """`--spec` repetido era aceito e so o ultimo valia, sem aviso: dava para achar que as duas foram conferidas."""
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error("só pode uma spec por vez: --spec foi escrito mais de uma vez. "
+                         "Rode um comando para cada spec, ou use --spec all para conferir todas.")
+        setattr(namespace, self.dest, values)
+
+
 def build_parser():
     parser = _RootArgumentParser(
         prog="sentry",
@@ -344,7 +353,7 @@ def build_parser():
     check.add_argument("slug", nargs="?")
 
     run = sub.add_parser("run", help="a implementação corresponde à matriz?")
-    run.add_argument("--spec")
+    run.add_argument("--spec", action=_UmaSpecPorVez)
     run.add_argument("--run-tests", action="store_true", default=None)
     run.add_argument("--base", metavar="REF", help=(
         "compara com esta referência Git a partir do ponto em que a branch divergiu "
@@ -352,12 +361,12 @@ def build_parser():
         "o que numa branch já commitada produz diff vazio"))
 
     review = sub.add_parser("review", help="check + run + relatório num comando só")
-    review.add_argument("--spec")
+    review.add_argument("--spec", action=_UmaSpecPorVez)
     review.add_argument("--base", metavar="REF", help="compara com esta referência Git (ver `run --base`)")
     review.add_argument("--no-tests", action="store_true", help="não executa a suíte; só a conferência estrutural e o diff")
 
     watch_cmd = sub.add_parser("watch", help="reavalia ao salvar; escala para a suíte quando o salvo é um teste")
-    watch_cmd.add_argument("--spec")
+    watch_cmd.add_argument("--spec", action=_UmaSpecPorVez)
     watch_cmd.add_argument("--interval", type=float, default=0.4, metavar="SEGUNDOS",
                            help="de quanto em quanto tempo olhar o disco (padrão: 0,4 s)")
 

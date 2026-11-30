@@ -144,6 +144,7 @@ def test_sentry_check_colore_erro_de_vermelho_e_sucesso_de_verde(tmp_path: Path,
 
 
 # cenario: dependencia ausente vira vermelho e presente vira verde no detalhe do ambiente
+# cenario: sentry init colore dependencia ausente de vermelho e presente de verde
 def test_sentry_init_colore_dependencia_ausente_de_vermelho_e_presente_de_verde(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.setenv('FORCE_COLOR', '1')
     monkeypatch.delenv('NO_COLOR', raising=False)

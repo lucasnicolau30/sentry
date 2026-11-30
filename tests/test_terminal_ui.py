@@ -595,7 +595,7 @@ def test_checklist_do_init_mostra_todas_as_categorias_mesmo_em_reexecucao(tmp_pa
     assert "presente" not in saida
 
 
-# cenario: init tem um unico cabecalho verde com tracinho antes e depois
+# cenario: init tem um unico cabecalho verde com tracinho
 def test_init_tem_um_unico_cabecalho_verde_com_tracinho(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
 

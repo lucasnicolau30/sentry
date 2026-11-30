@@ -3,6 +3,9 @@ import pytest
 from sentrytest.application.traceability import build_traceability
 from sentrytest.ports.inputs import SpecScenario
 
+# montado em partes, para o extrator nao ler este marcador de exemplo como um de verdade
+MARCA = "// " + "cenario: rejeita slug que escapa\n"
+
 # Como cada stack declara o mesmo comportamento: "rejeita slug que escapa".
 POR_LINGUAGEM = {
     "app.test.ts": 'it("rejeita slug que escapa", async () => { expect(1).toBe(1); });',
@@ -18,13 +21,14 @@ POR_LINGUAGEM = {
 # cenario: rastreabilidade reconhece teste de qualquer stack
 @pytest.mark.parametrize("filename", sorted(POR_LINGUAGEM))
 def test_traceability_matches_test_definitions_in_every_stack(tmp_path: Path, filename: str):
-    """Sem isto o parser so abria .py: um projeto Node, Go ou Java teria todo
-    caso preso em `nao coberto`, mesmo com o teste existindo."""
+    """Sem isto o parser so abria .py. O nome do teste de cada stack vira sugestao
+    no relatorio; cobertura, so com o marcador."""
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / filename).write_text(POR_LINGUAGEM[filename], encoding="utf-8")
     result = build_traceability((SpecScenario("rejeita slug que escapa", "", "", ""),), tmp_path)
-    assert result["scenarios"][0]["covered"] is True, f"{filename} nao casou"
-    assert [Path(item).name for item in result["scenarios"][0]["tests"]] == [filename]
+    assert result["scenarios"][0]["covered"] is False
+    sugestoes = result["similar_tests"].get("rejeita slug que escapa", [])
+    assert any(filename in item for item in sugestoes), f"{filename} nao foi lido"
 
 # cenario: marcador declarado funciona com comentario de qualquer linguagem
 def test_traceability_marker_works_with_non_python_comment(tmp_path: Path):
@@ -44,7 +48,7 @@ def test_traceability_honours_declared_test_paths(tmp_path: Path):
     `tests/`: sem declarar onde procurar, nada seria encontrado."""
     colocado = tmp_path / "src" / "feature"
     colocado.mkdir(parents=True)
-    (colocado / "slug.test.ts").write_text('it("rejeita slug que escapa", () => {});', encoding="utf-8")
+    (colocado / "slug.test.ts").write_text(MARCA + 'it("rejeita slug que escapa", () => {});', encoding="utf-8")
     cenario = (SpecScenario("rejeita slug que escapa", "", "", ""),)
     assert build_traceability(cenario, tmp_path)["scenarios"][0]["covered"] is False
     assert build_traceability(cenario, tmp_path, test_paths=("src",))["scenarios"][0]["covered"] is True
@@ -56,7 +60,7 @@ def test_traceability_skips_unreadable_test_file(tmp_path: Path):
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "quebrado.ts").write_bytes(b"\xff\xfe\x00 it(")
     (tmp_path / "tests" / "app.test.ts").write_text(
-        'it("rejeita slug que escapa", () => {});', encoding="utf-8")
+        MARCA + 'it("rejeita slug que escapa", () => {});', encoding="utf-8")
     result = build_traceability((SpecScenario("rejeita slug que escapa", "", "", ""),), tmp_path)
     assert result["scenarios"][0]["covered"] is True
 
@@ -127,13 +131,13 @@ def test_traceability_does_not_match_on_generic_words_alone(tmp_path: Path):
     assert result["scenarios"][0]["covered"] is False
     assert result["scenarios_without_tests"] == ["sem exclude declarado, nada é filtrado"]
 
-# cenario: semelhanca real continua vinculando sem marcador
+# cenario: semelhanca real sem marcador vira so sugestao
 def test_traceability_matches_test_function_names_without_marker_comment(tmp_path: Path):
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "test_login.py").write_text("def test_login_com_credenciais_validas():\n    pass\n", encoding="utf-8")
     result = build_traceability((SpecScenario("login com credenciais válidas", "", "", ""),), tmp_path)
-    assert result["scenarios"][0]["covered"] is True
-    assert result["scenarios_without_tests"] == []
+    assert result["scenarios_without_tests"] == ["login com credenciais válidas"]
+    assert "test_login.py" in result["similar_tests"]["login com credenciais válidas"][0]
 
 def test_traceability_behavior_matches_via_test_function_name(tmp_path: Path):
     (tmp_path / "tests").mkdir()
@@ -186,6 +190,7 @@ def test_marcador_orfao_em_linha_nao_alterada_nao_e_achado(tmp_path: Path):
                                    changed_test_lines={})
     assert resultado["orphan_markers"] == []
 
+# cenario: marcador escrito dentro de literal de string nao vira cenario
 def test_marcador_escrito_dentro_de_literal_de_string_nao_vira_cenario(tmp_path: Path):
     """Um fixture que *escreve* um marcador noutro arquivo devolvia o resto da linha
     de codigo como nome de cenario. Inofensivo enquanto o marcador so associava teste
@@ -218,14 +223,13 @@ def test_marcador_sem_acento_casa_com_caso_acentuado(tmp_path: Path):
 
 # cenario: arquivo de teste sem marcador nao vira achado
 def test_arquivo_sem_marcador_nao_produz_orfao(tmp_path: Path):
-    """O marcador e' opcional: a associacao por semelhanca de nome continua valendo,
-    e ausencia de marcador nao e' vinculo quebrado."""
+    """Ausencia de marcador nao e' vinculo quebrado: o caso sai sem teste, mas nao ha orfao."""
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "test_simples.py").write_text("def test_soma_retorna_o_total():\n    assert True\n", encoding="utf-8")
     resultado = build_traceability((SpecScenario("soma retorna o total", "", "", ""),), tmp_path,
                                    changed_test_lines={str(Path("tests") / "test_simples.py"): (1, 2)})
     assert resultado["orphan_markers"] == []
-    assert resultado["scenarios"][0]["covered"] is True
+    assert resultado["scenarios"][0]["covered"] is False
 
 def test_sem_cenario_declarado_nenhum_marcador_e_orfao(tmp_path: Path):
     _com_marcador(tmp_path, "qualquer nome")

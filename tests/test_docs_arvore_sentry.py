@@ -36,7 +36,7 @@ def test_arvore_do_sentry_mostra_os_videos_e_so_o_que_vai_para_o_git():
     assert arvore.index("├── storage/") < arvore.index("├── video/") < arvore.index("└── reports/")
 
 
-# cenario: a arvore do sentry mostra do manual so o pdf, que vai para o git
+# cenario: a arvore do sentry mostra do manual so o pdf que vai para o git
 def test_arvore_do_sentry_mostra_do_manual_so_o_pdf_que_vai_para_o_git():
     arvore = _arvore()
     assert "├── manual/" in arvore

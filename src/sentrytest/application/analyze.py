@@ -17,6 +17,7 @@ from .traceability import DEFAULT_TEST_PATHS, TEST_DEFINITIONS, build_traceabili
 from .frontend_evidence import evidence_by_case, results_by_case
 from .coverage_context import calculate_changed_coverage
 from .impact import SOURCE_EXTENSIONS, select_impacted_tests
+from .site_evidence import browser_needed, judge as judge_site, site_files, site_test_files
 from .error_paths import select_error_paths
 from .dimensions import evaluate_dimensions
 
@@ -182,6 +183,7 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     e2e_junit=e2e_config.get('junit_xml')
     if run_tests is None: run_tests=config.get('analysis',{}).get('run_tests_by_default',False)
     cases_path=config.get('specs',{}).get('path',CASES_PATH)
+    spec=None
     if isinstance(slug,(list,tuple)):
         # Um modulo e' um conjunto nomeado de specs (`sentry archive`): o mesmo
         # pipeline de `--spec all`, recortado nas specs que o modulo declara --
@@ -264,7 +266,10 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # `status` nunca volta do cache: ele existe para ser a medicao autoritativa do
     # projeto inteiro, e um acerto de cache seria uma segunda maneira de responder a
     # mesma pergunta -- exatamente o que a Fase 3 evitou para `run`/`review`.
-    cached=cached_run(history,fingerprint,git_change) if run_tests and not whole_project else None
+    changed_site=site_files(raw_change.files,git_change.files,e2e_config.get('cwd')) if run_tests and e2e_command and not whole_project and raw_change.error is None else ()
+    command_words=test_command.split()
+    partial=site_test_files(root,e2e_config.get('site_tests'),command_words[command_words.index('pytest')+1:]) if changed_site and 'pytest' in command_words else ()
+    cached=cached_run(history,fingerprint,git_change) if run_tests and not whole_project and not partial else None
     if cached is not None:
         # Reaproveita a execucao inteira, nao so o veredito: a cobertura vem do mesmo
         # artefato que a execucao original leu, entao caminhos de erro, dimensoes e
@@ -279,14 +284,26 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
         # (nyc, JaCoCo, coverlet...) e o Sentry so le do caminho declarado.
         generated=root/'.sentry'/'runs'/f'{run_id}-coverage.json'
         declared=config.get('coverage',{}).get('path')
-        test,_=SuiteAdapter(root,test_command,junit_xml).run(generated,timeout_seconds=timeout_seconds); tests=(test,); test_execution=_execution_payload(test)
+        test,_=SuiteAdapter(root,' '.join((test_command,*partial)),junit_xml).run(generated,timeout_seconds=timeout_seconds); tests=(test,); test_execution=_execution_payload(test)
         coverage_data=CoverageAdapter().read((root/declared) if declared else generated,config.get('coverage',{}).get('format'),root); contextual=calculate_changed_coverage(git_change,coverage_data)
+    # Com parte da suite, a cobertura global seria um numero falso (e dispararia o limiar do projeto).
+    if partial: contextual=replace(contextual,global_percent=None,files={})
     suite_failed=bool(tests and tests[0].failed)
     # Segunda suite, sem cache: cobertura de linha nao existe para ela, entao nao
     # ha o que o hash de conteudo decidiria reaproveitar alem do tempo -- e o
     # tempo nao e' o que o cache do backend existe para economizar aqui.
     e2e_test=None; e2e_evidence={}; e2e_results={}
-    if run_tests and e2e_command:
+    proprias=[]
+    if run_tests and e2e_command and not whole_project and raw_change.error is None:
+        escolhidas=entries if isinstance(slug,(list,tuple)) or is_all_spec(slug) else ([(spec_label,spec)] if spec_label else [])
+        paradas=LocalGitAdapter(root).intocados(declared_base,cases_path)
+        proprias=[(nome,CaseSpecAdapter(caminho).document().cases) for nome,caminho in escolhidas
+                  if Path(caminho).resolve().relative_to(root.resolve()).as_posix() not in paradas]
+    # Mudanca que nao toca o site nem o que o afeta dispensa a suite de navegador, se o projeto declarar o que o
+    # afeta. `status` e o arquivamento de um modulo sempre rodam tudo.
+    skip_browser=bool(run_tests and e2e_command and not whole_project and not isinstance(slug,(list,tuple)) and raw_change.error is None
+                      and not browser_needed(raw_change.files,e2e_config.get('cwd'),e2e_config.get('affected_by'),proprias))
+    if run_tests and e2e_command and not skip_browser:
         e2e_test,_=SuiteAdapter(root,e2e_command,e2e_junit,cwd=e2e_config.get('cwd')).run(
             root/'.sentry'/'runs'/f'{run_id}-e2e-coverage.json',
             timeout_seconds=e2e_config.get('timeout_seconds',timeout_seconds))
@@ -296,7 +313,8 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
             e2e_evidence=evidence_by_case(root/e2e_junit,e2e_paths)
             e2e_results=results_by_case(root/e2e_junit,e2e_paths)
     e2e_failed=bool(e2e_test and e2e_test.failed)
-    test_cases=build_test_cases(document,traceability,run_tests,suite_failed,e2e_failed,e2e_evidence,e2e_results) if document else ()
+    skipped_dirs=tuple(item.rstrip('/')+'/' for item in (e2e_config.get('paths') or ())) if skip_browser else ()
+    test_cases=build_test_cases(document,traceability,run_tests,suite_failed,e2e_failed,e2e_evidence,e2e_results,skipped_dirs) if document else ()
     # Sem --run-tests nao ha cobertura, entao a regra nao pode afirmar ausencia de
     # teste: select_error_paths devolve limitacao em vez de achado.
     error_paths=select_error_paths(root,git_change.changed_lines,contextual.executed_lines if run_tests and contextual else None,contextual.excluded_lines if run_tests and contextual else None)
@@ -350,6 +368,13 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # ha como enumerar o projeto inteiro, e ficar em silencio diria "0 arquivos" onde
     # a resposta certa e' "nao consegui olhar".
     if whole_project and git_change.error: infrastructure=(InfrastructureError('leitura do projeto','git',git_change.error,False),*infrastructure)
+    # Mudanca so no site: sem cobertura de linha, a prova sao os casos das specs que a propria mudanca tocou.
+    site=None
+    if partial: configuration['partial_suite']={'files':list(partial)}
+    if skip_browser: configuration['browser_skipped']=True
+    if changed_site:
+        site={**judge_site(proprias,test_cases,e2e_results,e2e_test),'files':len(changed_site)}
+        configuration['site_evidence']=site
     if infrastructure: configuration['infrastructure_errors']=[{'stage':e.stage,'cause':e.cause,'message':e.message,'retryable':e.retryable} for e in infrastructure]
     # Um diff so de documentacao/configuracao nao tem cobertura a calcular: sem
     # isto, `coverage-missing` acusa falha onde nao havia nada a medir.
@@ -360,7 +385,7 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # dizia "nao foi possivel calcular" onde nao havia o que calcular.
     if run_tests and contextual is not None and contextual.error is None:
         measurable=contextual.changed_percent is not None
-    findings,verdict=evaluate(EvaluationContext(tests=tests,has_measurable_change=measurable,changed_files=git_change.files if run_tests else (spec_label or 'sem spec',),changed_coverage=contextual.changed_percent if run_tests else None,coverage_available=contextual.error is None if run_tests else False,requirements_without_scenarios=tuple(traceability['requirements_without_scenarios']),scenarios_without_tests=tuple(traceability['scenarios_without_tests']),error_paths_without_tests=error_paths['uncovered'],missing_equivalence_classes=missing_classes_found,case_spec_errors=case_errors,orphan_markers=tuple(traceability['orphan_markers']),infrastructure_errors=tuple(e.message for e in infrastructure),global_coverage=contextual.global_percent if run_tests and contextual else None,thresholds=thresholds),severities)
+    findings,verdict=evaluate(EvaluationContext(tests=tests,has_measurable_change=measurable,proven_by_e2e=bool(site and site['proven']),changed_files=git_change.files if run_tests else (spec_label or 'sem spec',),changed_coverage=contextual.changed_percent if run_tests else None,coverage_available=contextual.error is None if run_tests else False,requirements_without_scenarios=tuple(traceability['requirements_without_scenarios']),scenarios_without_tests=tuple(traceability['scenarios_without_tests']),similar_tests=traceability.get('similar_tests',{}),error_paths_without_tests=error_paths['uncovered'],missing_equivalence_classes=missing_classes_found,case_spec_errors=case_errors,orphan_markers=tuple(traceability['orphan_markers']),infrastructure_errors=tuple(e.message for e in infrastructure),global_coverage=contextual.global_percent if run_tests and contextual else None,thresholds=thresholds),severities)
     # `[project] name` era decorativo: o relatorio sempre usava o nome do
     # diretorio. Uma chave de configuracao que nao faz nada e' pior que chave
     # nenhuma -- agora ela vale, com o diretorio como fallback.

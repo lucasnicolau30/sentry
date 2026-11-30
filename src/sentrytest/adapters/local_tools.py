@@ -405,6 +405,9 @@ class SuiteAdapter:
         # declarado que roda literalmente continua sendo pytest -- vale a tabela de
         # codigos de saida e a flag `--junitxml` -- mas nao passa pelo coverage.
         self.measures_coverage = interpreter is not None
+        # `pytest -n` (pytest-xdist): cada processo grava os proprios dados de cobertura
+        self.parallel = invocation is not None and any(
+            arg.startswith(("-n", "--numprocesses")) for arg in invocation[1])
         self.interpreter = interpreter or sys.executable
         # O defeito e' da execucao, nao do reconhecimento do pytest: qualquer runner
         # declarado por caminho relativo sofre o mesmo, entao o caminho generico
@@ -455,6 +458,9 @@ class SuiteAdapter:
                 # Fora do pytest o arquivo nunca sera escrito; `_counts_from_junitxml`
                 # devolve None e a contagem cai no fallback por regex.
                 command = [*self.command, "--junitxml", str(report_path)] if self.is_pytest else list(self.command)
+            if self.parallel and self.measures_coverage:
+                # em paralelo o coverage nao apaga o que sobrou: sobra de outra rodada entraria como medida agora
+                subprocess.run([self.interpreter, "-m", "coverage", "erase"], cwd=self.root, capture_output=True, **DECODING)
             try:
                 result = subprocess.run(command, cwd=self.cwd, capture_output=True, timeout=timeout_seconds, env=_suite_env(), **DECODING)
             # OSError, e nao so FileNotFoundError: executavel sem permissao, caminho
@@ -478,6 +484,8 @@ class SuiteAdapter:
         if self.measures_coverage:
             # O mesmo interpretador que gravou o `.coverage`: o formato do arquivo de
             # dados e' versionado, e ler com outro coverage pode simplesmente falhar.
+            if self.parallel and any(self.root.glob(".coverage.*")):
+                subprocess.run([self.interpreter, "-m", "coverage", "combine"], cwd=self.root, capture_output=True, **DECODING)
             subprocess.run([self.interpreter, "-m", "coverage", "json", "-o", str(coverage_file)], cwd=self.root, capture_output=True, **DECODING)
             if coverage_file.exists():
                 data = json.loads(coverage_file.read_text(encoding="utf-8"))

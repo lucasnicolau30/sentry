@@ -1,5 +1,5 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 from .models import Finding, Severity, TestStatus, Verdict, VerdictStatus
 
@@ -18,6 +18,7 @@ class EvaluationContext:
     coverage_available: bool=True
     requirements_without_scenarios: tuple[str,...]=()
     scenarios_without_tests: tuple[str,...]=()
+    similar_tests: dict[str,list[str]]=field(default_factory=dict)
     error_paths_without_tests: tuple[str,...]=()
     missing_equivalence_classes: tuple[dict,...]=()
     case_spec_errors: tuple[str,...]=()
@@ -30,6 +31,8 @@ class EvaluationContext:
     # aplicavel", nao "falhou ao calcular". Padrao True preserva o comportamento
     # de quem constroi o contexto sem informar.
     has_measurable_change: bool=True
+    # Mudanca so no site, com os casos dela testados no navegador: e' a prova no lugar da cobertura de linha.
+    proven_by_e2e: bool=False
 
 def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)->tuple[tuple[Finding,...],Verdict]:
     policy={**DEFAULT_SEVERITIES,**(severities or {})}; findings=[]
@@ -46,7 +49,11 @@ def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)-
     if limit is not None and context.global_coverage is not None and context.global_coverage < limit:
         add('global-coverage-below-threshold',f'Cobertura global em {context.global_coverage:.2f}%, abaixo do mínimo de {limit:.2f}%.',f'Elevar a cobertura global até {limit:.2f}%.')
     for item in context.requirements_without_scenarios: add('requirement-without-scenario',f'Requisito sem cenário: {item}',f'Peça ao agente de IA para gerar o cenário "{item}" na spec com a estrutura: "### Cenário: <nome>" seguido de "- Dado: <pré-condição>", "- Quando: <ação>", "- Então: <resultado esperado>" e, se necessário, "- E: <condição ou resultado complementar>".')
-    for item in context.scenarios_without_tests: add('scenario-without-test',f'Cenário sem teste associado: {item}','Adicionar ou associar um teste ao cenário.')
+    for item in context.scenarios_without_tests:
+        hint='Adicionar ou associar um teste ao cenário.'
+        similar=context.similar_tests.get(item)
+        if similar: hint=f'Talvez o teste seja um destes: {"; ".join(similar[:3])}. Se for deste caso, escreva "# cenario: {item}" acima dele. Parecido não conta como coberto.'
+        add('scenario-without-test',f'Cenário sem teste associado: {item}',hint)
     for item in context.error_paths_without_tests: add('error-path-without-test',f'Caminho de erro sem teste: {item}','Adicionar teste para validação, exceção ou autorização.')
     for item in context.missing_equivalence_classes: add('missing-equivalence-class',f'Classe de equivalência não coberta: {item["field"]}/{item["class"]} (tipo {item["type"]}).',f'Declarar em CASES.md um caso com "- **Classe:** {item["field"]}/{item["class"]}" cobrindo essa entrada.')
     for item in context.case_spec_errors: add('case-spec-invalid',f'CASES.md inválido: {item}','Corrigir a estrutura do CASES.md e rodar `sentry check <slug>` novamente.')
@@ -58,7 +65,7 @@ def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)-
     # com o ambiente degradado. Fora isso, sem evidência confiável não se aprova.
     if any(f.severity==Severity.CRITICAL for f in findings): status=VerdictStatus.REJECTED
     elif context.infrastructure_errors: status=VerdictStatus.INCONCLUSIVE
-    elif not findings and (not context.coverage_available or context.changed_coverage is None): status=VerdictStatus.INCONCLUSIVE
+    elif not findings and not context.proven_by_e2e and (not context.coverage_available or context.changed_coverage is None): status=VerdictStatus.INCONCLUSIVE
     elif any(f.severity==Severity.HIGH for f in findings): status=VerdictStatus.WARNING
     else: status=VerdictStatus.APPROVED
     justification='Veredito calculado pelas regras determinísticas aplicadas.'

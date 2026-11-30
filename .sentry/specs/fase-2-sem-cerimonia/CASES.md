@@ -185,8 +185,8 @@ qualquer, sem .sentry e sem sentry.toml.
 
 ## Caso: arquivo de teste sem marcador nao vira achado
 
-- **Requisito:** o marcador é opcional — a associação por semelhança de nome continua
-  valendo, e ausência de marcador não é vínculo quebrado
+- **Requisito:** ausência de marcador não é vínculo quebrado: o caso sai sem teste,
+  mas não há marcador órfão
 - **Camada:** backend
 - **Tipo:** unitário
 - **Prioridade:** média

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+import importlib
 import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError, version as _package_version
@@ -177,8 +178,13 @@ def initialize_project(root: Path, skills_dirs: list[str] | None = None, preserv
     return created
 
 def _module_available(module: str) -> bool:
-    result = subprocess.run([sys.executable, '-m', module, '--version'], capture_output=True, text=True, encoding='utf-8', errors='replace')
-    return result.returncode == 0
+    """O modulo carrega neste Python? Importar aqui mesmo responde o mesmo que abrir `python -m <modulo>
+    --version`, sem gastar segundos num processo novo a cada `init`."""
+    try:
+        importlib.import_module(module)
+    except Exception:  # instalacao quebrada conta como ausente, o que quer que ela levante
+        return False
+    return True
 
 def _installed_version(module: str) -> str | None:
     """A versao instalada, ou None se o pacote nao resolve por

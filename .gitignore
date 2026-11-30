@@ -8,6 +8,7 @@ __pycache__/
 dist/
 build/
 .coverage
+.coverage.*
 
 # Estado local do Sentry: banco, execucoes, planos de teste e relatorios.
 # Do relatorio, so o latest-*.md fica no Git.

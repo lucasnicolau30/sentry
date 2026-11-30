@@ -187,6 +187,21 @@ def markdown_report(payload):
         f"- Analisado em: {format_instant(data.get('timestamp'), 'indisponivel')}",
         f"- Veredito: **{status}** — {_VERDICT_MEANING.get(status, '')}",
     ]
+    site = config.get("site_evidence") or {}
+    if site.get("proven") and status.startswith("aprovado"):
+        lines.append(f"- Mudança só no site: a prova são {site.get('cases')} casos testados no navegador "
+                     f"(spec {', '.join(site.get('specs') or [])}), não por cobertura de linhas. O Sentry não mede "
+                     f"o site linha a linha.")
+    elif site and not site.get("proven"):
+        lines.append(f"- Mudança só no site, sem prova suficiente: {site.get('reason')}.")
+    partial = (config.get("partial_suite") or {}).get("files") or []
+    if partial:
+        lines.append(f"- Suíte de Python em parte: rodaram só os testes de Python que leem o site "
+                     f"({len(partial)} arquivo(s) de `[e2e] site_tests`); o restante não rodou e a cobertura "
+                     f"global não foi medida.")
+    if config.get("browser_skipped"):
+        lines.append("- Testes de navegador não rodaram: a mudança não toca o site nem o que `[e2e] affected_by` "
+                     "declara. Os casos provados só por eles constam como não executados.")
     if whole_project:
         lines.append("- Escopo: **projeto inteiro** — todo arquivo de código-fonte foi tratado "
                      "como alterado; isto não é um diff.")

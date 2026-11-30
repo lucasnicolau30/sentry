@@ -44,9 +44,9 @@ não sua.
    ```
 
    O marcador funciona em qualquer linguagem, com qualquer comentário
-   (`// cenario:`, `-- cenario:`), e tolera diferença de acento. Sem ele o
-   vínculo cai no palpite de reserva por semelhança de nome, que falha quando o
-   caso está em português e o teste em inglês.
+   (`// cenario:`, `-- cenario:`), e tolera diferença de acento. Só o nome exato vincula:
+   sem ele o caso sai como `não coberto`, e um nome parecido só aparece no
+   relatório como sugestão.
 
    A extração de nomes de teste reconhece `.py`, `.js`/`.ts`, `.go`, `.java`,
    `.kt`, `.cs`, `.rb`, `.php` e `.rs`, em `tests/`, `test/`, `spec/` e

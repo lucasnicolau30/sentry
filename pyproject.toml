@@ -23,3 +23,7 @@ sentrytest = ["prompts/*.md", "assets/*.mjs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+[tool.coverage.run]
+# a suite roda em paralelo (sentry.toml): cada processo grava os seus dados, juntados antes da leitura
+parallel = true
+patch = ["subprocess"]

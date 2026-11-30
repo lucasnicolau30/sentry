@@ -23,7 +23,8 @@ limiar frouxo demais, produzindo vínculo falso quando palavras genéricas (`sem
 - **acento_do_marcador**: booleano — se o marcador `# cenario:` foi escrito
   com ou sem acentuação em relação ao nome do caso na spec.
 - **semelhanca_por_nome**: texto — o nome da função de teste, usado pra
-  vincular por semelhança quando não há marcador explícito.
+  sugerir um teste quando não há marcador explícito. Sugestão não é cobertura
+  (decisão da spec `caso-so-conta-como-coberto-com-o-marcador-exato`).
 
 ## Caso: rastreabilidade reconhece teste de qualquer stack
 
@@ -36,8 +37,8 @@ limiar frouxo demais, produzindo vínculo falso quando palavras genéricas (`sem
 - **Dado:** um arquivo de teste em TS, Go, Java, Kotlin, C#, Ruby, PHP ou
   Rust, cujo nome de função/teste é "rejeita slug que escapa"
 - **Quando:** `build_traceability` varre o diretório de testes
-- **Então:** o cenário correspondente aparece como coberto, vinculado
-  àquele arquivo
+- **Então:** sem marcador, o cenário fica não coberto e o arquivo é apontado
+  como teste parecido
 - **Entrada:** `stack_do_teste = ".go"`
 
 ## Caso: marcador declarado funciona com comentario de qualquer linguagem
@@ -61,7 +62,7 @@ limiar frouxo demais, produzindo vínculo falso quando palavras genéricas (`sem
 - **Tipo:** unitário
 - **Prioridade:** alta
 - **Classe:** diretorio_de_teste/valido
-- **Dado:** um teste em `src/feature/slug.test.ts`, fora de `tests/`
+- **Dado:** um teste com o marcador em `src/feature/slug.test.ts`, fora de `tests/`
 - **Quando:** `build_traceability` roda sem `test_paths` e depois com
   `test_paths=("src",)`
 - **Então:** sem a declaração o cenário sai não coberto; com
@@ -77,7 +78,7 @@ limiar frouxo demais, produzindo vínculo falso quando palavras genéricas (`sem
 - **Prioridade:** alta
 - **Classe:** legibilidade_do_arquivo/invalido
 - **Dado:** um arquivo de teste com bytes inválidos ao lado de um arquivo
-  de teste válido cobrindo o mesmo cenário
+  de teste válido, com o marcador do cenário
 - **Quando:** `build_traceability` varre o diretório
 - **Então:** o cenário aparece coberto pelo arquivo válido, sem exceção
   levantada pelo arquivo ilegível
@@ -131,19 +132,17 @@ limiar frouxo demais, produzindo vínculo falso quando palavras genéricas (`sem
 - **Então:** o cenário permanece não coberto — a semelhança de só palavras
   genéricas não basta pra vínculo
 
-## Caso: semelhanca real continua vinculando sem marcador
+## Caso: semelhanca real sem marcador vira so sugestao
 
-- **Requisito:** o ajuste do limiar não pode quebrar o vínculo por
-  semelhança de nome quando a semelhança é real (mesmo conteúdo, sem
-  marcador)
+- **Requisito:** só o marcador com o nome exato conta; um teste parecido é apontado, sem valer como cobertura
 - **Camada:** backend
 - **Tipo:** unitário
 - **Prioridade:** alta
 - **Classe:** semelhanca_por_nome/valido
 - **Dado:** uma função `test_login_com_credenciais_validas`, sem marcador,
-  cobrindo o cenário "login com credenciais válidas"
-- **Quando:** `build_traceability` tenta vincular por semelhança de nome
-- **Então:** o cenário aparece coberto, sem `scenarios_without_tests`
+  para o cenário "login com credenciais válidas"
+- **Quando:** a rastreabilidade é montada
+- **Então:** o cenário fica sem teste e o arquivo aparece como sugestão
 
 ## Classes não aplicáveis
 

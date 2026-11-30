@@ -57,7 +57,8 @@ def _executed_the_suite(payload: dict) -> bool:
       reusar isso seria reusar a ausência de evidência como se fosse evidência.
     """
     configuration = _configuration(payload)
-    if not configuration.get("run_tests") or configuration.get("from_cache"):
+    # execução de parte da suíte (mudança só no site) não descreve o projeto: não serve de cache nem de cobertura
+    if not configuration.get("run_tests") or configuration.get("from_cache") or configuration.get("partial_suite"):
         return False
     execution = configuration.get("test_execution") or {}
     return bool(execution) and not execution.get("infrastructure_error")
