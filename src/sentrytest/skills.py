@@ -263,7 +263,7 @@ genérico: roda, mas não mede.
 - `sentry init [--install] [--skills-dir PASTA] [--app-url URL]` — prepara o projeto (uma vez só; `sentry new`
   já chama isso implicitamente). Idempotente. A skill `sentry-cases` vai para a(s) pasta(s)
   de `[init] skills_dirs` no `sentry.toml` (padrão `.claude/skills`); `--skills-dir` escolhe
-  outra e a registra lá. Também cria `.sentry/brand.md` (a identidade do projeto, versionada) sem sobrescrever;
+  outra e a registra lá. Também cria `.sentry/brand.md` (a identidade do projeto, que o `init` põe no `.gitignore`) sem sobrescrever;
   com `--app-url`, lê o app no ar e preenche só os tokens vazios (veja "Identidade e estilo de texto"). As análises (`run`, `review`, `status` e `watch`) não rodam o `init`: criam só o banco e as pastas de resultado. Skill ou guia que foi editado fica como está (o `init` avisa; para pegar a versão nova, guarde o que quiser manter, apague o arquivo e rode de novo). O Sentry sabe o que gravou pelo `.sentry/generated.json`.
 - `sentry report` — reexibe o último relatório sem rodar nada de novo.
 - `sentry history` — lista execuções e compara as duas últimas: cobertura,
@@ -306,7 +306,7 @@ genérico: roda, mas não mede.
   `--lang en` roda o brag de novo em inglês; o padrão é português. Roda o agente e gasta tokens, só quando o usuário pede. Para alterar o
   vídeo o usuário não precisa rodar o comando de novo: ele pede ao agente que mude o
   script (o projeto do brag em `.sentry/video/`) até chegar no resultado desejado.
-- `sentry training <modulo> [--lang pt|en] [--agente]` — grava o vídeo de treinamento de um
+- `sentry training <modulo> [--lang pt|en] [--agent]` — grava o vídeo de treinamento de um
   módulo. Lê o roteiro declarativo `.sentry/training/<modulo>.json` (fora do Git por padrão, o `init` o ignora):
   `base`, `titulo` e `passos`, cada passo com `titulo`, `fala` e uma `acao` que é
   dado, nunca código (`ir`, `digitar` com `valor`, `clicar` ou `apontar`); um passo pode levar
@@ -321,15 +321,17 @@ genérico: roda, mas não mede.
   `base` não responder, faltar o `ffmpeg`, o `ffprobe`, o filtro `drawtext` ou uma fonte, ou o vídeo sair fora do padrão (e o vídeo anterior continua). O Playwright o Sentry instala sozinho, com o mesmo Python que o
   executa (`python -m pip install playwright` e `python -m playwright install
   chromium`, cerca de 150 MB); se a instalação falhar, para e mostra os comandos
-  manuais. O `sentry check` valida todos os roteiros. `--agente` monta o vídeo com a skill brag, pelo agente de
-  `[video] agente` (como no `promo`), e gasta tokens, só quando o usuário pede. `--lang` só nomeia o arquivo e avisa que as legendas usam o texto do roteiro (com `--agente`, o brag
+  manuais. O `sentry check` valida todos os roteiros. `--agent` monta o vídeo com a skill brag, pelo agente de
+  `[video] agente` (como no `promo`), e gasta tokens, só quando o usuário pede. `--lang` só nomeia o arquivo e avisa que as legendas usam o texto do roteiro (com `--agent`, o brag
   roda de novo em inglês). Para alterar o vídeo o usuário não precisa rodar o comando de
   novo: ele pede ao agente que ajuste o roteiro (`.sentry/training/<modulo>.json`)
   até chegar no resultado desejado. O training não certifica nada: só grava e não dá
   veredito; só o veredito certifica.
 - `sentry manual [<modulo>] [--lang pt|en]` — mantém o manual do usuário do projeto: um PDF só,
-  `.sentry/manual/manual-<idioma>.pdf`, com uma seção por módulo, só texto (sem vídeo, sem imagem de
-  tela e sem agente: não gasta token, não precisa de `ffmpeg`). `sentry manual <modulo>` cria a seção do
+  `.sentry/manual/manual-<idioma>.pdf`, com uma seção por módulo, sem vídeo e sem agente (não gasta token,
+  não precisa de `ffmpeg`); sem `--photo` o PDF sai sem fotos e nenhum navegador é aberto; `sentry manual <modulo> --photo` refaz o roteiro no Playwright e põe a foto
+  de cada passo no cartão dele, em `.sentry/manual/fotos/<modulo>/` (o `init` põe `.sentry/manual/fotos/` no `.gitignore`). Fotos salvas só valem enquanto o endereço e as ações do roteiro
+  forem os mesmos; o comando avisa quais reaproveitou e quais ficaram de fora. `sentry manual <modulo>` cria a seção do
   módulo em `.sentry/manual/secoes/<modulo>.md`, com os passos do roteiro do `training`, ou, se ela já
   existe, atualiza só os passos; `sentry manual` sem módulo atualiza os passos de todas as seções.
   O Markdown é do dev: o Sentry só reescreve o bloco `:::passos` e nunca toca no resto. O `init` põe `.sentry/manual/secoes/` no `.gitignore`; para versionar as seções, escreva `!.sentry/manual/secoes/`.
@@ -347,12 +349,12 @@ genérico: roda, mas não mede.
   coisa vira parágrafo. Linha `<!-- ... -->` é comentário. O PDF abre com a faixa "MANUAL DO USUÁRIO" na
   cor do app, a data de geração e, com duas seções ou mais, o sumário; cada seção começa em página nova, com os passos em cartões
   (selo numerado dentro de cada um). Toda página tem cabeçalho (logo e nome do app, "Seção N")
-  e rodapé ("App · Manual do usuário", a página e, da segunda em diante, "Voltar ao sumário"). Uma seção sem roteiro é só texto, escrita à mão: `sentry manual` não mexe nela e a inclui no PDF. Nome, cor e logo vêm da página de `base` do primeiro módulo com roteiro, lida no Playwright: nome
-  (`application-name`, `og:site_name` ou `<title>`), cor (`theme-color` ou o fundo do primeiro botão
-  colorido) e logo (o ícone, só PNG ou JPEG); por isso o app de `base` precisa estar no ar. O fluxo do
-  roteiro não é executado. Para com erro claro e código 3 se o nome do módulo for inseguro, o roteiro
+  e rodapé ("App · Manual do usuário", a página e, da segunda em diante, "Voltar ao sumário"). Uma seção sem roteiro é só texto, escrita à mão: `sentry manual` não mexe nela e a inclui no PDF. Nome, cor e logo vêm do `.sentry/brand.md`. Sem `--photo`, o que ele não declara usa um padrão (o nome do projeto no `sentry.toml`,
+  uma cor neutra e nenhum logo), o comando avisa o que faltou, e o app não precisa estar no ar. Com `--photo`, o que faltar é lido na página de `base`
+  do primeiro módulo com roteiro: nome (`application-name`, `og:site_name` ou `<title>`), cor (`theme-color` ou o fundo do primeiro botão colorido)
+  e logo (o ícone, só PNG ou JPEG), e o app precisa estar no ar. Para com erro claro e código 3 se o nome do módulo for inseguro, o roteiro
   faltar ou for inválido, o Markdown estiver torto (a mensagem traz `arquivo:linha`), o manual não tiver
-  nenhuma seção ou nenhuma delas tiver roteiro, o idioma for desconhecido ou o app não responder. `--lang en` traduz só os textos fixos.
+  nenhuma seção, o idioma for desconhecido ou, com `--photo`, nenhuma seção tiver roteiro ou o app não responder. `--lang en` traduz só os textos fixos.
 - `sentry prompts eject <tipo>` — copia o template de prompt do `promo` (`promo.pt.md` e `promo.en.md`) ou do `training` (`training.md`) para
   `.sentry/prompts/`, onde o projeto o edita. O Sentry usa o arquivo do projeto se ele existir e o do pacote se não, e nunca sobrescreve um
   arquivo que já existe (apague-o para ejetar de novo). Só `{{nome}}` é variável: no `promo`, `{{brand}}` e `{{insumo}}` (opcionais); no
@@ -378,7 +380,7 @@ genérico: roda, mas não mede.
 
 ## Identidade e estilo de texto
 
-O vídeo, o manual e os slides do projeto seguem a identidade do app, que mora em `.sentry/brand.md` (versionado). O `sentry init` cria o arquivo com os tokens vazios; `sentry init --app-url <url>` lê o app no ar (nome, cores, fontes, logo) e preenche só os vazios, sem sobrescrever o que o dev escreveu. O que a leitura não achar, escreva à mão no bloco `---` do topo, uma `chave: valor` por linha:
+O vídeo, o manual e os slides do projeto seguem a identidade do app, que mora em `.sentry/brand.md` (fora do Git por padrão; para versionar, escreva `!.sentry/brand.md`). O `sentry init` cria o arquivo com os tokens vazios; `sentry init --app-url <url>` lê o app no ar (nome, cores, fontes, logo) e preenche só os vazios, sem sobrescrever o que o dev escreveu. O que a leitura não achar, escreva à mão no bloco `---` do topo, uma `chave: valor` por linha:
 
 - `nome`, `logo` (URL ou caminho do projeto, PNG ou JPEG), `idioma` (`pt` ou `en`);
 - `cor_fundo`, `cor_texto`, `cor_acento` (`#RGB` ou `#RRGGBB`) e `cor_info`, `cor_sucesso`, `cor_atencao` (as cores dos avisos do manual);
@@ -387,7 +389,7 @@ O vídeo, o manual e os slides do projeto seguem a identidade do app, que mora e
 
 Abaixo do bloco vai a prosa de direção (tom de voz, o que evitar, glossário), que o Sentry nunca toca. O `sentry check` só valida o que está preenchido (cor que não é hex, chave desconhecida e valor vazio entre aspas são erros) e não exige token ausente; os cinco que os slides usam (`cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo`, `fonte_corpo`) só são exigidos havendo slides em `.sentry/slides/`.
 
-O `promo` e os `slides` (e o `training --agente`) põem os tokens preenchidos e a prosa no prompt do agente e recusam um `brand.md` inválido antes de acioná-lo. As legendas do `training` usam `cor_fundo`, `cor_texto`, `cor_acento` e `fonte_corpo`, e o cursor usa `cor_acento` (sem ela, a cor que o app declara; sem ela, branco). O `manual` usa `nome`, `cor_acento`, `logo` e as cores de aviso do brand no lugar do que o app declara, e com `nome` e `cor_acento` preenchidos nem lê o app; as fontes não mudam o PDF.
+O `promo` e os `slides` (e o `training --agent`) põem os tokens preenchidos e a prosa no prompt do agente e recusam um `brand.md` inválido antes de acioná-lo. As legendas do `training` usam `cor_fundo`, `cor_texto`, `cor_acento` e `fonte_corpo`, e o cursor usa `cor_acento` (sem ela, a cor que o app declara; sem ela, branco). O `manual` usa `nome`, `cor_acento`, `logo` e as cores de aviso do brand no lugar do que o app declara, e com `nome` e `cor_acento` preenchidos nem lê o app; as fontes não mudam o PDF.
 
 Os prompts do `promo` (`promo.pt.md`, `promo.en.md`), do `training` e dos `slides` são templates Markdown com variáveis `{{nome}}`, no pacote. `sentry prompts eject <tipo>` copia um para `.sentry/prompts/`, onde o projeto o edita. O briefing opcional do promo fica em `.sentry/promo.md`.
 

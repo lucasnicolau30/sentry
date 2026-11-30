@@ -265,15 +265,66 @@ def test_init_repetido_nao_sobrescreve_o_brand_md_existente(projeto, monkeypatch
     assert caminho.read_bytes() == antes
 
 
-# cenario: o gitignore escrito pelo init nao ignora o brand.md
-def test_o_gitignore_escrito_pelo_init_nao_ignora_o_brand_md(projeto):
+# cenario: o gitignore escrito pelo init ignora o brand.md
+def test_o_gitignore_escrito_pelo_init_ignora_o_brand_md(projeto):
     if not shutil.which("git"):
         pytest.skip("o git não está instalado")
     subprocess.run(["git", "init", "-q"], cwd=projeto, check=True)
     initialize_project(projeto)
-    ignorado = subprocess.run(["git", "check-ignore", "-q", ".sentry/brand.md"], cwd=projeto)
-    assert ignorado.returncode == 1  # 1 = nenhum padrao o ignora
-    assert subprocess.run(["git", "check-ignore", "-q", ".sentry/sentry.db"], cwd=projeto).returncode == 0
+    assert subprocess.run(["git", "check-ignore", "-q", ".sentry/brand.md"], cwd=projeto).returncode == 0
+    linhas = (projeto / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert linhas[linhas.index(".sentry/brand.md") - 1].startswith("# ")  # o bloco leva comentário
+
+
+# cenario: projeto ja inicializado ganha a linha do brand md sem duplicar
+def test_projeto_ja_inicializado_ganha_a_linha_do_brand_md_sem_duplicar(projeto):
+    initialize_project(projeto)
+    gitignore = projeto / ".gitignore"
+    gitignore.write_text("node_modules/\n.sentry/sentry.db\n", encoding="utf-8")
+    brand_md = projeto / ".sentry" / "brand.md"
+    brand_md.write_text("---\nnome: Loja\n---\n", encoding="utf-8")
+    initialize_project(projeto)
+    initialize_project(projeto)
+    assert gitignore.read_text(encoding="utf-8").splitlines().count(".sentry/brand.md") == 1
+    assert brand_md.read_text(encoding="utf-8") == "---\nnome: Loja\n---\n"
+
+
+# cenario: init respeita quem versiona o brand md
+def test_init_respeita_quem_versiona_o_brand_md(projeto):
+    (projeto / ".gitignore").write_text("!.sentry/brand.md\n", encoding="utf-8")
+    initialize_project(projeto)
+    linhas = (projeto / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert ".sentry/brand.md" not in linhas and linhas.count("!.sentry/brand.md") == 1
+
+
+# cenario: o gitignore escrito pelo init ignora as fotos do manual
+def test_o_gitignore_escrito_pelo_init_ignora_as_fotos_do_manual(projeto):
+    if not shutil.which("git"):
+        pytest.skip("o git não está instalado")
+    subprocess.run(["git", "init", "-q"], cwd=projeto, check=True)
+    initialize_project(projeto)
+    assert subprocess.run(["git", "check-ignore", "-q", ".sentry/manual/fotos/uso/passo-1.png"], cwd=projeto).returncode == 0
+    gitignore = projeto / ".gitignore"
+    linhas = gitignore.read_text(encoding="utf-8").splitlines()
+    assert linhas[linhas.index(".sentry/manual/fotos/") - 1].startswith("# ")  # o bloco leva comentário
+    gitignore.write_text("!.sentry/manual/fotos/\n", encoding="utf-8")
+    initialize_project(projeto)
+    assert ".sentry/manual/fotos/" not in gitignore.read_text(encoding="utf-8").splitlines()
+
+
+# cenario: o gitignore escrito pelo init ignora a pasta brand
+def test_o_gitignore_escrito_pelo_init_ignora_a_pasta_brand(projeto):
+    if not shutil.which("git"):
+        pytest.skip("o git não está instalado")
+    subprocess.run(["git", "init", "-q"], cwd=projeto, check=True)
+    initialize_project(projeto)
+    assert subprocess.run(["git", "check-ignore", "-q", ".sentry/brand/mascote/pose.png"], cwd=projeto).returncode == 0
+    gitignore = projeto / ".gitignore"
+    linhas = gitignore.read_text(encoding="utf-8").splitlines()
+    assert linhas[linhas.index(".sentry/brand/") - 1] == ".sentry/brand.md"  # no mesmo bloco
+    gitignore.write_text("!.sentry/brand/" + chr(10), encoding="utf-8")
+    initialize_project(projeto)
+    assert ".sentry/brand/" not in gitignore.read_text(encoding="utf-8").splitlines()
 
 
 # cenario: app-url valida preenche os tokens vazios com o que o app declara

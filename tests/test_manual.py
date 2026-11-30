@@ -384,8 +384,8 @@ def test_manual_sem_secoes_pede_a_primeira(ambiente, capsys):
 def test_secao_com_roteiro_apagado_e_recusada(ambiente, capsys):
     cli.main(["manual", "cadastro"])
     (ambiente["projeto"] / ".sentry" / "training" / "cadastro.json").unlink()
-    assert cli.main(["manual"]) == cli.EXIT_INFRA
-    assert "nenhuma seção tem roteiro em .sentry/training/" in capsys.readouterr().out      # sem app para ler a identidade
+    assert cli.main(["manual", "--photo"]) == cli.EXIT_INFRA
+    assert "nenhuma seção tem roteiro em .sentry/training/" in capsys.readouterr().out      # sem tela para fotografar
 
 
 # Páginas com <head> próprio: é nele que o app declara nome, cor e ícone.
@@ -653,7 +653,7 @@ def test_app_fora_do_ar_e_recusado(ambiente, monkeypatch, capsys):
         porta = livre.getsockname()[1]
     escrever(ambiente["projeto"], "fora", {**ROTEIRO, "base": f"http://127.0.0.1:{porta}"})
     monkeypatch.setattr(training, "app_responde", APP_RESPONDE_REAL)
-    assert cli.main(["manual", "fora"]) == cli.EXIT_INFRA
+    assert cli.main(["manual", "fora", "--photo"]) == cli.EXIT_INFRA
     assert "suba o app" in capsys.readouterr().out
     assert not manual_do(ambiente).exists()
 

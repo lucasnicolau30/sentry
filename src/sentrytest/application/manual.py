@@ -2,11 +2,14 @@
 
 É o `training` sem o vídeo: os passos vêm do mesmo roteiro (`.sentry/training/<modulo>.json`) e o
 resto de cada seção (introdução, avisos, cartões) está no Markdown dela, que o dev ou o agente
-dele escreve (veja `manual_md`). Não chama agente nem gasta token. O fluxo não é reproduzido: do
-app o Sentry lê só a identidade (nome, cor e logo), na página de `base` do primeiro módulo, e ela
-vira o cabeçalho padrão de toda página do PDF. Por isso o app de `base` precisa estar no ar.
+dele escreve (veja `manual_md`). Não chama agente nem gasta token.
+
+Sem `--photo` o manual é só texto e nenhum navegador é aberto: nome, cor e logo vêm do `brand.md`, e o que
+ele não declara usa um padrão. Com `--photo` o roteiro é refeito no Playwright, cada passo leva a foto da tela,
+e a identidade que faltar no `brand.md` é lida na página de `base` do primeiro módulo (app no ar).
 """
 import re
+import ssl
 import struct
 import urllib.request
 import zlib
@@ -21,7 +24,7 @@ from fpdf.enums import Align
 
 from ..adapters.toml_config import load_config
 from . import brand as brand_md
-from . import manual_md, training
+from . import fotos, manual_md, training
 from .promo import IDIOMA_PADRAO, validar_idioma
 
 PASTA_DE_MANUAIS = Path(".sentry") / "manual"
@@ -80,6 +83,9 @@ DIAMETRO_DO_SELO = 8
 RECUO_DO_SELO = 4              # o selo mora dentro do cartão do passo, a esta distância da borda
 RECUO_DO_TEXTO_DO_PASSO = RECUO_DO_SELO + DIAMETRO_DO_SELO + 4
 ESPACO_ENTRE_PASSOS = 3
+LARGURA_MAXIMA_DA_FOTO = 150    # mm; a foto nunca passa da largura do texto do passo
+ALTURA_MAXIMA_DA_FOTO = 95     # mm
+ESPACO_DA_FOTO = 2
 TAMANHO_DO_NUMERO = 10.5         # o número dentro do selo
 ALTURA_DO_ALGARISMO = 0.716    # altura dos algarismos da Helvetica, em fração do corpo
 RESPIRO_DO_CARTAO = 3          # entre a borda do cartão e o texto, em cima e embaixo
@@ -135,12 +141,17 @@ class Identidade:
     avisos: dict = field(default_factory=_avisos_fixos)
 
 
-def _baixar_logo(url: str) -> bytes | None:
-    """O logo é enfeite: só PNG e JPEG (o que o PDF embute); qualquer outra coisa, ou falha, fica sem logo."""
+def _baixar_logo(url: str, base: str | None = None) -> bytes | None:
+    """O logo é enfeite: só PNG e JPEG (o que o PDF embute); qualquer outra coisa, ou falha, fica sem logo.
+
+    No endereço do próprio app (`base`) o certificado não é verificado, como na leitura pelo Playwright: app de
+    desenvolvimento costuma ter certificado autoassinado. Em qualquer outro endereço ele continua verificado."""
     if not url.startswith(("http://", "https://")):
         return None
+    do_app = base is not None and urlparse(url).netloc == urlparse(base).netloc
+    contexto = ssl._create_unverified_context() if do_app else None
     try:
-        with urllib.request.urlopen(url, timeout=TEMPO_DO_LOGO_S) as resposta:
+        with urllib.request.urlopen(url, timeout=TEMPO_DO_LOGO_S, context=contexto) as resposta:
             dados = resposta.read(LIMITE_DO_LOGO + 1)
     except (OSError, ValueError):
         return None
@@ -151,7 +162,7 @@ def _identidade(pagina, base: str) -> Identidade:
     lida = pagina.evaluate(IDENTIDADE_JS)
     return Identidade(nome=lida.get("nome") or urlparse(base).hostname or base,
                       cor=tuple(lida["cor"]) if lida.get("cor") else COR_PADRAO,
-                      logo=_baixar_logo(lida.get("logo") or ""))
+                      logo=_baixar_logo(lida.get("logo") or "", base))
 
 
 def _logo_do_brand(root: Path, valor: str) -> bytes | None:
@@ -176,8 +187,13 @@ def _avisos_do_brand(tokens: dict) -> dict:
     return avisos
 
 
-def identidade_do_projeto(root: Path, roteiro: dict, ler=None) -> Identidade:
-    """A identidade do manual: o `brand.md` vence; o que ele não declara vem da página de `base` do app.
+def _nome_do_projeto(root: Path) -> str:
+    return str(load_config(root).get("project", {}).get("name") or root.resolve().name)
+
+
+def identidade_do_projeto(root: Path, roteiro: dict | None, ler=None, *, ler_app: bool = True) -> Identidade:
+    """A identidade do manual: o `brand.md` vence; o que ele não declara vem da página de `base` do app ou,
+    com `ler_app=False` (sem navegador), do padrão: o nome do projeto, a cor neutra e nenhum logo.
 
     Com `nome` e `cor_acento` no brand o app não é lido, e portanto não precisa estar no ar nem exige o Playwright.
     As fontes do brand ficam de fora: o PDF usa as fontes que o fpdf2 embute.
@@ -185,7 +201,9 @@ def identidade_do_projeto(root: Path, roteiro: dict, ler=None) -> Identidade:
     atual = brand_md.carregar(root)
     tokens = atual.tokens if atual else {}
     lida = None
-    if not (tokens.get("nome") and tokens.get("cor_acento")):
+    if not ler_app:
+        lida = Identidade(nome=_nome_do_projeto(root), cor=COR_PADRAO)
+    elif not (tokens.get("nome") and tokens.get("cor_acento")):
         training.garantir_playwright()
         training.app_responde(roteiro["base"])
         lida = (ler or ler_identidade)(roteiro)
@@ -272,6 +290,7 @@ class ManualPDF(FPDF):
 
     def __init__(self, identidade: Identidade, textos: dict, versao: str = VERSAO_PADRAO):
         super().__init__()
+        self.fotos: dict = {}      # as fotos dos passos de cada seção, pelo módulo
         self.identidade, self.textos, self.secao, self.versao = identidade, textos, "", versao
         self.volta, self.rotulo_de_volta = self.add_link(), textos["voltar_inicio"]
         self.set_margins(20, 20, 20)
@@ -445,14 +464,28 @@ def _subtitulo(pdf: ManualPDF, texto: str, destaque: tuple[int, int, int]) -> No
     pdf.set_y(y + 9 + 4)
 
 
-def _medir_passo(pdf: ManualPDF, titulo: str, fala: str) -> float:
-    """A altura do cartão do passo: o respiro, o título, a fala e o respiro."""
+def _tamanho_da_foto(pdf: ManualPDF, foto: Path) -> tuple[float, float]:
+    """Largura e altura, em mm, com que a foto cabe no cartão do passo sem perder a proporção."""
+    from PIL import Image
+    with Image.open(foto) as imagem:
+        largura_px, altura_px = imagem.size
+    largura_util = pdf.w - pdf.l_margin - pdf.r_margin - RECUO_DO_TEXTO_DO_PASSO - 4
+    largura = min(largura_util, LARGURA_MAXIMA_DA_FOTO)
+    altura = largura * altura_px / largura_px
+    if altura > ALTURA_MAXIMA_DA_FOTO:
+        largura, altura = largura * ALTURA_MAXIMA_DA_FOTO / altura, ALTURA_MAXIMA_DA_FOTO
+    return largura, altura
+
+
+def _medir_passo(pdf: ManualPDF, titulo: str, fala: str, foto: Path | None = None) -> float:
+    """A altura do cartão do passo: o respiro, o título, a fala, a foto (se houver) e o respiro."""
     largura = pdf.w - pdf.l_margin - pdf.r_margin - RECUO_DO_TEXTO_DO_PASSO - 4
     pdf.set_font("Helvetica", "B", TAMANHO_PASSO)
     linhas_do_titulo = _linhas(pdf, largura, LINHA_DO_PASSO, _sem_negrito(titulo))
     pdf.set_font("Helvetica", "", TAMANHO_CORPO)
-    return (RESPIRO_DO_CARTAO + linhas_do_titulo * LINHA_DO_PASSO + 1
-            + _linhas(pdf, largura, LINHA_DO_CORPO, fala) * LINHA_DO_CORPO + RESPIRO_DO_CARTAO)
+    altura = (RESPIRO_DO_CARTAO + linhas_do_titulo * LINHA_DO_PASSO + 1
+              + _linhas(pdf, largura, LINHA_DO_CORPO, fala) * LINHA_DO_CORPO + RESPIRO_DO_CARTAO)
+    return altura + (_tamanho_da_foto(pdf, foto)[1] + ESPACO_DA_FOTO if foto else 0)
 
 
 def _selo(pdf: ManualPDF, centro_y: float) -> None:
@@ -475,7 +508,8 @@ def _numero_no_selo(pdf: ManualPDF, n: int, centro_y: float) -> None:
                     texto_sobre(pdf.identidade.cor))
 
 
-def _passo(pdf: ManualPDF, n: int, titulo: str, fala: str, altura: float, reservar: float = 0) -> None:
+def _passo(pdf: ManualPDF, n: int, titulo: str, fala: str, altura: float, reservar: float = 0,
+           foto: Path | None = None) -> None:
     """Um passo: o cartão claro com o selo redondo numerado dentro, o título em negrito e a fala. Vira também um marcador do PDF (o painel de
     navegação do leitor). `reservar` é o espaço que deve sobrar logo abaixo (o fecho, para o
     último passo não ficar sem ele na página)."""
@@ -501,6 +535,13 @@ def _passo(pdf: ManualPDF, n: int, titulo: str, fala: str, altura: float, reserv
     pdf.set_text_color(*CINZA_DO_TEXTO)
     pdf.set_xy(recuo, pdf.get_y() + 1)
     pdf.multi_cell(miolo, LINHA_DO_CORPO, _md(fala), new_x="LEFT", new_y="NEXT", align="L", markdown=True)
+    if foto:
+        largura_da_foto, altura_da_foto = _tamanho_da_foto(pdf, foto)
+        topo = y + altura - RESPIRO_DO_CARTAO - altura_da_foto
+        pdf.image(str(foto), x=recuo, y=topo, w=largura_da_foto, h=altura_da_foto)
+        pdf.set_draw_color(*tom_claro(cor, 0.35))
+        pdf.set_line_width(0.2)
+        pdf.rect(recuo, topo, largura_da_foto, altura_da_foto)
     pdf.set_y(y + altura + ESPACO_ENTRE_PASSOS)
 
 
@@ -644,12 +685,13 @@ def _cartoes(pdf: ManualPDF, itens: list[tuple[str, str]]) -> None:
         pdf.set_y(y + altura + ESPACO_ENTRE_BLOCOS)
 
 
-def _passos(pdf: ManualPDF, textos: dict, passos: list) -> None:
-    """O "Passo a passo" da seção: um cartão por passo e o fecho."""
+def _passos(pdf: ManualPDF, textos: dict, passos: list, fotos: list | None = None) -> None:
+    """O "Passo a passo" da seção: um cartão por passo (com a foto da tela, quando houver) e o fecho."""
     _subtitulo(pdf, textos["passos"], cor_legivel(pdf.identidade.cor))
     for indice, passo in enumerate(passos, start=1):
-        _passo(pdf, indice, passo.titulo, passo.fala, _medir_passo(pdf, passo.titulo, passo.fala),
-               reservar=ALTURA_DO_FIM if indice == len(passos) else 0)
+        foto = fotos[indice - 1] if fotos and indice <= len(fotos) else None
+        _passo(pdf, indice, passo.titulo, passo.fala, _medir_passo(pdf, passo.titulo, passo.fala, foto),
+               reservar=ALTURA_DO_FIM if indice == len(passos) else 0, foto=foto)
     _fim(pdf, textos)
     pdf.ln(ESPACO_ENTRE_BLOCOS * 2)
 
@@ -684,8 +726,21 @@ def _secao(pdf: ManualPDF, n: int, secao, textos: dict, nova_pagina: bool) -> in
         elif tipo == "cartoes":
             _cartoes(pdf, bloco[1])
         else:
-            _passos(pdf, textos, bloco[1])
+            _passos(pdf, textos, bloco[1], pdf.fotos.get(secao.modulo))
     return primeira_pagina
+
+
+def fotos_dos_passos(root: Path, modulo: str) -> list[Path | None]:
+    """A foto de cada passo do manual da seção, na ordem em que eles aparecem. Os passos marcados com
+    `"manual": false` ficam sem foto (e fora do manual). Se as fotos não são do roteiro de hoje (outro
+    endereço, outra ação, outra ordem ou outro número de passos), nenhuma é usada: ligar foto velha a passo
+    novo seria afirmar o que a tela não mostra."""
+    roteiro = training.carregar_roteiro(root, modulo)
+    existentes = fotos.fotos_existentes(root, modulo)
+    if (not existentes or set(existentes) != set(range(1, len(roteiro["passos"]) + 1))
+            or not fotos.sao_do_roteiro(root, modulo, roteiro)):
+        return []
+    return [existentes[n] for n, passo in enumerate(roteiro["passos"], start=1) if passo.get("manual", True)]
 
 
 def _montar(dados: dict, paginas: dict[int, int]) -> tuple[ManualPDF, dict[int, int]]:
@@ -693,6 +748,7 @@ def _montar(dados: dict, paginas: dict[int, int]) -> tuple[ManualPDF, dict[int, 
     sumário as imprime); devolve a página de cada seção nesta."""
     identidade, textos, secoes = dados["identidade"], dados["textos"], dados["secoes"]
     pdf = ManualPDF(identidade, textos, dados["versao"])
+    pdf.fotos = dados.get("fotos", {})
     pdf.add_page()
     _faixa_do_titulo(pdf, dados)
     _data(pdf, dados)
@@ -725,15 +781,19 @@ class Resultado:
     pdf: Path
     secao: Path | None = None       # a seção que `sentry manual <modulo>` criou ou atualizou
     criada: bool = False
+    sem_identidade: tuple = ()      # sem `--photo`: o que o brand.md não declara e ficou no padrão
+    reaproveitadas: tuple = ()      # (módulo, data) das fotos que entraram sem ser tiradas nesta execução
+    descartadas: tuple = ()         # módulos com fotos salvas que não valem para o roteiro de hoje
 
 
 def gerar_manual(root: Path, modulo: str | None = None, idioma: str = IDIOMA_PADRAO, *,
-                 ler_identidade_fn=None) -> Resultado:
-    """Sincroniza as seções com os roteiros, lê a identidade do app e grava `.sentry/manual/manual-<idioma>.pdf`.
+                 ler_identidade_fn=None, tirar_fotos: bool = False, fotografar_fn=None) -> Resultado:
+    """Sincroniza as seções com os roteiros e grava `.sentry/manual/manual-<idioma>.pdf`.
 
     Com `modulo`, cria a seção dele ou atualiza os passos dela; sem, atualiza os passos de todas as
-    seções que já existem. Tudo que dá para recusar sem abrir navegador é recusado antes; e o app é
-    testado antes do Playwright, para o erro dizer "suba o app" em vez de um net::ERR_CONNECTION_REFUSED.
+    seções que já existem. Sem `tirar_fotos` o PDF não leva foto e nenhum navegador é aberto. Com ele, tudo
+    que dá para recusar sem navegador é recusado antes; e o app é testado antes do Playwright, para o erro
+    dizer "suba o app" em vez de um net::ERR_CONNECTION_REFUSED.
     """
     validar_idioma(idioma)
     erros_do_brand = brand_md.validar_brand(root)  # antes de ler o app e de mexer nas seções
@@ -748,11 +808,32 @@ def gerar_manual(root: Path, modulo: str | None = None, idioma: str = IDIOMA_PAD
     if not secoes:
         raise ValueError("o manual ainda não tem seções: crie a primeira com `sentry manual <modulo>`")
     com_roteiro = [secao for secao in secoes if training.caminho_do_roteiro(root, secao.modulo).is_file()]
-    if not com_roteiro:
-        raise ValueError("nenhuma seção tem roteiro em .sentry/training/: o nome, a cor e a logo do app vêm "
-                         "da página de `base` do roteiro de uma seção")
-    roteiro = training.carregar_roteiro(root, com_roteiro[0].modulo)
-    identidade = identidade_do_projeto(root, roteiro, ler_identidade_fn)
+    if tirar_fotos and not com_roteiro:
+        raise ValueError("nenhuma seção tem roteiro em .sentry/training/: sem roteiro não há tela para fotografar")
+    fotografados = []
+    if tirar_fotos:
+        for secao in ([s for s in com_roteiro if s.modulo == modulo] if modulo is not None else com_roteiro):
+            (fotografar_fn or fotos.fotografar)(root, secao.modulo)
+            fotografados.append(secao.modulo)
+    roteiro = training.carregar_roteiro(root, com_roteiro[0].modulo) if com_roteiro else None
+    identidade = identidade_do_projeto(root, roteiro, ler_identidade_fn, ler_app=tirar_fotos)
+    atual = brand_md.carregar(root)
+    tokens = atual.tokens if atual else {}
+    sem_identidade = () if tirar_fotos else tuple(c for c in ("nome", "cor_acento", "logo") if not tokens.get(c))
     versao = str(load_config(root).get("manual", {}).get("versao", VERSAO_PADRAO))
-    pdf = montar_pdf(conteudo(secoes, idioma, identidade, versao=versao), root / PASTA_DE_MANUAIS / f"manual-{idioma}.pdf")
-    return Resultado(pdf=pdf, secao=arquivo, criada=criada)
+    dados = conteudo(secoes, idioma, identidade, versao=versao)
+    dados["fotos"] = {secao.modulo: lista for secao in com_roteiro
+                      if (lista := fotos_dos_passos(root, secao.modulo))} if tirar_fotos else {}
+    reaproveitadas, descartadas = [], []
+    for secao in com_roteiro if tirar_fotos else []:
+        salvas = fotos.fotos_existentes(root, secao.modulo)
+        if secao.modulo in fotografados or not salvas:
+            continue
+        if secao.modulo in dados["fotos"]:
+            tiradas = min(arquivo.stat().st_mtime for arquivo in salvas.values())
+            reaproveitadas.append((secao.modulo, date.fromtimestamp(tiradas).strftime(dados["textos"]["data"])))
+        else:
+            descartadas.append(secao.modulo)
+    pdf = montar_pdf(dados, root / PASTA_DE_MANUAIS / f"manual-{idioma}.pdf")
+    return Resultado(pdf=pdf, secao=arquivo, criada=criada, sem_identidade=sem_identidade,
+                     reaproveitadas=tuple(reaproveitadas), descartadas=tuple(descartadas))

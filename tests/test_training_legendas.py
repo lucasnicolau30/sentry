@@ -498,3 +498,33 @@ def test_erro_de_video_do_training_nomeia_o_treinamento_sem_agente(ambiente, cap
     assert cli.main(["training", "cadastro"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert "o vídeo do treinamento está fora do padrão" in saida and "agente" not in saida.split("erro:")[1]
+
+
+# cenario: video anterior aberto em outro programa da erro claro
+def test_video_anterior_aberto_em_outro_programa_da_erro_claro(ambiente, monkeypatch, capsys):
+    anterior = ambiente["projeto"] / VIDEO
+    anterior.parent.mkdir(parents=True)
+    anterior.write_bytes(b"ANTERIOR")
+    original = Path.unlink
+
+    def unlink_travado(self, *args, **kwargs):
+        if self.name == anterior.name:
+            raise PermissionError(32, "O arquivo já está sendo usado por outro processo")
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", unlink_travado)
+    assert cli.main(["training", "cadastro"]) == cli.EXIT_INFRA
+    saida = capsys.readouterr().out
+    assert "aberto em outro programa" in saida and "training-cadastro-pt.mp4" in saida
+    assert "Traceback" not in saida
+    monkeypatch.undo()
+    assert anterior.read_bytes() == b"ANTERIOR"
+
+
+# cenario: video final aceita a mesma tolerancia da gravacao alinhada
+def test_video_final_aceita_a_mesma_tolerancia_da_gravacao_alinhada(ambiente, monkeypatch):
+    assert training.MARGEM_DA_MEDIDA_S == training.TOLERANCIA_DO_RELOGIO_S
+    medidas_do_webm(monkeypatch, [12.5 - 1.2])
+    ambiente["medidas"] = (1920, 1080, 12.5 - 1.2)
+    assert cli.main(["training", "cadastro"]) == cli.EXIT_OK
+    assert (ambiente["projeto"] / VIDEO).is_file()

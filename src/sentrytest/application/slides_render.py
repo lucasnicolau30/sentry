@@ -23,7 +23,7 @@ from .promo import (
 
 SKILL_DOS_SLIDES = "frontend-slides"
 LARGURA, ALTURA = 1920, 1080
-ESPERA_DA_ANIMACAO_MS = 400
+ESPERA_DA_ANIMACAO_MS = 2000
 
 # Mostra só o slide `i`: a skill controla a visibilidade pelas classes `active` e `visible`.
 ATIVAR_SLIDE_JS = """
@@ -67,14 +67,17 @@ def checar_dependencias_slides(root: Path, *, agente=None, which=None, home: Pat
     return Agente([executavel, "-p", MARCADOR_DO_PEDIDO, "--allowedTools", FERRAMENTAS], nome, padrao=True)
 
 
-def montar_prompt(root: Path, modulo: str, idioma: str, deck_md: str, saida: Path) -> str:
-    leitura = slides.ler_deck(deck_md, f"{slides.PASTA_DOS_SLIDES.as_posix()}/{modulo}.md")
-    return prompts.montar(root, "slides", {
+def montar_prompt(root: Path, modulo: str, idioma: str, deck_md: str, saida: Path, tipo: str = slides.TIPO_PADRAO) -> str:
+    leitura = slides.ler_deck(deck_md, f"{slides.PASTA_DOS_SLIDES.as_posix()}/{slides.nome_do_deck(modulo, tipo)}.md")
+    valores = {
         "titulo": leitura.titulo,
         "idioma": training.IDIOMA_NO_PROMPT[idioma],
         "deck": slides.texto_do_deck(deck_md),
         "saida": saida.as_posix(),
-    }, idioma)
+    }
+    if tipo == "promo":
+        return prompts.montar(root, "slides.promo", valores, idioma)
+    return prompts.montar(root, "slides", valores, idioma)
 
 
 def medir_html(html: Path) -> tuple[int, int, int]:
@@ -146,21 +149,23 @@ def exportar_pdf(html: Path, pdf: Path) -> Path:
 
 
 def gerar_slides(root: Path, modulo: str, idioma: str = "pt", *, agente=None, which=None, run=None,
-                 home: Path | None = None, exportar=None, medir=None) -> Resultado:
+                 home: Path | None = None, exportar=None, medir=None, tipo: str = slides.TIPO_PADRAO) -> Resultado:
     """Monta o deck do módulo, aciona o agente para o HTML e exporta o PDF, em `.sentry/slides/`."""
     validar_idioma(idioma)
+    slides.validar_tipo(tipo)
     prompts.checar(root, "slides")                       # brand e template do projeto
     faltam = slides.tokens_ausentes_para_slides(root)
     if faltam:
         raise ValueError(f"faltam em .sentry/brand.md os tokens obrigatórios dos slides: {', '.join(faltam)}")
     acionado = checar_dependencias_slides(root, agente=agente, which=which, home=home)
-    arquivo, criado = slides.sincronizar(root, modulo, idioma)       # recusa roteiro e deck inválidos
+    arquivo, criado = slides.sincronizar(root, modulo, idioma, tipo)       # recusa roteiro e deck inválidos
     training.garantir_playwright()
-    html = root / slides.PASTA_DOS_SLIDES / f"{modulo}-{idioma}.html"
-    pdf = root / slides.PASTA_DOS_SLIDES / f"{modulo}-{idioma}.pdf"
+    nome = slides.nome_do_deck(modulo, tipo)
+    html = root / slides.PASTA_DOS_SLIDES / f"{nome}-{idioma}.html"
+    pdf = root / slides.PASTA_DOS_SLIDES / f"{nome}-{idioma}.pdf"
     html.unlink(missing_ok=True)                        # um HTML de outra rodada não passa por saída nova
     pdf.unlink(missing_ok=True)
-    pedido = montar_prompt(root, modulo, idioma, arquivo.read_bytes().decode("utf-8"), html.relative_to(root))
+    pedido = montar_prompt(root, modulo, idioma, arquivo.read_bytes().decode("utf-8"), html.relative_to(root), tipo)
     resposta = rodar_agente(root, pedido, acionado, run=run)
     if not html.is_file():
         raise ValueError(f"o agente (`{acionado.nome}`) terminou, mas não deixou o HTML em "

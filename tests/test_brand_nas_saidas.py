@@ -13,10 +13,9 @@ from pathlib import Path
 import pytest
 
 from sentrytest import cli
-from sentrytest.application import brand, manual, training
+from sentrytest.application import brand, fotos, manual, training
 from sentrytest.application.manual import AVISOS, Identidade, tom_claro
 
-ROOT = Path(__file__).resolve().parent.parent
 NAVEGADOR_INSTALADO = training.navegador_instalado
 VERDE = (21, 128, 61)
 
@@ -61,6 +60,7 @@ def ambiente(projeto: Path, monkeypatch) -> dict:
     monkeypatch.setattr(training, "sync_playwright", object())
     monkeypatch.setattr(training, "app_responde", lambda base, timeout=5: consultas.append(base))
     monkeypatch.setattr(manual, "ler_identidade", ler_identidade)
+    monkeypatch.setattr(fotos, "fotografar", lambda root, modulo: [])  # com --photo, sem navegador de verdade
     conteudo_real = manual.conteudo
 
     def espia(secoes, idioma, identidade, *args, **kwargs):
@@ -142,7 +142,7 @@ def test_o_nome_do_brand_md_vence_o_do_app_no_manual(ambiente):
 # cenario: a cor_acento do brand.md vence a cor do app no manual
 def test_a_cor_acento_do_brand_md_vence_a_cor_do_app_no_manual(ambiente):
     escrever_brand(ambiente["projeto"], "cor_acento: #b45309")
-    assert cli.main(["manual", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["manual", "cadastro", "--photo"]) == cli.EXIT_OK
     assert ambiente["identidades"][0].cor == (180, 83, 9)
     assert ambiente["leituras"] == [ROTEIRO["base"]]  # sem o nome no brand, o app ainda e lido
 
@@ -159,7 +159,7 @@ def test_com_nome_e_cor_acento_no_brand_o_manual_nao_le_o_app(ambiente, monkeypa
 # cenario: brand.md so com o nome completa o resto pela leitura do app
 def test_brand_md_so_com_o_nome_completa_o_resto_pela_leitura_do_app(ambiente):
     escrever_brand(ambiente["projeto"], "nome: Loja do Brand")
-    assert cli.main(["manual", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["manual", "cadastro", "--photo"]) == cli.EXIT_OK
     identidade = ambiente["identidades"][0]
     assert identidade.nome == "Loja do Brand"
     assert identidade.cor == VERDE and identidade.logo == png_minimo()
@@ -167,7 +167,7 @@ def test_brand_md_so_com_o_nome_completa_o_resto_pela_leitura_do_app(ambiente):
 
 # cenario: sem brand.md o manual usa a identidade do app como antes
 def test_sem_brand_md_o_manual_usa_a_identidade_do_app_como_antes(ambiente):
-    assert cli.main(["manual", "cadastro"]) == cli.EXIT_OK
+    assert cli.main(["manual", "cadastro", "--photo"]) == cli.EXIT_OK
     identidade = ambiente["identidades"][0]
     assert (identidade.nome, identidade.cor, identidade.logo) == ("Loja Verde", VERDE, png_minimo())
     assert ambiente["leituras"] == [ROTEIRO["base"]] and ambiente["consultas"] == [ROTEIRO["base"]]
@@ -250,14 +250,6 @@ def test_as_fontes_do_brand_md_nao_mudam_o_pdf_nem_geram_erro(ambiente):
     assert cli.main(["manual", "cadastro"]) == cli.EXIT_OK
     assert manual_pdf(ambiente).read_bytes().startswith(b"%PDF")
     assert b"Fraunces" not in manual_pdf(ambiente).read_bytes()
-
-
-# cenario: o brand.md do repositorio e valido e tem os cinco tokens dos slides
-def test_o_brand_md_do_repositorio_e_valido_e_tem_os_cinco_tokens_dos_slides():
-    assert brand.validar_brand(ROOT) == []
-    atual = brand.carregar(ROOT)
-    assert brand.tokens_ausentes_para_slides(atual) == []
-    assert (ROOT / atual.tokens["logo"]).is_file()
 
 
 PAGINA = ('<!doctype html><title>Tema</title><meta name="theme-color" content="#0a66c2">'

@@ -243,7 +243,7 @@ def test_training_grava_os_passos_no_navegador_e_marca_o_tempo_de_cada_um(tmp_pa
 def test_training_para_quando_o_app_da_base_nao_responde(ambiente, monkeypatch, capsys):
     monkeypatch.setattr(training, "app_responde", APP_RESPONDE_REAL)
     escrever(ambiente["projeto"], "fora", {**ROTEIRO, "base": "http://127.0.0.1:9"})
-    codigo = cli.main(["training", "fora", "--agente"])
+    codigo = cli.main(["training", "fora", "--agent"])
     assert codigo == cli.EXIT_INFRA
     assert "não respondeu" in capsys.readouterr().out
     assert ambiente["chamadas"] == []
@@ -255,7 +255,7 @@ def test_training_para_quando_o_app_da_base_nao_responde(ambiente, monkeypatch, 
 def test_training_para_quando_falta_uma_dependencia(ambiente, monkeypatch, capsys, ausente):
     original = ambiente["which"]
     monkeypatch.setattr(promo.shutil, "which", lambda nome: None if nome == ausente else original(nome))
-    codigo = cli.main(["training", "cadastro", "--agente"])
+    codigo = cli.main(["training", "cadastro", "--agent"])
     assert codigo == cli.EXIT_INFRA
     assert ausente.lower() in capsys.readouterr().out.lower()
     assert ambiente["gravacoes"] == []
@@ -266,7 +266,7 @@ def test_training_para_quando_falta_uma_dependencia(ambiente, monkeypatch, capsy
 # cenario: flag agente mantem o fluxo do brag
 # cenario: training monta o video em portugues por padrao
 def test_training_monta_o_video_em_portugues_por_padrao(ambiente, capsys):
-    codigo = cli.main(["training", "cadastro", "--agente"])
+    codigo = cli.main(["training", "cadastro", "--agent"])
     assert codigo == cli.EXIT_OK
     assert len(ambiente["chamadas"]) == 1
     prompt = ambiente["chamadas"][0][2]
@@ -280,8 +280,8 @@ def test_training_monta_o_video_em_portugues_por_padrao(ambiente, capsys):
 
 # cenario: training com lang en roda o brag de novo em ingles
 def test_training_com_lang_en_roda_o_brag_de_novo_em_ingles(ambiente):
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
-    assert cli.main(["training", "cadastro", "--agente", "--lang", "en"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent", "--lang", "en"]) == cli.EXIT_OK
     assert len(ambiente["chamadas"]) == 2
     assert "English" in ambiente["chamadas"][1][2]
     pasta = ambiente["projeto"] / ".sentry" / "video"
@@ -293,7 +293,7 @@ def test_training_propaga_a_falha_do_claude_sem_deixar_video_parcial(ambiente, m
     def falha(comando, **kwargs):
         return subprocess.CompletedProcess(comando, 7, stdout="", stderr="sessão expirada")
     monkeypatch.setattr(promo.subprocess, "run", falha)
-    codigo = cli.main(["training", "cadastro", "--agente"])
+    codigo = cli.main(["training", "cadastro", "--agent"])
     assert codigo == cli.EXIT_INFRA
     assert "sessão expirada" in capsys.readouterr().out
     assert not list((ambiente["projeto"] / ".sentry" / "video").glob("*.mp4"))
@@ -376,7 +376,7 @@ def test_training_pede_um_caminho_exato_e_apaga_o_video_velho_dele(ambiente):
     velho = ambiente["projeto"] / "brag-output" / "training-cadastro-pt.mp4"
     velho.parent.mkdir()
     velho.write_bytes(b"VELHO")
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert "exatamente em brag-output/training-cadastro-pt.mp4" in ambiente["chamadas"][0][2]
     assert not velho.exists()  # o velho saiu do caminho antes do claude rodar
 
@@ -391,7 +391,7 @@ def test_training_usa_o_video_do_caminho_pedido_quando_o_claude_o_grava(ambiente
         (alvo.parent / "outro.mp4").write_bytes(b"OUTRO")
         return subprocess.CompletedProcess(comando, 0, stdout="", stderr="")
     monkeypatch.setattr(promo.subprocess, "run", run)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     video = ambiente["projeto"] / ".sentry" / "video" / "training-cadastro-pt.mp4"
     assert video.read_bytes() == b"NO-CAMINHO-PEDIDO"
 
@@ -428,7 +428,7 @@ def comando_de_playwright(ambiente, monkeypatch, *, pacote_ausente=False, navega
 # cenario: training instala o playwright quando falta o pacote
 def test_training_instala_o_playwright_quando_falta_o_pacote(ambiente, monkeypatch, capsys):
     comandos = comando_de_playwright(ambiente, monkeypatch, pacote_ausente=True)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert comandos == [[sys.executable, "-m", "pip", "install", "playwright"]]
     assert "instalando com pip" in capsys.readouterr().out
     assert len(ambiente["gravacoes"]) == 1  # depois de instalar, segue para a gravação
@@ -437,7 +437,7 @@ def test_training_instala_o_playwright_quando_falta_o_pacote(ambiente, monkeypat
 # cenario: training instala o chromium quando falta so o navegador
 def test_training_instala_o_chromium_quando_falta_so_o_navegador(ambiente, monkeypatch, capsys):
     comandos = comando_de_playwright(ambiente, monkeypatch, navegador_ausente=True)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert comandos == [[sys.executable, "-m", "playwright", "install", "chromium"]]
     assert "150 MB" in capsys.readouterr().out
     assert len(ambiente["gravacoes"]) == 1
@@ -453,7 +453,7 @@ def test_training_instala_o_chromium_quando_falta_so_o_navegador(ambiente, monke
 ])
 def test_training_para_quando_a_instalacao_do_playwright_falha(ambiente, monkeypatch, capsys, opcoes, trecho):
     comando_de_playwright(ambiente, monkeypatch, **opcoes)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert trecho in saida
     assert "pip install playwright && playwright install chromium" in saida
@@ -463,14 +463,14 @@ def test_training_para_quando_a_instalacao_do_playwright_falha(ambiente, monkeyp
 def test_training_avisa_quando_o_pip_instala_mas_o_pacote_nao_carrega(ambiente, monkeypatch, capsys):
     comando_de_playwright(ambiente, monkeypatch, pacote_ausente=True)
     monkeypatch.setattr(training, "_carregar_playwright", lambda: False)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     assert "não o carregou" in capsys.readouterr().out
 
 
 def test_training_avisa_quando_o_chromium_instala_mas_nao_aparece(ambiente, monkeypatch, capsys):
     comando_de_playwright(ambiente, monkeypatch, navegador_ausente=True)
     monkeypatch.setattr(training, "navegador_instalado", lambda **kwargs: False)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     assert "não o encontrou" in capsys.readouterr().out
 
 
@@ -510,7 +510,7 @@ def test_navegador_instalado_e_falso_quando_a_consulta_nao_executa(falha):
 # cenario: training instala o brag quando ele esta ausente
 def test_training_instala_o_brag_quando_ele_esta_ausente(ambiente):
     (ambiente["home"] / ".claude" / "skills" / "brag" / "SKILL.md").unlink()
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert ambiente["instalacoes"][-1] == ["install", "brag@brag"]
     assert len(ambiente["chamadas"]) == 1
 
@@ -537,7 +537,7 @@ def test_training_roda_o_agente_declarado_no_sentry_toml(ambiente):
     (ambiente["projeto"] / "sentry.toml").write_text(
         '[video]\nagente = ["meu-agente", "--rodar", "{prompt}"]\n', encoding="utf-8")
     (ambiente["home"] / ".claude" / "skills" / "brag" / "SKILL.md").unlink()
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert ambiente["instalacoes"] == []
     comando = ambiente["chamadas"][0]
     assert comando[:2] == ["/bin/meu-agente", "--rodar"] and len(comando) == 3
@@ -551,7 +551,7 @@ def test_brand_md_invalido_recusa_o_training_antes_de_gravar(ambiente, capsys):
     brand = ambiente["projeto"] / ".sentry" / "brand.md"
     brand.parent.mkdir(parents=True, exist_ok=True)
     brand.write_text("---\ncor_acento: verde\n---\n", encoding="utf-8")
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert ".sentry/brand.md" in saida and "cor_acento" in saida
     assert ambiente["gravacoes"] == [] and ambiente["chamadas"] == []
@@ -563,7 +563,7 @@ VIDEO = Path(".sentry") / "video" / "training-cadastro-pt.mp4"
 
 # cenario: template do training fixa o formato e a faixa de legenda
 def test_template_do_training_fixa_o_formato_e_a_faixa_de_legenda(ambiente):
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     prompt = ambiente["chamadas"][0][2]
     for trecho in ("1920x1080", "sem abertura nem encerramento", "120 px", "1707x960", "fonte do corpo",
                    "cor de fundo", "cor de texto", "Uma legenda por passo", "no máximo 5 s a mais"):
@@ -572,7 +572,7 @@ def test_template_do_training_fixa_o_formato_e_a_faixa_de_legenda(ambiente):
 
 # cenario: training grava o video que esta no padrao
 def test_training_grava_o_video_que_esta_no_padrao(ambiente):
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert (ambiente["projeto"] / VIDEO).is_file()
 
 
@@ -580,14 +580,14 @@ def test_training_grava_o_video_que_esta_no_padrao(ambiente):
 @pytest.mark.parametrize("duracao", [11.5, 17.5])
 def test_training_aceita_os_dois_extremos_da_duracao(ambiente, duracao):
     ambiente["medidas"]["valor"] = (1920, 1080, duracao)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert (ambiente["projeto"] / VIDEO).is_file()
 
 
 # cenario: training recusa video com resolucao fora do padrao sem gravar
 def test_training_recusa_video_com_resolucao_fora_do_padrao_sem_gravar(ambiente, capsys):
     ambiente["medidas"]["valor"] = (1280, 720, 14.0)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert "1280x720" in saida and "1920x1080" in saida
     assert not (ambiente["projeto"] / VIDEO).exists()
@@ -596,7 +596,7 @@ def test_training_recusa_video_com_resolucao_fora_do_padrao_sem_gravar(ambiente,
 # cenario: training recusa video mais longo que a gravacao mais 5 segundos
 def test_training_recusa_video_mais_longo_que_a_gravacao_mais_5_segundos(ambiente, capsys):
     ambiente["medidas"]["valor"] = (1920, 1080, 30.0)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert "30 s" in saida and "17.5 s" in saida
     assert not (ambiente["projeto"] / VIDEO).exists()
@@ -605,9 +605,9 @@ def test_training_recusa_video_mais_longo_que_a_gravacao_mais_5_segundos(ambient
 # cenario: training recusa video mais curto que a gravacao
 def test_training_recusa_video_mais_curto_que_a_gravacao(ambiente, capsys):
     ambiente["medidas"]["valor"] = (1920, 1080, 6.0)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
-    assert "6 s" in saida and "11.5 s" in saida
+    assert "6 s" in saida and "11 s" in saida
     assert not (ambiente["projeto"] / VIDEO).exists()
 
 
@@ -616,7 +616,7 @@ def test_training_recusa_video_que_o_ffprobe_nao_consegue_ler(ambiente, monkeypa
     def run(comando, **kwargs):
         return subprocess.CompletedProcess(comando, 1, stdout="", stderr="Invalid data found")
     monkeypatch.setattr(promo, "sondar_video", lambda video, **kwargs: SONDAR_REAL(video, run=run))
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     assert "confer" in capsys.readouterr().out
     assert not (ambiente["projeto"] / VIDEO).exists()
 
@@ -627,14 +627,14 @@ def test_video_reprovado_nao_substitui_o_training_anterior(ambiente):
     anterior.parent.mkdir(parents=True)
     anterior.write_bytes(b"ANTERIOR")
     ambiente["medidas"]["valor"] = (1280, 720, 14.0)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     assert anterior.read_bytes() == b"ANTERIOR"
 
 
 # cenario: training para antes de gravar quando falta o ffprobe
 def test_training_para_antes_de_gravar_quando_falta_o_ffprobe(ambiente, monkeypatch, capsys):
     monkeypatch.setattr(promo.shutil, "which", lambda nome: None if nome == "ffprobe" else ambiente["which"](nome))
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     assert "ffprobe" in capsys.readouterr().out
     assert ambiente["chamadas"] == [] and ambiente["gravacoes"] == []
 
@@ -646,7 +646,7 @@ def test_conferencia_do_training_vale_tambem_para_template_sobrescrito_pelo_proj
     texto = "/brag Monte o vídeo {{titulo}} de {{gravacao}} em {{duracao}} s, {{idioma}}, saída {{saida}}.\n\n{{passos}}\n"
     (pasta / "training.md").write_text(texto, encoding="utf-8")
     ambiente["medidas"]["valor"] = (1280, 720, 14.0)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     assert "1280x720" in capsys.readouterr().out
 
 
@@ -679,7 +679,7 @@ def test_training_grava_o_video_e_avisa_o_que_ficou_quando_a_pasta_do_brag_esta_
         return subprocess.CompletedProcess(comando, 0, stdout="", stderr="")
     monkeypatch.setattr(promo.subprocess, "run", run)
     pasta_em_uso(monkeypatch)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert "composition" in capsys.readouterr().out
     assert (ambiente["projeto"] / VIDEO).read_bytes() == b"video-do-treino"
 
@@ -688,7 +688,7 @@ def test_training_grava_o_video_e_avisa_o_que_ficou_quando_a_pasta_do_brag_esta_
 def test_a_repeticao_vale_tambem_com_o_agente(ambiente, monkeypatch, capsys):
     fila = iter([1.5, 12.5])
     monkeypatch.setattr(training, "medir_gravacao", lambda gravacao: next(fila))
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_OK
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_OK
     assert len(ambiente["gravacoes"]) == 2
     assert len(ambiente["chamadas"]) == 1  # o agente só é acionado depois da segunda gravação
     assert "gravando de novo" in capsys.readouterr().out
@@ -697,6 +697,177 @@ def test_a_repeticao_vale_tambem_com_o_agente(ambiente, monkeypatch, capsys):
 # cenario: erro de video do training nomeia o treinamento
 def test_erro_de_video_do_training_nomeia_o_treinamento_com_agente(ambiente, capsys):
     ambiente["medidas"]["valor"] = (1280, 720, 14.0)
-    assert cli.main(["training", "cadastro", "--agente"]) == cli.EXIT_INFRA
+    assert cli.main(["training", "cadastro", "--agent"]) == cli.EXIT_INFRA
     saida = capsys.readouterr().out
     assert "o vídeo do treinamento está fora do padrão" in saida and "gerado pelo agente" not in saida
+
+
+# --- a página de abertura não é recarregada -------------------------------------------------------------------
+
+class PaginaQueAnota:
+    def __init__(self, url=""):
+        self.destinos = []
+        self.url = url
+
+    def goto(self, url, wait_until=None):
+        self.destinos.append(url)
+
+
+def passo_ir(caminho: str) -> dict:
+    return {"titulo": "Abrir", "fala": "Esta é a página.", "acao": {"ir": caminho}}
+
+
+# cenario: primeiro passo ir para a propria base nao recarrega a pagina
+@pytest.mark.parametrize("caminho", ["/", "", "//"])
+def test_primeiro_passo_ir_para_a_propria_base_nao_recarrega_a_pagina(caminho):
+    pagina = PaginaQueAnota()
+    training._executar_passo(pagina, 1, passo_ir(caminho), "http://app:3000", 800)
+    assert pagina.destinos == []
+
+
+# cenario: primeiro passo ir para a pagina em que a base terminou nao recarrega
+def test_primeiro_passo_ir_para_a_pagina_em_que_a_base_terminou_nao_recarrega():
+    pagina = PaginaQueAnota(url="http://app:3000/login")
+    training._executar_passo(pagina, 1, passo_ir("/login"), "http://app:3000", 800)
+    assert pagina.destinos == []
+
+
+# cenario: ir para outra pagina no primeiro passo ainda navega
+def test_ir_para_outra_pagina_no_primeiro_passo_ainda_navega():
+    pagina = PaginaQueAnota()
+    training._executar_passo(pagina, 1, passo_ir("/login"), "http://app:3000", 800)
+    assert pagina.destinos == ["http://app:3000/login"]
+
+
+# cenario: ir para a base depois do primeiro passo navega
+def test_ir_para_a_base_depois_do_primeiro_passo_navega():
+    pagina = PaginaQueAnota()
+    training._executar_passo(pagina, 3, passo_ir("/"), "http://app:3000", 800)
+    assert pagina.destinos == ["http://app:3000/"]
+
+
+class PaginaQueConta(BaseHTTPRequestHandler):
+    pedidos = []
+
+    def do_GET(self):
+        type(self).pedidos.append(self.path)
+        corpo = b"<html><body><h1>Entrar</h1></body></html>"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def log_message(self, *args):
+        pass
+
+
+# cenario: gravacao real abre a pagina inicial uma vez so
+# cenario: legenda do primeiro passo comeca no instante zero
+def test_gravacao_real_abre_a_pagina_inicial_uma_vez_so_e_o_passo_1_comeca_em_zero(tmp_path):
+    exigir_navegador()
+    # Com a cor de acento no brand.md o Sentry não abre a página à parte só para ler a cor do app.
+    (tmp_path / ".sentry").mkdir()
+    brand = ["---", "cor_acento: #ff8800", "---", ""]
+    (tmp_path / ".sentry" / "brand.md").write_text(chr(10).join(brand), encoding="utf-8")
+    PaginaQueConta.pedidos = []
+    servidor = HTTPServer(("127.0.0.1", 0), PaginaQueConta)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    try:
+        roteiro = {"base": f"http://127.0.0.1:{servidor.server_port}", "titulo": "Entrar", "passos": [
+            {"titulo": "Abrir", "fala": "Esta é a página de acesso.", "acao": {"ir": "/"}},
+            {"titulo": "Ver", "fala": "Veja o título.", "acao": {"apontar": "h1"}}]}
+        gravacao = GRAVAR_REAL(tmp_path, roteiro, tmp_path / "saida")
+    finally:
+        servidor.shutdown()
+    assert PaginaQueConta.pedidos.count("/") == 1
+    passos = gravacao["passos"]
+    assert passos[0]["inicio"] == 0.0
+    assert passos[0]["fim"] <= passos[1]["inicio"] + 0.05
+
+
+# --- o preparo (login) tem ritmo próprio ------------------------------------------------------------------
+
+class PaginaQueObserva:
+    """Uma página que anota o atraso da digitação e os quadros do mouse."""
+
+    def __init__(self):
+        self.atraso = None
+        self.quadros = None
+        self.mouse = self
+
+    def move(self, x, y, steps=1):
+        self.quadros = steps
+
+    def locator(self, seletor):
+        return self
+
+    @property
+    def first(self):
+        return self
+
+    def wait_for(self, **kwargs):
+        pass
+
+    def bounding_box(self):
+        return {"x": 0, "y": 0, "width": 10, "height": 10}
+
+    def click(self):
+        pass
+
+    def fill(self, texto):
+        pass
+
+    def press_sequentially(self, texto, delay=0):
+        self.atraso = delay
+
+
+def passo_de_login(acao: dict, manual) -> dict:
+    passo = {"titulo": "Entrar", "fala": "Entre na conta.", "acao": acao}
+    if manual is not None:
+        passo["manual"] = manual
+    return passo
+
+
+# cenario: passo de preparo digita mais rapido
+@pytest.mark.parametrize("manual, atraso", [(False, 35), (True, 70), (None, 70)])
+def test_passo_de_preparo_digita_mais_rapido(manual, atraso):
+    pagina = PaginaQueObserva()
+    training._executar_passo(pagina, 2, passo_de_login({"digitar": "#email", "valor": "a@b.com"}, manual), "http://x", 800)
+    assert pagina.atraso == atraso
+
+
+# cenario: passo de preparo move o mouse em menos quadros
+@pytest.mark.parametrize("manual, quadros", [(False, 20), (True, 40), (None, 40)])
+def test_passo_de_preparo_move_o_mouse_em_menos_quadros(manual, quadros):
+    for acao in ({"clicar": "#entrar"}, {"apontar": "#entrar"}):
+        pagina = PaginaQueObserva()
+        training._executar_passo(pagina, 2, passo_de_login(acao, manual), "http://x", 800)
+        assert pagina.quadros == quadros
+
+
+# cenario: passo de preparo dura menos que um passo comum
+def test_passo_de_preparo_dura_menos_que_um_passo_comum(tmp_path):
+    exigir_navegador()
+    (tmp_path / ".sentry").mkdir()
+    (tmp_path / ".sentry" / "brand.md").write_text(chr(10).join(["---", "cor_acento: #ff8800", "---", ""]), encoding="utf-8")
+    servidor = HTTPServer(("127.0.0.1", 0), PaginaDeTeste)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    try:
+        roteiro = {"base": f"http://127.0.0.1:{servidor.server_port}", "titulo": "T", "passos": [
+            {"titulo": "Abrir", "fala": "Veja o título.", "acao": {"apontar": "h1"}, "manual": False},
+            {"titulo": "Preparo", "fala": "Veja o campo.", "acao": {"apontar": "h1"}, "manual": False},
+            {"titulo": "Comum", "fala": "Veja o campo.", "acao": {"apontar": "h1"}}]}
+        gravacao = GRAVAR_REAL(tmp_path, roteiro, tmp_path / "saida")
+    finally:
+        servidor.shutdown()
+    _, preparo, comum = gravacao["passos"]
+    assert preparo["fim"] - preparo["inicio"] < 2.3
+    assert comum["fim"] - comum["inicio"] >= 2.5
+
+
+# cenario: espera depois de abrir a pagina e curta
+def test_espera_depois_de_abrir_a_pagina_e_curta():
+    assert training.ESPERA_INICIAL_MS == 600
+    assert training.MINIMO_DO_PREPARO_MS < training.MINIMO_POR_PASSO_MS
+    assert training.MS_POR_PALAVRA_DO_PREPARO < training.MS_POR_PALAVRA

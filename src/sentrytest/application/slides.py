@@ -15,6 +15,8 @@ from . import manual_md, training
 from .promo import IDIOMA_PADRAO, validar_idioma
 
 PASTA_DOS_SLIDES = Path(".sentry") / "slides"
+TIPOS_DE_DECK = ("ensino", "promo")
+TIPO_PADRAO = "ensino"
 ABRE_PASSOS, FECHA = manual_md.ABRE_PASSOS, manual_md.FECHA
 
 TEXTOS = {
@@ -23,6 +25,23 @@ TEXTOS = {
     "en": {"fechamento": "Closing", "capa": "Cover: write the subtitle here, one sentence.",
            "fecho": "Write the closing here: what the audience takes away and the next step."},
 }
+# Os cinco movimentos do deck promocional: o texto de cada um nasce do briefing (`.sentry/promo.md`) e do brand.md.
+PROMO = {
+    "pt": {"secoes": ("Problema", "Solução", "Prova", "Chamada"),
+           "dica": "Escreva aqui, em uma frase, o que esta seção diz ao público"},
+    "en": {"secoes": ("Problem", "Solution", "Proof", "Call to action"),
+           "dica": "Write here, in one sentence, what this section tells the audience"},
+}
+MODELO_PROMO = """---
+modulo: {modulo}
+tipo: promo
+---
+# {titulo}
+
+<!-- {capa} -->
+
+{secoes}
+"""
 MODELO = """---
 modulo: {modulo}
 ---
@@ -44,6 +63,7 @@ class Deck:
     titulo: str
     extras: list[str] = field(default_factory=list)   # os títulos dos slides `## ...` escritos à mão
     passos: int = 0                                   # os itens numerados do bloco `:::passos`
+    tipo: str = TIPO_PADRAO
 
     @property
     def slides_esperados(self) -> int:
@@ -51,8 +71,19 @@ class Deck:
         return 1 + self.passos + len(self.extras)
 
 
-def caminho_dos_slides(root: Path, modulo: str) -> Path:
-    return root / PASTA_DOS_SLIDES / f"{training.validar_modulo(modulo)}.md"
+def validar_tipo(tipo: str) -> str:
+    if tipo not in TIPOS_DE_DECK:
+        raise ValueError(f"tipo de slides desconhecido: {tipo!r}; use um de: {', '.join(TIPOS_DE_DECK)}")
+    return tipo
+
+
+def nome_do_deck(modulo: str, tipo: str = TIPO_PADRAO) -> str:
+    """O nome-base dos arquivos do deck: o do módulo, ou `<modulo>-promo` no promocional."""
+    return training.validar_modulo(modulo) + ("-promo" if validar_tipo(tipo) == "promo" else "")
+
+
+def caminho_dos_slides(root: Path, modulo: str, tipo: str = TIPO_PADRAO) -> Path:
+    return root / PASTA_DOS_SLIDES / f"{nome_do_deck(modulo, tipo)}.md"
 
 
 def _erro(origem: str, linha: int, mensagem: str) -> ValueError:
@@ -78,6 +109,8 @@ def ler_deck(texto: str, origem: str = "slides.md") -> Deck:
     if not topo.get("modulo"):
         raise _erro(origem, 1, "o bloco do topo precisa da chave modulo")
     titulo, extras, em_comentario, em_passos, abre_passos, passos = None, [], False, False, 0, 0
+    if topo.get("tipo", TIPO_PADRAO) not in TIPOS_DE_DECK:
+        raise _erro(origem, 1, f"tipo de slides desconhecido: {topo['tipo']!r}; use um de: {', '.join(TIPOS_DE_DECK)}")
     for n in range(fecha + 1, len(linhas)):
         puro = linhas[n].strip()
         if em_comentario:
@@ -103,7 +136,8 @@ def ler_deck(texto: str, origem: str = "slides.md") -> Deck:
         raise _erro(origem, abre_passos, f"o bloco {ABRE_PASSOS} não foi fechado com {FECHA}")
     if not titulo:
         raise ValueError(f'{origem}: falta o título da capa (uma linha "# Título")')
-    return Deck(modulo=topo["modulo"], titulo=titulo, extras=extras, passos=passos)
+    return Deck(modulo=topo["modulo"], titulo=titulo, extras=extras, passos=passos,
+                tipo=topo.get("tipo", TIPO_PADRAO))
 
 
 def texto_do_deck(texto: str) -> str:
@@ -138,10 +172,33 @@ def validar_slides(root: Path) -> list[str]:
     return erros
 
 
-def sincronizar(root: Path, modulo: str, idioma: str = IDIOMA_PADRAO) -> tuple[Path, bool]:
+def _sincronizar_promo(root: Path, modulo: str, idioma: str) -> tuple[Path, bool]:
+    """O deck promocional: capa e as quatro seções fixas, só texto. Não depende de roteiro (o título cai no nome do
+    módulo) e o Sentry não o reescreve depois de criado: ele é de quem escreve."""
+    arquivo = caminho_dos_slides(root, modulo, "promo")
+    if arquivo.exists():
+        ler_deck(arquivo.read_bytes().decode("utf-8"), arquivo.relative_to(root).as_posix())
+        return arquivo, False
+    try:
+        titulo = training.carregar_roteiro(root, modulo)["titulo"]
+    except (ValueError, OSError):
+        titulo = modulo
+    textos, promo = TEXTOS[idioma], PROMO[idioma]
+    secoes = "\n\n".join(f"## {nome}\n\n<!-- {promo['dica']} -->" for nome in promo["secoes"])
+    texto = MODELO_PROMO.format(modulo=modulo, titulo=titulo, capa=textos["capa"], secoes=secoes)
+    ler_deck(texto, arquivo.relative_to(root).as_posix())
+    arquivo.parent.mkdir(parents=True, exist_ok=True)
+    arquivo.write_text(texto, encoding="utf-8", newline="\n")
+    return arquivo, True
+
+
+def sincronizar(root: Path, modulo: str, idioma: str = IDIOMA_PADRAO, tipo: str = TIPO_PADRAO) -> tuple[Path, bool]:
     """Cria o deck do módulo, ou atualiza só o bloco de passos dele a partir do roteiro.
-    Devolve o arquivo e se ele foi criado agora. Nada é criado se o roteiro ou o idioma não valem."""
+    Devolve o arquivo e se ele foi criado agora. Nada é criado se o roteiro, o idioma ou o tipo não valem."""
     validar_idioma(idioma)
+    validar_tipo(tipo)
+    if tipo == "promo":
+        return _sincronizar_promo(root, modulo, idioma)
     roteiro = training.carregar_roteiro(root, modulo)
     arquivo = caminho_dos_slides(root, modulo)
     origem = arquivo.relative_to(root).as_posix()

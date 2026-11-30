@@ -53,6 +53,10 @@ GITIGNORE_BLOCKS = (
     ('# Roteiros do training e secoes do manual: escritos a mao, nao precisam ir ao Git '
      '(para versionar, escreva !.sentry/training/ ou !.sentry/manual/secoes/)',
      ('.sentry/training/', '.sentry/manual/secoes/')),
+    ('# Identidade do projeto, brand.md e a pasta brand: fica so na maquina (para versionar, escreva !.sentry/brand.md ou !.sentry/brand/)',
+     ('.sentry/brand.md', '.sentry/brand/')),
+    ('# Fotos de tela do manual --photo: podem mostrar dados do app (para versionar, escreva !.sentry/manual/fotos/)',
+     ('.sentry/manual/fotos/',)),
 )
 GITIGNORE_ENTRIES = tuple(entry for _, entries in GITIGNORE_BLOCKS for entry in entries)
 GITIGNORE_COMMENTS = frozenset(comment for comment, _ in GITIGNORE_BLOCKS)
@@ -144,8 +148,8 @@ def initialize_project(root: Path, skills_dirs: list[str] | None = None, preserv
     pastas, declarar = _pastas_de_skills(root, skills_dirs)
     created=prepare_state(root)
     sentry=root/'.sentry'
-    # A identidade do projeto e' escrita a mao e versionada: o init so' cria o esqueleto,
-    # nunca toca num brand.md que ja existe, e nao o poe no .gitignore.
+    # A identidade do projeto e' escrita a mao: o init so' cria o esqueleto e nunca toca num
+    # brand.md que ja existe. Ele vai para o .gitignore (GITIGNORE_BLOCKS).
     brand=root/BRAND_FILE
     if not brand.exists(): brand.write_text(brand_skeleton(), encoding='utf-8'); created.append(str(brand.relative_to(root)))
     config=root/'sentry.toml'

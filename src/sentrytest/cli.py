@@ -35,6 +35,7 @@ from .application.prompts import TIPOS as TIPOS_DE_PROMPT, ejetar as ejetar_prom
 from .application.manual import gerar_manual
 from .application.slides import sincronizar as sincronizar_slides, tokens_ausentes_para_slides, validar_slides
 from .application.slides_render import gerar_slides
+from .application.slides import validar_tipo as validar_tipo_de_slides
 from .application.training import gerar_training, validar_roteiros_declarados, variaveis_ausentes
 from .application.reporting import clear_history, load_runs, staleness, write_reports, compare
 from .skills import arquivos_de_agente_diferentes, pastas_de_skills_declaradas, validar_pastas_de_skills
@@ -388,12 +389,14 @@ def build_parser():
     training = sub.add_parser("training", help="grava o roteiro de um módulo no Playwright e monta o vídeo de treinamento, com uma legenda por passo desenhada pelo Sentry (ffmpeg), sem agente")
     training.add_argument("module", help="nome do módulo; o roteiro é .sentry/training/<modulo>.json")
     training.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
-                          help=f"idioma do vídeo: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as legendas usam o texto do roteiro, e com --agente en roda o brag de novo em inglês")
-    training.add_argument("--agente", action="store_true", dest="com_agente",
+                          help=f"idioma do vídeo: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as legendas usam o texto do roteiro, e com --agent en roda o brag de novo em inglês")
+    training.add_argument("--agent", action="store_true", dest="com_agente",
                           help="monta o vídeo com o brag, pelo agente de [video] agente (gasta tokens), em vez de o Sentry desenhar as legendas")
 
     manual = sub.add_parser("manual", help="mantém o manual do usuário (um PDF só, uma seção por módulo) a partir dos roteiros, só texto, sem vídeo e sem agente")
     manual.add_argument("module", nargs="?", help="nome do módulo a criar ou atualizar no manual (roteiro .sentry/training/<modulo>.json); sem ele, atualiza os passos de todas as seções e refaz o PDF")
+    manual.add_argument("--photo", action="store_true",
+                        help="refaz o roteiro no Playwright e fotografa a tela de cada passo em .sentry/manual/fotos/<modulo>/; o PDF mostra a foto no cartão do passo; sem a flag o PDF sai sem fotos e nenhum navegador é aberto")
     manual.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                         help=f"idioma dos títulos do manual: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as falas saem como no roteiro")
 
@@ -401,6 +404,8 @@ def build_parser():
     slides.add_argument("module", help="nome do módulo; o roteiro é .sentry/training/<modulo>.json e os slides ficam em .sentry/slides/<modulo>.md")
     slides.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                         help=f"idioma dos rótulos do esqueleto: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as falas saem como no roteiro")
+    slides.add_argument("--type", default="ensino", metavar="TIPO",
+                        help="ensino (padrão): os passos do roteiro; promo: capa, problema, solução, prova e chamada, escritos a partir de .sentry/promo.md e do brand.md")
     slides.add_argument("--render", action="store_true",
                         help="entrega o esqueleto e o brand.md ao agente, que monta o HTML, e exporta o PDF; roda o agente e gasta tokens, só quando você pede")
 
@@ -711,7 +716,7 @@ def _promo(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -
     return EXIT_OK
 
 def _training(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
-    """Grava o roteiro do módulo e monta o vídeo de treinamento: legendas do Sentry, ou o brag com --agente."""
+    """Grava o roteiro do módulo e monta o vídeo de treinamento: legendas do Sentry, ou o brag com --agent."""
     try:
         agente = agente_declarado(load_config(root))
         mensagem = ("Gravando e montando o vídeo de treinamento (pode levar vários minutos)" if args.com_agente
@@ -729,10 +734,15 @@ def _slides(root: Path, args, *, parser: argparse.ArgumentParser | None = None) 
     """Cria o esqueleto dos slides do módulo, ou atualiza só o bloco de passos dele: só texto, sem agente.
     Com `--render`, o agente monta o HTML a partir dele e o Sentry exporta o PDF."""
     ok = paint(VERDICT_SYMBOL["aprovado"], "green")
+    try:
+        validar_tipo_de_slides(args.type)
+    except ValueError as error:
+        _print_app_error(str(error), parser=parser)
+        return EXIT_INFRA
     if args.render:
         try:
             with Spinner("Gerando os slides (pode levar vários minutos)"):
-                resultado = gerar_slides(root, args.module, args.lang, agente=agente_declarado(load_config(root)))
+                resultado = gerar_slides(root, args.module, args.lang, agente=agente_declarado(load_config(root)), tipo=args.type)
         except ValueError as error:
             _print_app_error(str(error), parser=parser)
             return EXIT_INFRA
@@ -740,7 +750,7 @@ def _slides(root: Path, args, *, parser: argparse.ArgumentParser | None = None) 
             print(f"{ok} {rotulo} de {args.module} ({args.lang}) em {caminho.relative_to(root).as_posix()}")
         return EXIT_OK
     try:
-        arquivo, criado = sincronizar_slides(root, args.module, args.lang)
+        arquivo, criado = sincronizar_slides(root, args.module, args.lang, args.type)
     except ValueError as error:
         _print_app_error(str(error), parser=parser)
         return EXIT_INFRA
@@ -766,8 +776,8 @@ def _prompts(root: Path, args, *, parser: argparse.ArgumentParser | None = None)
 def _manual(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
     """Cria ou atualiza a seção do módulo e grava o manual em PDF: só texto, sem agente."""
     try:
-        with Spinner("Gerando o manual"):
-            resultado = gerar_manual(root, args.module, args.lang)
+        with Spinner("Fotografando e gerando o manual" if args.photo else "Gerando o manual"):
+            resultado = gerar_manual(root, args.module, args.lang, tirar_fotos=args.photo)
     except ValueError as error:
         _print_app_error(str(error), parser=parser)
         return EXIT_INFRA
@@ -776,6 +786,17 @@ def _manual(root: Path, args, *, parser: argparse.ArgumentParser | None = None) 
         print(f"{ok} seção {args.module} {'criada' if resultado.criada else 'atualizada'} em "
               f"{resultado.secao.relative_to(root).as_posix()}")
     print(f"{ok} manual ({args.lang}) em {resultado.pdf.relative_to(root).as_posix()}")
+    if resultado.reaproveitadas:
+        lista = ", ".join(f"{modulo} (de {data})" for modulo, data in resultado.reaproveitadas)
+        print(f"{paint('⚠', 'yellow')} fotos reaproveitadas, não tiradas agora: {lista}; se a tela mudou, "
+              "rode `sentry manual --photo`")
+    if resultado.descartadas:
+        comandos = ", ".join(f"`sentry manual {modulo} --photo`" for modulo in resultado.descartadas)
+        print(f"{paint('⚠', 'yellow')} fotos que ficaram fora do PDF por não serem do roteiro atual: "
+              f"{', '.join(resultado.descartadas)}; para refazer: {comandos}")
+    if resultado.sem_identidade:
+        print(f"{paint('⚠', 'yellow')} sem --photo o app não é lido: o brand.md não declara "
+              f"{', '.join(resultado.sem_identidade)}, e o PDF usou o padrão (nome do projeto, cor neutra, sem logo)")
     return EXIT_OK
 
 def _archive_rotas(root: Path, args, config: dict, modulo_config: dict, *,

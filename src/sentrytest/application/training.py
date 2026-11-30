@@ -51,10 +51,16 @@ ACOES = ("ir", "digitar", "clicar", "apontar")
 TAMANHO_MAXIMO_DO_MODULO = 64
 VIEWPORT = {"width": 1920, "height": 1080}
 MS_POR_PALAVRA = 380
+# O preparo (passos "manual": false, como o login) se repete em todo módulo e não é o assunto do vídeo: ritmo mais curto.
+MINIMO_DO_PREPARO_MS = 1600
+MS_POR_PALAVRA_DO_PREPARO = 250
+ATRASO_DA_DIGITACAO_MS, ATRASO_DA_DIGITACAO_DO_PREPARO_MS = 70, 35
+QUADROS_DO_MOUSE, QUADROS_DO_MOUSE_DO_PREPARO = 40, 20
+ESPERA_INICIAL_MS = 600  # a página de `base` já carregou (networkidle) quando a gravação começa
 MINIMO_POR_PASSO_MS = 2500
 # O vídeo final tem a duração da gravação: não pode ser mais curto (cortaria passos) nem passar muito dela.
 # A gravação é medida pelo relógio do Sentry e o vídeo pelo ffprobe, daí 1 s de margem para baixo.
-MARGEM_DA_MEDIDA_S = 1
+MARGEM_DA_MEDIDA_S = 1.5  # a mesma tolerância com que a gravação é aceita (TOLERANCIA_DO_RELOGIO_S)
 EXCESSO_MAXIMO_S = 5
 TOLERANCIA_DO_RELOGIO_S = 1.5  # quanto o .webm pode diferir do tempo que os passos levaram
 GRAVACOES_POR_VIDEO = 2  # a gravação mais uma repetição
@@ -389,32 +395,40 @@ def _traduzir_erro(erro: Exception, base: str) -> str:
     return linhas[0] if linhas else repr(erro)
 
 
-def _ate_o_elemento(page, seletor: str, timeout_ms: int):
+def _ate_o_elemento(page, seletor: str, timeout_ms: int, quadros: int = QUADROS_DO_MOUSE):
     alvo = page.locator(seletor).first
     alvo.wait_for(state="visible", timeout=timeout_ms)
     caixa = alvo.bounding_box()
-    page.mouse.move(caixa["x"] + caixa["width"] / 2, caixa["y"] + caixa["height"] / 2, steps=40)
+    page.mouse.move(caixa["x"] + caixa["width"] / 2, caixa["y"] + caixa["height"] / 2, steps=quadros)
     return alvo
 
 
-def _executar(page, acao: dict, base: str, timeout_ms: int) -> None:
+def _executar(page, acao: dict, base: str, timeout_ms: int, *, aberta: bool = False, preparo: bool = False) -> None:
+    quadros = QUADROS_DO_MOUSE_DO_PREPARO if preparo else QUADROS_DO_MOUSE
     if "ir" in acao:
-        page.goto(base.rstrip("/") + "/" + acao["ir"].lstrip("/"), wait_until="networkidle")
+        destino = base.rstrip("/") + "/" + acao["ir"].lstrip("/")
+        # A página de `base` já está aberta quando o primeiro passo começa: abri-la de novo recarrega o app
+        # (a animação de entrada recomeça) e o vídeo mostra um corte.
+        # Vale também para a página em que a base terminou (`/` que redireciona para `/login`).
+        ja_aberta = (base.rstrip("/"), str(getattr(page, "url", "")).rstrip("/"))
+        if not (aberta and destino.rstrip("/") in ja_aberta):
+            page.goto(destino, wait_until="networkidle")
     elif "digitar" in acao:
-        campo = _ate_o_elemento(page, acao["digitar"], timeout_ms)
+        campo = _ate_o_elemento(page, acao["digitar"], timeout_ms, quadros)
         campo.click()
         campo.fill("")
-        campo.press_sequentially(acao.get("valor", ""), delay=70)
+        campo.press_sequentially(acao.get("valor", ""),
+                                 delay=ATRASO_DA_DIGITACAO_DO_PREPARO_MS if preparo else ATRASO_DA_DIGITACAO_MS)
     elif "clicar" in acao:
-        _ate_o_elemento(page, acao["clicar"], timeout_ms).click()
+        _ate_o_elemento(page, acao["clicar"], timeout_ms, quadros).click()
     elif "apontar" in acao:
-        _ate_o_elemento(page, acao["apontar"], timeout_ms)
+        _ate_o_elemento(page, acao["apontar"], timeout_ms, quadros)
 
 
 def _executar_passo(page, n: int, passo: dict, base: str, timeout_ms: int) -> None:
     """Executa um passo; a falha diz qual foi, para o autor do roteiro achar a linha."""
     try:
-        _executar(page, passo["acao"], base, timeout_ms)
+        _executar(page, passo["acao"], base, timeout_ms, aberta=(n == 1), preparo=passo.get("manual") is False)
     except PlaywrightError as erro:
         raise ValueError(f"a gravação falhou no passo {n} ({passo['titulo']}): "
                          f"{_traduzir_erro(erro, base)}") from None
@@ -445,11 +459,14 @@ def gravar(root: Path, roteiro: dict, destino: Path, *, timeout_ms: int = TEMPO_
                 t0 = time.monotonic()
                 page.goto(base, wait_until="networkidle")
                 page.mouse.move(VIEWPORT["width"] / 2, VIEWPORT["height"] / 2)
-                page.wait_for_timeout(1500)
+                page.wait_for_timeout(ESPERA_INICIAL_MS)
                 for n, passo in enumerate(roteiro["passos"], start=1):
-                    inicio, inicio_passo = time.monotonic() - t0, time.monotonic()
+                    # O passo 1 começa no primeiro quadro: a página parada antes dele já é dele (e da legenda).
+                    inicio, inicio_passo = (0.0 if n == 1 else time.monotonic() - t0), time.monotonic()
                     _executar_passo(page, n, passo, base, timeout_ms)
-                    minimo = max(MINIMO_POR_PASSO_MS, len(passo["fala"].split()) * MS_POR_PALAVRA) / 1000
+                    preparo = passo.get("manual") is False
+                    minimo = (max(MINIMO_DO_PREPARO_MS, len(passo["fala"].split()) * MS_POR_PALAVRA_DO_PREPARO) if preparo
+                              else max(MINIMO_POR_PASSO_MS, len(passo["fala"].split()) * MS_POR_PALAVRA)) / 1000
                     page.wait_for_timeout(max(0.0, minimo - (time.monotonic() - inicio_passo)) * 1000)
                     passos.append({"n": n, "titulo": passo["titulo"], "fala": passo["fala"],
                                    "inicio": inicio, "fim": time.monotonic() - t0})
@@ -535,8 +552,12 @@ def _gerar_com_legendas_do_sentry(root: Path, roteiro: dict, modulo: str, idioma
         legendas.montar_video(Path(gravacao["webm"]), gravacao["passos"], gravacao["duracao"], final,
                               cores=legendas.cores_do_projeto(root), fonte=fonte, ffmpeg=ffmpeg, run=run)
         conferir_video(final, sonda, quem=QUEM, **_limites_da_duracao(gravacao))  # antes de mexer em `destino`
-        destino.unlink(missing_ok=True)
-        shutil.move(str(final), str(destino))
+        try:
+            destino.unlink(missing_ok=True)
+            shutil.move(str(final), str(destino))
+        except PermissionError:
+            raise ValueError(f"não foi possível gravar {destino.relative_to(root).as_posix()}: o arquivo está aberto em outro "
+                             "programa (um player de vídeo, por exemplo); feche-o e rode o comando de novo") from None
     finally:
         final.unlink(missing_ok=True)
     return destino

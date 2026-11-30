@@ -29,3 +29,10 @@ brag-output/
 # roteiros do training e secoes escritas a mao do manual: do projeto que usa o Sentry, nao precisam ir ao Git
 .sentry/training/
 .sentry/manual/secoes/
+
+# Identidade do projeto, brand.md e a pasta brand: fica so na maquina (para versionar, escreva !.sentry/brand.md ou !.sentry/brand/)
+.sentry/brand.md
+.sentry/brand/
+
+# Fotos de tela do manual --photo: podem mostrar dados do app (para versionar, escreva !.sentry/manual/fotos/)
+.sentry/manual/fotos/

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from sentrytest import cli
+from sentrytest.application import fotos, training
 from sentrytest.application.analyze import analyze
 from sentrytest.init_project import initialize_project
 from sentrytest.skills import AGENT_GUIDE
@@ -136,6 +137,43 @@ def test_analise_avisa_que_o_guia_esta_diferente_sem_alterar(repo, capsys):
     json.loads(saida.out)  # o JSON continua limpo
     assert GUIA in saida.err and "sentry init" in saida.err
     assert (repo / GUIA).read_text(encoding="utf-8") == editados[GUIA]
+
+
+# cenario: fotos do manual ficam fora do git mesmo sem init
+@pytest.mark.parametrize("negacao", [False, True])
+def test_fotos_do_manual_ficam_fora_do_git_mesmo_sem_init(repo, monkeypatch, negacao):
+    if negacao:
+        (repo / ".gitignore").write_text("!.sentry/manual/fotos/\n", encoding="utf-8")
+    pasta = repo / ".sentry" / "training"
+    pasta.mkdir(parents=True)
+    (pasta / "uso.json").write_text(json.dumps({"base": "http://localhost:9", "titulo": "Uso", "passos": [
+        {"titulo": "Abrir", "fala": "Abra.", "acao": {"ir": "/"}}]}), encoding="utf-8")
+
+    class Pagina:
+        def goto(self, *a, **k): pass
+        def wait_for_timeout(self, *_): pass
+        def screenshot(self, path): Path(path).write_bytes(b"png")
+
+    class Contexto:
+        def new_page(self): return Pagina()
+
+    class Navegador:
+        def new_context(self, **k): return Contexto()
+        def close(self): pass
+
+    class Playwright:
+        class chromium:
+            @staticmethod
+            def launch(): return Navegador()
+
+    class Gerenciador:
+        def __enter__(self): return Playwright()
+        def __exit__(self, *a): return False
+
+    monkeypatch.setattr(training, "sync_playwright", lambda: Gerenciador())
+    monkeypatch.setattr(training, "_executar_passo", lambda *a, **k: None)
+    fotos.fotografar(repo, "uso", app_ok=lambda base: None)
+    assert ignorado(repo, ".sentry/manual/fotos/uso/passo-1.png") is not negacao
 
 
 # cenario: pasta de skill invalida nao derruba a analise
