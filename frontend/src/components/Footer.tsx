@@ -7,7 +7,7 @@ import { useShake } from "../lib/useShake";
 import logo from "../assets/sentry-logo.png";
 
 const footerLinkClassName =
-  "group relative inline-block cursor-pointer text-[var(--text)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95";
+  "group relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-[var(--text)] transition-colors duration-200 hover:text-[var(--accent)] active:scale-95";
 
 function GithubIcon() {
   return (
@@ -125,7 +125,7 @@ export function Footer() {
               <Package aria-hidden="true" className="h-6 w-6" strokeWidth={1.8} />
             </motion.a>
           </div>
-          <nav aria-label="Footer" className="flex flex-wrap justify-end gap-x-7 gap-y-2">
+          <nav aria-label="Footer" className="flex flex-wrap justify-end gap-x-7">
             {isDocs ? (
               <FooterRouteLink to="/" onClick={scrollToTop}>
                 {t("Início", "Home")}

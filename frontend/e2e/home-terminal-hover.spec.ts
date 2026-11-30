@@ -19,11 +19,6 @@ async function conferirHover(page: Page, trilho: string) {
   await expect(terminal).toHaveCSS("translate", "none");
 }
 
-// cenario: terminal do Como funciona sobe no hover
-test("terminal do Como funciona sobe no hover", async ({ page }) => {
-  await conferirHover(page, "[data-how-track]");
-});
-
 // cenario: terminal do O que o Sentry confere sobe no hover
 test("terminal do O que o Sentry confere sobe no hover", async ({ page }) => {
   await conferirHover(page, "[data-cover-track]");

@@ -29,7 +29,6 @@ type Geo = {
   s2?: { x: number; w: number; off: number; land: number; rel: number }; // seção seguinte, que fica fixa: x e largura do lugar, altura dele dentro da área fixa, e as rolagens em que fixa e solta
 };
 
-const ASPECT = 1020 / 900;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -104,7 +103,7 @@ function withHolds(groups: Stop[][], holds: boolean[], fromLeft: boolean[], vw: 
 
 /**
  * O personagem da home, num plano fixo: começa no centro da hero (no lugar marcado por `[data-ghost-slot]`),
- * desce e encolhe enquanto a página rola e pousa no canto inferior esquerdo do "Como funciona" (`[data-how-track]`).
+ * desce e encolhe enquanto a página rola e pousa no meio da órbita do "Como funciona" (`[data-how-track]`).
  * Quando essa seção se solta, ele sobe junto com ela.
  */
 export function ScrollGhost() {
@@ -114,12 +113,18 @@ export function ScrollGhost() {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const w = useMotionValue(0);
+  const opacity = useMotionValue(1);
 
   const update = () => {
     const g = geo.current;
     if (!g) return;
     const sy = window.scrollY;
     const t = smooth(Math.min(1, Math.max(0, sy / Math.max(1, g.land))));
+    // dentro da seção fixa, ele dá lugar à grade de cards; depois que ela solta, reaparece a caminho da próxima
+    const naSecao = (sy - g.land) / Math.max(1, g.release - g.land);
+    const some = Math.min(1, Math.max(0, (naSecao - 0.55) / 0.1));
+    const volta = Math.min(1, Math.max(0, (sy - g.release) / 240));
+    opacity.set(sy <= g.release ? 1 - some : volta);
     w.set(lerp(g.w0, g.w1, t));
     x.set(lerp(g.x0, g.x1, t));
     if (!g.s2 || sy <= g.release) {
@@ -160,7 +165,6 @@ export function ScrollGhost() {
       const tr = track.getBoundingClientRect();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const w1 = Math.min(210, Math.max(120, vw * 0.13));
       const trackTop = tr.top + sy;
       const slot2 = document.querySelector<HTMLElement>("[data-ghost-slot-2]");
       const track2 = document.querySelector<HTMLElement>("[data-cover-track]");
@@ -173,18 +177,14 @@ export function ScrollGhost() {
       const holds = stopEls.map((el) => el.hasAttribute("data-ghost-hold"));
       const fromLeft = stopEls.map((el) => el.hasAttribute("data-ghost-from-left"));
       const release = trackTop + tr.height - vh;
-      // Pousa no canto de baixo da janela. Se, naquela largura, o trilho dos passos chega até o personagem (notebooks
-      // pequenos, ou o trilho largo de uma tela grande), ele pousa logo acima do trilho, ao lado do terminal, onde a
-      // margem esquerda está livre.
-      let y1 = vh - w1 * ASPECT - Math.max(6, vh * 0.012);
-      const x1 = Math.max(10, vw * 0.012);
-      const rail = document.querySelector<HTMLElement>("[data-how-rail]");
+      // Pousa no meio da órbita dos cards; a posição vertical é medida dentro da área fixa.
+      const centro = track.querySelector<HTMLElement>("[data-ghost-orbit]");
       const pane = track.firstElementChild as HTMLElement | null;
-      const firstStep = rail?.querySelector<HTMLElement>("li");
-      if (rail && pane && firstStep) {
-        const labelLeft = firstStep.getBoundingClientRect().left + firstStep.getBoundingClientRect().width / 2 - 56;
-        if (labelLeft < x1 + w1) y1 = Math.min(y1, rail.getBoundingClientRect().top - pane.getBoundingClientRect().top - w1 * ASPECT - 8);
-      }
+      if (!centro || !pane) return;
+      const c = centro.getBoundingClientRect();
+      const w1 = c.width;
+      const x1 = c.left;
+      const y1 = c.top - pane.getBoundingClientRect().top;
       geo.current = {
         x0: s.left,
         y0: s.top + sy,
@@ -237,7 +237,7 @@ export function ScrollGhost() {
     <motion.div
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-30 will-change-transform"
-      style={{ x, y, width: w, opacity: ready ? 1 : 0 }}
+      style={{ x, y, width: w, opacity, visibility: ready ? "visible" : "hidden" }}
     >
       <CenterGhost className="w-full" />
     </motion.div>

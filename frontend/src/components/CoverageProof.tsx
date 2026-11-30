@@ -129,7 +129,7 @@ export function CoverageProof() {
   }, []);
 
   return (
-    <section ref={section} data-cover-track className="relative px-6 pb-20 pt-[6.125rem] lg:h-[320vh] lg:py-0" style={pull || pullTop ? { marginBottom: -pull, marginTop: -pullTop } : undefined}>
+    <section ref={section} data-cover-track className="relative px-6 py-14 sm:pb-20 sm:pt-[6.125rem] lg:h-[320vh] lg:py-0" style={pull || pullTop ? { marginBottom: -pull, marginTop: -pullTop } : undefined}>
       <div ref={stick} data-cover-stick className="relative mx-auto max-w-6xl lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center">
         <h2 className="text-center text-3xl font-semibold uppercase tracking-normal sm:text-4xl">{t("O que o Sentry confere", "What Sentry checks")}</h2>
         <p className="mx-auto mt-2 max-w-xl text-center text-base text-[var(--text-muted)] sm:text-lg">

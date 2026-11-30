@@ -4,7 +4,8 @@ import { Hero } from "./components/Hero";
 import { ScrollGhost, useGhostTravel } from "./components/ScrollGhost";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { VideoShowcase } from "./components/VideoShowcase";
-import { HowItWorks } from "./components/HowItWorks";
+import { AgentStrip } from "./components/AgentStrip";
+import { CommandOrbit } from "./components/CommandOrbit";
 import { CoverageProof } from "./components/CoverageProof";
 import { FeatureGrid } from "./components/FeatureGrid";
 import { Deliverables } from "./components/Deliverables";
@@ -20,9 +21,10 @@ function HomePage() {
       <SmoothScroll />
       {travel && <ScrollGhost />}
       <Hero />
-      <HowItWorks />
+      <CommandOrbit />
       <CoverageProof />
       <FeatureGrid />
+      <AgentStrip />
       <Deliverables />
       <VideoShowcase />
     </>

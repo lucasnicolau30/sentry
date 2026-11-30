@@ -73,7 +73,7 @@ export function InstallCommand() {
         type="button"
         onClick={handleCopy}
         aria-label="Copiar comando"
-        className="flex shrink-0 cursor-pointer items-center justify-center text-[var(--accent)] transition-colors hover:text-[var(--text-h)]"
+        className="-my-3 -mx-3 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-[var(--accent)] transition-colors hover:text-[var(--text-h)]"
       >
         {copied ? <CheckIcon /> : <CopyIcon />}
       </button>

@@ -1,14 +1,18 @@
 import { test, expect } from "@playwright/test";
 
 // cenario: landing mostra o titulo e os cards de feature
-test("mostra o título e os cinco cards de feature", async ({ page }) => {
+test("mostra o título e os seis cards de feature", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /seu agente escreveu o código/i })).toBeVisible();
-  await expect(page.getByText("Cobertura do que mudou")).toBeVisible();
-  await expect(page.getByText("Veredito com contexto")).toBeVisible();
-  await expect(page.getByText("Histórico auditável")).toBeVisible();
-  await expect(page.getByText("Rastreabilidade caso")).toBeVisible();
-  await expect(page.getByText("Zero chamada de IA")).toBeVisible();
+  const secao = page.locator("section", { has: page.getByRole("heading", { name: "Por que o Sentry" }) });
+  await expect(secao.locator(".glow-card h3")).toHaveText([
+    "Do seu pedido aos casos",
+    "Cada caso precisa de um teste de verdade",
+    "A porcentagem sobe quando os casos viram testes",
+    "Veredito que trava o merge",
+    "Zero chamada de IA no veredito",
+    "Manual, vídeo e slides saem do repositório",
+  ]);
 });
 
 // cenario: menu mobile abre e fecha ao clicar no hamburguer

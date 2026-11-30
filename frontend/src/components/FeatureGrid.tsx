@@ -160,7 +160,7 @@ export function FeatureGrid() {
   const features = featuresByLang[lang];
 
   return (
-    <section className="relative mx-auto max-w-6xl px-6 py-20">
+    <section className="relative mx-auto max-w-6xl px-6 py-14 sm:py-20">
       <Reveal>
         <h2 className="text-center text-3xl font-semibold uppercase tracking-normal sm:text-4xl">
           {t("Por que o Sentry", "Why Sentry")}

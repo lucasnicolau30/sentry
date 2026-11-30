@@ -19,7 +19,7 @@ async function conferirMoldura(terminal: Locator) {
 test("terminais da home usam a nova moldura com o nome da pasta", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 800 });
   await page.goto("/");
-  for (const trilho of ["[data-how-track]", "[data-cover-track]"]) {
+  for (const trilho of ["[data-cover-track]"]) {
     const terminal = page.locator(`${trilho} [data-terminal]`).first();
     await conferirMoldura(terminal);
     await expect(terminal.locator("[data-terminal-title]")).toHaveText("../.sentry/");

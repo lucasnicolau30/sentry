@@ -140,7 +140,7 @@ export function Deliverables() {
     "absolute top-[38%] z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)]/90 text-[var(--text-h)] backdrop-blur transition-opacity duration-200 hover:border-[var(--accent)]/50 disabled:pointer-events-none disabled:opacity-0 md:flex";
 
   return (
-    <section id="entregas" className="relative mx-auto max-w-6xl px-6 py-20">
+    <section id="entregas" className="relative mx-auto max-w-6xl px-6 py-14 sm:py-20">
       <Reveal>
         <h2 className="text-center text-3xl font-semibold uppercase tracking-normal sm:text-4xl">
           {t("Um roteiro, quatro entregas", "One script, four deliverables")}

@@ -14,7 +14,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 const ESCONDER_APOS_MS = 1200;
 
 const iconeBotao =
-  "grid h-9 w-9 place-items-center rounded-full text-white transition-colors duration-200 hover:bg-white/10 hover:text-[var(--accent)] focus-visible:bg-white/10 focus-visible:text-[var(--accent)]";
+  "grid h-11 w-11 cursor-pointer place-items-center rounded-full text-white transition-colors duration-200 hover:bg-white/10 hover:text-[var(--accent)] focus-visible:bg-white/10 focus-visible:text-[var(--accent)]";
 const sombraIcone = "drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]";
 
 function formatar(segundos: number) {
@@ -107,7 +107,7 @@ export function VideoShowcase() {
   const nivelVolume = mudo ? 0 : volume;
 
   return (
-    <section id="video" aria-labelledby="video-title" className="relative mx-auto max-w-6xl px-6 py-20">
+    <section id="video" aria-labelledby="video-title" className="relative mx-auto max-w-6xl px-6 py-14 sm:py-20">
       <Reveal>
         <h2 id="video-title" className="text-center text-3xl font-semibold uppercase tracking-normal sm:text-4xl">
           {t("Vídeo promocional", "Promo video")}
@@ -213,7 +213,7 @@ export function VideoShowcase() {
             <div
               role="group"
               aria-label={t("Controles do vídeo", "Video controls")}
-              className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-8 transition-opacity duration-200 ${
+              className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-1 pt-1 transition-opacity sm:pb-2 sm:pt-8 duration-200 ${
                 mostrar ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
             >
