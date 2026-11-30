@@ -59,11 +59,16 @@ type Palco = { raioX: number; raioY: number; escala: number };
 function medirPalco(): Palco {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  // a grade encolhe para caber em janelas baixas ou estreitas
+  const escala = Math.min(1, (vh - HEAD - 16) / GRID_H, (vw - 64) / GRID_W);
+  const tablet = vw < 1024;
+  // no tablet, o card da ponta (o maior mede 1,04 da escala) tem que caber na tela
+  const folga = tablet ? vw / 2 - (CARD_W / 2) * 1.04 * escala - 8 : Infinity;
   return {
-    raioX: Math.min(500, vw * 0.37),
-    raioY: Math.max(150, Math.min(230, (vh - HEAD) * 0.36)),
-    // a grade encolhe para caber em janelas baixas ou estreitas
-    escala: Math.min(1, (vh - HEAD - 16) / GRID_H, (vw - 64) / GRID_W),
+    raioX: Math.min(500, vw * 0.37, folga),
+    // em pé, a órbita ganha na altura o que perde na largura
+    raioY: Math.max(150, Math.min(tablet ? 290 : 230, (vh - HEAD) * 0.36)),
+    escala,
   };
 }
 
@@ -110,7 +115,7 @@ function CardNoPalco({ card, i, tick, progresso, giro, palco }: { card: CommandC
   );
 }
 
-/** Telas grandes: a seção fica fixa e a rolagem leva os cards da órbita até a grade. */
+/** Computador e tablet: a seção fica fixa e a rolagem leva os cards da órbita até a grade. */
 function Orbita({ heading }: { heading: React.ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const visivel = useInView(track);
@@ -162,7 +167,7 @@ function Orbita({ heading }: { heading: React.ReactNode }) {
   );
 }
 
-/** Telas pequenas ou "reduzir movimento": os mesmos cards numa grade parada. */
+/** Celular, janela baixa ou "reduzir movimento": os mesmos cards numa grade parada. */
 function Grade({ heading, animar }: { heading: React.ReactNode; animar: boolean }) {
   const area = useRef<HTMLDivElement>(null);
   const tick = useTick(useInView(area) && animar);
@@ -183,7 +188,7 @@ function Grade({ heading, animar }: { heading: React.ReactNode; animar: boolean 
 
 export function CommandOrbit() {
   const { t } = useLanguage();
-  const orbita = useGhostTravel(); // tela grande e sem "reduzir movimento"
+  const orbita = useGhostTravel(); // computador ou tablet, sem "reduzir movimento"
   const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const heading = (
     <>

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "./Reveal";
 import { useLanguage } from "../i18n/LanguageContext";
-import { GlowArrowLeftIcon, GlowArrowRightIcon, GlowExternalLinkIcon } from "./ui/glow-icons";
+import { GlowExternalLinkIcon } from "./ui/glow-icons";
 
 /**
- * "Um roteiro, quatro entregas": manual, treino, slides e promo num carrossel de cards, cada um com uma ilustração em
+ * "Um roteiro, quatro entregas": manual, treino, slides e promo em quatro cards, cada um com uma ilustração em
  * linha tracejada. Fica entre "O que o Sentry confere" e o vídeo promocional. Para tirar da home, é só remover o
  * `<Deliverables />` de App.tsx: nada mais depende deste arquivo.
  */
@@ -114,30 +114,6 @@ const ITEMS = {
 export function Deliverables() {
   const { lang, t } = useLanguage();
   const items = ITEMS[lang];
-  const track = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-
-  const measure = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    setEdge({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
-  }, []);
-
-  useEffect(() => {
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
-
-  const go = (dir: 1 | -1) => {
-    const el = track.current;
-    if (!el) return;
-    const card = el.querySelector<HTMLElement>("[data-card]");
-    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 320) + 16), behavior: "smooth" });
-  };
-
-  const arrow =
-    "absolute top-[38%] z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)]/90 text-[var(--text-h)] backdrop-blur transition-opacity duration-200 hover:border-[var(--accent)]/50 disabled:pointer-events-none disabled:opacity-0 md:flex";
 
   return (
     <section id="entregas" className="relative mx-auto max-w-6xl px-6 py-14 sm:py-20">
@@ -154,24 +130,14 @@ export function Deliverables() {
       </Reveal>
 
       <Reveal className="relative mt-10">
-        <button type="button" aria-label={t("Anterior", "Previous")} disabled={edge.start} onClick={() => go(-1)} className={`${arrow} left-1`}>
-          <GlowArrowLeftIcon className="h-4 w-4" />
-        </button>
-        <button type="button" aria-label={t("Próximo", "Next")} disabled={edge.end} onClick={() => go(1)} className={`${arrow} right-1`}>
-          <GlowArrowRightIcon className="h-4 w-4" />
-        </button>
-
-        <div
-          ref={track}
-          onScroll={measure}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
+        {/* Uma coluna no celular, duas no tablet e as quatro lado a lado no computador. */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
             <Link
               key={item.title}
               to="/docs"
               data-card
-              className="glow-card group flex w-[82%] shrink-0 snap-start cursor-pointer flex-col rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] p-4 transition-colors duration-200 hover:border-[var(--accent)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:w-[46%] lg:w-[calc((100%-3rem)/4)]"
+              className="glow-card group flex cursor-pointer flex-col rounded-xl border border-[var(--border)] bg-[var(--bg-alt)] p-4 transition-colors duration-200 hover:border-[var(--accent)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <div className="aspect-[16/9] w-full">{item.art}</div>
               <div className="mt-5 flex items-start justify-between gap-3">

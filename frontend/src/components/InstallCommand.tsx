@@ -57,9 +57,11 @@ export function InstallCommand() {
   }
 
   return (
-    <div className="flex w-fit max-w-full items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-alt)] px-4 py-3 shadow-[0_0_16px_-6px_rgba(255,255,255,0.08)] xl:px-5 xl:py-3.5">
-      <code className="flex items-baseline whitespace-nowrap font-mono text-base text-[var(--accent)] lg:text-sm xl:text-lg">
-        <span aria-hidden="true" className="flex items-baseline">
+    <div data-install className="flex w-fit max-w-full items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-alt)] px-4 py-3 shadow-[0_0_16px_-6px_rgba(255,255,255,0.08)] xl:px-5 xl:py-3.5">
+      <code className="grid whitespace-nowrap font-mono text-base text-[var(--accent)] lg:text-sm xl:text-lg">
+        {/* O comando inteiro, invisível, guarda a largura: a caixa e o que está em volta não se mexem durante a digitação. */}
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1 pr-1">$ {COMMAND}</span>
+        <span aria-hidden="true" className="col-start-1 row-start-1 flex items-baseline">
           <span>$ {output}</span>
           <span
             className={`ml-0.5 inline-block h-[1em] w-[2px] shrink-0 self-center bg-[var(--accent)] ${

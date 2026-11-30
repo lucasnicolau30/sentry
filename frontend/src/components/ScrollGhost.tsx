@@ -2,18 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { CenterGhost } from "./CenterGhost";
 
-/** Só em telas grandes e sem "reduzir movimento" o personagem viaja com a rolagem; no resto, fica parado na hero. */
+/** Computador e tablet em pé. No celular (estreito) ou deitado (baixo) os cards da órbita ficariam pequenos demais. */
+const COM_ORBITA = "(min-width: 1024px), (min-width: 640px) and (min-height: 700px)";
+
+/** Nessas telas, e sem "reduzir movimento", o personagem viaja com a rolagem; no resto, fica parado na hero. */
 export function useGhostTravel() {
   const reduce = useReducedMotion();
-  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches);
+  const [cabe, setCabe] = useState(() => typeof window !== "undefined" && window.matchMedia(COM_ORBITA).matches);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const on = () => setWide(mq.matches);
+    const mq = window.matchMedia(COM_ORBITA);
+    const on = () => setCabe(mq.matches);
     on();
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
-  return wide && !reduce;
+  return cabe && !reduce;
 }
 
 type Geo = {
@@ -124,7 +127,8 @@ export function ScrollGhost() {
     const naSecao = (sy - g.land) / Math.max(1, g.release - g.land);
     const some = Math.min(1, Math.max(0, (naSecao - 0.55) / 0.1));
     const volta = Math.min(1, Math.max(0, (sy - g.release) / 240));
-    opacity.set(sy <= g.release ? 1 - some : volta);
+    // sem lugar para pousar depois (telas menores), ele não volta: subiria por cima da grade
+    opacity.set(sy <= g.release ? 1 - some : g.s2 ? volta : 0);
     w.set(lerp(g.w0, g.w1, t));
     x.set(lerp(g.x0, g.x1, t));
     if (!g.s2 || sy <= g.release) {

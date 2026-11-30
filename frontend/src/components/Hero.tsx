@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { CenterGhost } from "./CenterGhost";
-import { HeroCta } from "./HeroCta";
-import { HeroNote } from "./HeroNote";
+import { HeroCta, HeroCtaArrow } from "./HeroCta";
+import { HeroNote, HeroNoteArrow } from "./HeroNote";
 import { useGhostTravel } from "./ScrollGhost";
 import { useLanguage } from "../i18n/LanguageContext";
 
@@ -59,14 +59,36 @@ export function Hero() {
           />
         </div>
       ) : (
-        /* Celular e tablet: o personagem no centro, sobre a palavra gigante. */
-        <div className="relative px-4 pb-12 pt-10">
-          <span aria-hidden="true" className={`${WORD} absolute left-1/2 top-[36%] -translate-x-1/2 -translate-y-1/2 text-[26vw]`}>SENTRY</span>
-          <div aria-hidden="true">
-            <CenterGhost className="relative z-10 mx-auto w-[clamp(170px,min(54vw,50svh),300px)]" />
+        /* Celular e tablet: a frase em cima, o personagem no centro e o comando embaixo. As duas setas ficam presas a ele. */
+        <div className="relative px-4 pb-12 pt-8" style={{ "--gw": "clamp(170px, min(54vw, 50svh), 240px)" } as CSSProperties}>
+          <HeroNote side="above" className="relative z-10 mx-auto w-fit max-w-full" />
+          <div className="relative mt-2">
+            <span aria-hidden="true" className={`${WORD} absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[26vw]`}>SENTRY</span>
+            <div data-hero-ghost aria-hidden="true" className="relative z-10 mx-auto w-[var(--gw)]">
+              {travel ? <div data-ghost-slot className="aspect-[900/1020] w-full" /> : <CenterGhost className="w-full" />}
+            </div>
+            {/* Como no computador, as duas setas ficam na lateral, na altura do rosto. Esta desce do bilhete e entra pela esquerda. */}
+            <HeroNoteArrow
+              alta
+              className="absolute z-20 h-[var(--sb)] w-[calc(var(--sb)*60/140)]"
+              style={{
+                "--sb": "calc(var(--gw) * 0.773 - 10px)",
+                left: "calc(50% - var(--gw) * 0.43 - 10px - var(--sb) * 0.386)",
+                top: "calc(var(--gw) * 0.53 - var(--sb) * 0.714)",
+              } as CSSProperties}
+            />
+            {/* E esta sai da direita dele, faz a curva por fora e desce até o comando. */}
+            <HeroCtaArrow
+              alta
+              className="absolute z-20 h-[var(--sc)] w-[calc(var(--sc)*60/160)]"
+              style={{
+                "--sc": "calc(var(--gw) * 0.62 + 50px)",
+                left: "calc(50% + var(--gw) * 0.43 + 10px - var(--sc) * 0.025)",
+                bottom: "-48px",
+              } as CSSProperties}
+            />
           </div>
-          <HeroNote flip className="relative z-10 mx-auto mt-5 w-fit max-w-full" />
-          <HeroCta className="relative z-10 mx-auto mt-6 w-fit max-w-full" />
+          <HeroCta side="below" className="relative z-10 mx-auto mt-14 w-fit max-w-full" />
         </div>
       )}
     </section>

@@ -107,20 +107,19 @@ export function CoverageProof() {
     const fit = () => {
       const s = stick.current;
       const c = panel.current;
-      if (!s || !c || window.innerWidth < 1024) {
-        setPull(0);
-        setPullTop(0);
-        return;
-      }
+      if (!s || !c) return;
+      const grande = window.innerWidth >= 1024;
       const slack = s.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom;
-      setPull(Math.max(0, Math.round(slack - 62)));
+      setPull(grande ? Math.max(0, Math.round(slack - 62)) : 0);
+      setPullTop(0); // sem a órbita (celular), não há vão a compensar
       const howStick = document.querySelector<HTMLElement>("[data-how-track] .sticky");
       const rail = document.querySelector<HTMLElement>("[data-how-rail]");
       const h2 = s.querySelector("h2");
       if (howStick && rail && h2) {
         const below = howStick.getBoundingClientRect().bottom - rail.getBoundingClientRect().bottom;
-        const above = h2.getBoundingClientRect().top - s.getBoundingClientRect().top;
-        setPullTop(Math.max(0, Math.round(below + above - 160)));
+        // em tela grande o título se mede dentro da área fixa; no tablet, que não a fixa, a partir do alto da seção
+      const above = h2.getBoundingClientRect().top - (grande ? s : section.current!).getBoundingClientRect().top;
+        setPullTop(Math.max(0, Math.round(below + above - (grande ? 160 : 120))));
       }
     };
     fit();
