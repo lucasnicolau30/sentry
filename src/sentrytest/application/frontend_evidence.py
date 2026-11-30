@@ -86,6 +86,37 @@ def junit_attachments(report_path: Path) -> dict[str, tuple[str, ...]]:
     return result
 
 
+def junit_results(report_path: Path) -> dict[str, str]:
+    """Título do teste -> "falhou", "pulado" ou "passou". Título repetido (projetos, parâmetros): a pior execução vale."""
+    if not report_path.exists():
+        return {}
+    try:
+        root = ET.parse(report_path).getroot()
+    except ET.ParseError:
+        return {}
+    peso = {"passou": 0, "pulado": 1, "falhou": 2}
+    result: dict[str, str] = {}
+    for testcase in root.iter("testcase"):
+        name = testcase.get("name")
+        if not name:
+            continue
+        if testcase.find("failure") is not None or testcase.find("error") is not None:
+            status = "falhou"
+        else:
+            status = "pulado" if testcase.find("skipped") is not None else "passou"
+        if name not in result or peso[status] > peso[result[name]]:
+            result[name] = status
+    return result
+
+
+def results_by_case(report_path: Path, e2e_paths: list[Path]) -> dict[str, str]:
+    """Nome do caso (normalizado) -> resultado do teste que o marcador precede. Caso sem resultado próprio no
+    relatório fica de fora: quem monta a matriz volta a olhar a suíte inteira."""
+    titles = marker_titles(e2e_paths)
+    results = junit_results(report_path)
+    return {case_name: results[title] for case_name, title in titles.items() if title in results}
+
+
 def evidence_by_case(report_path: Path, e2e_paths: list[Path]) -> dict[str, tuple[str, ...]]:
     """Nome do caso (normalizado) -> caminhos de anexo, cruzando marcador e JUnit.
 

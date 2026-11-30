@@ -183,6 +183,7 @@ def markdown_report(payload):
         f"- Run: {data.get('id')}",
         f"- Projeto: {data.get('project')}",
         f"- Commit analisado: {data.get('commit') or 'indisponível (não é repositório Git)'}",
+        f"- Branch: {git_change.get('branch') or 'indisponível'}",
         f"- Analisado em: {format_instant(data.get('timestamp'), 'indisponivel')}",
         f"- Veredito: **{status}** — {_VERDICT_MEANING.get(status, '')}",
     ]

@@ -14,7 +14,7 @@ from .cases import build_test_cases, summarize
 from .reporting import load_runs
 from .reuse import COMPLETE, INSTANT, cached_execution, cached_run, input_fingerprint, provenance, reused_coverage
 from .traceability import DEFAULT_TEST_PATHS, TEST_DEFINITIONS, build_traceability, collect_test_files
-from .frontend_evidence import evidence_by_case
+from .frontend_evidence import evidence_by_case, results_by_case
 from .coverage_context import calculate_changed_coverage
 from .impact import SOURCE_EXTENSIONS, select_impacted_tests
 from .error_paths import select_error_paths
@@ -62,6 +62,23 @@ def merge_documents(entries:list[tuple[str,CaseDocument]])->CaseDocument:
         cases.extend(document.cases)
         not_applicable.extend(document.not_applicable)
     return CaseDocument(title=f"Todas as specs ({len(entries)})",prompt="\n\n".join(sections),fields=tuple(fields),cases=tuple(cases),not_applicable=tuple(not_applicable))
+
+def _erros_das_specs_tocadas(entries,erros_juntos,intocados:set,root:Path)->tuple[tuple,list[str]]:
+    """Separa os erros de estrutura: os das specs que a mudanca tocou (reprovam) e o aviso sobre as intocadas."""
+    tocadas=[]; bloqueiam=[]; avisos=[]; dos_isolados=set()
+    for nome,caminho in entries:
+        documento=CaseSpecAdapter(caminho).document()
+        erros=validate_document(documento)
+        dos_isolados.update(erros)
+        if Path(caminho).resolve().relative_to(root.resolve()).as_posix() not in intocados:
+            tocadas.append(documento); bloqueiam.extend(erros)
+        elif erros:
+            avisos.append(f"spec {nome} inválida e não tocada por esta mudança (rode `sentry check {nome}`): {'; '.join(erros)}")
+    # Erro que so aparece com as specs juntas (caso repetido em duas) bloqueia quando uma delas foi tocada.
+    nomes_tocados={caso.name for documento in tocadas for caso in documento.cases}
+    for erro in erros_juntos:
+        if erro not in dos_isolados and any(f"'{nome}'" in erro for nome in nomes_tocados): bloqueiam.append(erro)
+    return tuple(bloqueiam),avisos
 
 def select_spec(root:Path,slug:str|None,specs_path:str=CASES_PATH)->Path:
     """Resolve a matriz de casos a analisar."""
@@ -228,6 +245,11 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
         case.name for _,path in spec_documents(root,cases_path) for case in CaseSpecAdapter(path).document().cases) or None
     declared_base=base or config.get('analysis',{}).get('base')
     raw_change=LocalGitAdapter(root).whole_tree(SOURCE_EXTENSIONS) if whole_project else LocalGitAdapter(root).change(declared_base)
+    # No `--spec all` de uma mudanca, so reprova o erro de spec que ela tocou; o das outras vira aviso. Quem
+    # confere o projeto inteiro (`check all`, `status`) continua estrito, e sem Git tudo continua valendo.
+    if not isinstance(slug,(list,tuple)) and is_all_spec(slug) and not whole_project and raw_change.error is None:
+        case_errors,alheias=_erros_das_specs_tocadas(spec_documents(root,cases_path),case_errors,LocalGitAdapter(root).intocados(declared_base,cases_path),root)
+        catalog_limitations.extend(alheias)
     git_change=_apply_exclusions(raw_change,_exclusions(config))
     # O diff precisa vir antes da rastreabilidade: e' dele que saem as linhas de teste
     # que a mudanca tocou, e so um marcador escrito numa delas e' achado desta analise.
@@ -263,7 +285,7 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # Segunda suite, sem cache: cobertura de linha nao existe para ela, entao nao
     # ha o que o hash de conteudo decidiria reaproveitar alem do tempo -- e o
     # tempo nao e' o que o cache do backend existe para economizar aqui.
-    e2e_test=None; e2e_evidence={}
+    e2e_test=None; e2e_evidence={}; e2e_results={}
     if run_tests and e2e_command:
         e2e_test,_=SuiteAdapter(root,e2e_command,e2e_junit,cwd=e2e_config.get('cwd')).run(
             root/'.sentry'/'runs'/f'{run_id}-e2e-coverage.json',
@@ -272,8 +294,9 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
         if e2e_junit:
             e2e_paths=collect_test_files(root,tuple(e2e_config.get('paths') or ()))
             e2e_evidence=evidence_by_case(root/e2e_junit,e2e_paths)
+            e2e_results=results_by_case(root/e2e_junit,e2e_paths)
     e2e_failed=bool(e2e_test and e2e_test.failed)
-    test_cases=build_test_cases(document,traceability,run_tests,suite_failed,e2e_failed,e2e_evidence) if document else ()
+    test_cases=build_test_cases(document,traceability,run_tests,suite_failed,e2e_failed,e2e_evidence,e2e_results) if document else ()
     # Sem --run-tests nao ha cobertura, entao a regra nao pode afirmar ausencia de
     # teste: select_error_paths devolve limitacao em vez de achado.
     error_paths=select_error_paths(root,git_change.changed_lines,contextual.executed_lines if run_tests and contextual else None,contextual.excluded_lines if run_tests and contextual else None)
@@ -281,7 +304,7 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # ele resume 62 KB de diff em 4 KB de relatorio, e esse numero tem de sair medido
     # pelo proprio Sentry. Guardar o texto para prova-lo custaria os mesmos 62 KB por
     # execucao no SQLite e em cada JSON gravado, o que contradiz o que se afirma.
-    configuration={'spec':spec_label or 'nenhuma spec declarada','without_spec':without_spec,'run_tests':run_tests,'whole_project':whole_project,'git_change':{'revision':git_change.revision,'reference':git_change.reference,'files':git_change.files,'statuses':git_change.statuses or {},'changed_lines':git_change.changed_lines or {},'error':git_change.error,'diff_bytes':len(git_change.diff.encode('utf-8')),'diff_chars':len(git_change.diff)},'traceability':traceability,'impact':impact,'error_paths':error_paths,'cases':summarize(test_cases),'catalog_limitations':catalog_limitations,'justified_classes':justified_classes}
+    configuration={'spec':spec_label or 'nenhuma spec declarada','without_spec':without_spec,'run_tests':run_tests,'whole_project':whole_project,'git_change':{'revision':git_change.revision,'branch':git_change.branch,'reference':git_change.reference,'files':git_change.files,'statuses':git_change.statuses or {},'changed_lines':git_change.changed_lines or {},'error':git_change.error,'diff_bytes':len(git_change.diff.encode('utf-8')),'diff_chars':len(git_change.diff)},'traceability':traceability,'impact':impact,'error_paths':error_paths,'cases':summarize(test_cases),'catalog_limitations':catalog_limitations,'justified_classes':justified_classes}
     disabled=tuple(config.get('dimensions',{}).get('disabled') or ())
     configuration['dimensions']=list(evaluate_dimensions(traceability,test_cases,error_paths,document.fields,missing_classes_found,disabled,without_spec))
     # Reusar sem dizer transformaria evidencia velha em afirmacao nova. O relatorio so

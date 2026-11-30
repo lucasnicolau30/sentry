@@ -235,6 +235,7 @@ def test_modulo_declarado_por_lista_de_specs_continua_como_antes():
 
 
 def _capturar(tmp_path: Path, **sobrescritas):
+    (tmp_path / "frontend" / "node_modules" / "@playwright" / "test").mkdir(parents=True, exist_ok=True)
     return archive_module.capture_routes(
         tmp_path, ["/"], login=None, destino=tmp_path / "saida",
         base_url="http://localhost:5173", gravar_video=False, **sobrescritas)

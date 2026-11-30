@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -43,6 +44,16 @@ class LocalGitAdapter:
         clean = status.returncode == 0 and not status.stdout.strip()
         return branch.stdout.strip(), clean
 
+    def branch(self) -> str | None:
+        """O nome da branch trabalhada, para o relatorio ligar a cobertura a uma
+        task. Em HEAD destacado (comum em CI) o Git devolve a palavra `HEAD`, que
+        nao e' branch nenhuma: grava `(detached)` em vez de um nome falso."""
+        result = self._run("rev-parse", "--abbrev-ref", "HEAD")
+        if result.returncode != 0:
+            return None
+        name = result.stdout.strip()
+        return "(detached)" if name == "HEAD" else name or None
+
     def _merge_base(self, reference: str) -> str | None:
         """O ponto em que a branch atual divergiu da referencia. None se a
         referencia nao existe.
@@ -59,6 +70,19 @@ class LocalGitAdapter:
         if result.returncode == 0 and result.stdout.strip():
             return result.stdout.strip()
         return reference if self._run("rev-parse", "--verify", f"{reference}^{{commit}}").returncode == 0 else None
+
+    def intocados(self, reference: str | None, pasta: str) -> set[str]:
+        """Os arquivos de `pasta` que estao no Git e comprovadamente nao mudaram desde a base. Pergunta direto ao
+        Git porque o diff da analise deixa de fora os arquivos do proprio Sentry. Na duvida (sem Git, base
+        invalida, arquivo novo ou ignorado), o arquivo nao entra: quem usa isto trata o resto como alterado."""
+        base = self._merge_base(reference) if reference else "HEAD"
+        if base is None:
+            return set()
+        rastreados = self._run("-c", "core.quotepath=false", "ls-files", "--", pasta)
+        mudados = self._run("-c", "core.quotepath=false", "diff", "--relative", "--name-only", base, "--", pasta)
+        if rastreados.returncode != 0 or mudados.returncode != 0:
+            return set()
+        return set(rastreados.stdout.splitlines()) - set(mudados.stdout.splitlines())
 
     def change(self, reference: str | None = None) -> GitChange:
         revision = self._run("rev-parse", "HEAD")
@@ -131,7 +155,7 @@ class LocalGitAdapter:
                 except (OSError, UnicodeDecodeError):
                     continue
                 changed_lines[name] = tuple(range(1, line_count + 1))
-        return GitChange(current, reference or "HEAD", tuple(statuses), diff=diff.stdout, statuses=statuses, changed_lines=changed_lines)
+        return GitChange(current, reference or "HEAD", tuple(statuses), diff=diff.stdout, statuses=statuses, changed_lines=changed_lines, branch=self.branch())
 
     def whole_tree(self, source_extensions: frozenset[str]) -> GitChange:
         """O projeto inteiro tratado como alterado, para `sentry status`: cada arquivo
@@ -165,7 +189,7 @@ class LocalGitAdapter:
                 continue
             if line_count:
                 changed_lines[name] = tuple(range(1, line_count + 1))
-        return GitChange(current, None, tuple(sorted(statuses)), diff="", statuses=statuses, changed_lines=changed_lines)
+        return GitChange(current, None, tuple(sorted(statuses)), diff="", statuses=statuses, changed_lines=changed_lines, branch=self.branch())
 
 def _is_untouched_init_file(root: Path, name: str, added: list[str]) -> bool:
     """O arquivo alterado e' obra do `init` e so dele?
@@ -226,16 +250,22 @@ def _counts_from_regex(output: str) -> tuple[int, int, int, int]:
     return passed, failed, skipped, not_run
 
 def _counts_from_junitxml(report_path: Path) -> tuple[int, int, int, int] | None:
+    """A contagem do relatorio inteiro: o Playwright grava um `<testsuite>` por arquivo, e ler so o primeiro
+    publicava o numero de um arquivo como se fosse o da suite."""
     if not report_path.exists():
         return None
     try:
         root = ET.parse(report_path).getroot()
-        suite = root if root.tag == "testsuite" else root.find("testsuite")
-        if suite is None:
+        suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+        if not suites:
             return None
-        total = int(suite.get("tests", 0))
-        failed = int(suite.get("failures", 0)) + int(suite.get("errors", 0))
-        skipped = int(suite.get("skipped", 0))
+
+        def soma(atributo: str) -> int:
+            return sum(int(suite.get(atributo, 0)) for suite in suites)
+
+        total = soma("tests")
+        failed = soma("failures") + soma("errors")
+        skipped = soma("skipped")
         passed = max(0, total - failed - skipped)
         return passed, failed, skipped, 0
     except (ET.ParseError, ValueError, OSError):
@@ -339,6 +369,16 @@ def _pytest_invocation(root: Path, args: list[str]) -> tuple[str | None, list[st
     return None
 
 
+# O que o Git exporta para os hooks e aponta para o repositorio em questao. Herdadas pela suite, fazem um teste
+# que cria o proprio repositorio ler e gravar no de fora.
+GIT_LOCAL_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR",
+                  "GIT_PREFIX", "GIT_NAMESPACE", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_QUARANTINE_PATH")
+
+
+def _suite_env() -> dict[str, str]:
+    return {nome: valor for nome, valor in os.environ.items() if nome.upper() not in GIT_LOCAL_VARS}
+
+
 class SuiteAdapter:
     """Executa a suite declarada pelo projeto, seja ela pytest ou nao.
 
@@ -416,7 +456,7 @@ class SuiteAdapter:
                 # devolve None e a contagem cai no fallback por regex.
                 command = [*self.command, "--junitxml", str(report_path)] if self.is_pytest else list(self.command)
             try:
-                result = subprocess.run(command, cwd=self.cwd, capture_output=True, timeout=timeout_seconds, **DECODING)
+                result = subprocess.run(command, cwd=self.cwd, capture_output=True, timeout=timeout_seconds, env=_suite_env(), **DECODING)
             # OSError, e nao so FileNotFoundError: executavel sem permissao, caminho
             # invalido e recusa do SO chegam aqui como irmaos. Configuracao ruim e'
             # infraestrutura, nao motivo para derrubar a analise com excecao.

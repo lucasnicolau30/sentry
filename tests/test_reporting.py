@@ -68,3 +68,13 @@ def test_staleness_cala_quando_o_commit_e_o_head_atual():
     data = payload('r1', [])['data']
     data['commit'] = 'a94b1fb0000000000000000000000000000000aa'
     assert staleness({'data': data}, 'a94b1fb0000000000000000000000000000000aa') is None
+
+# cenario: relatório mostra a branch analisada
+def test_cabecalho_registra_a_branch_analisada():
+    data = payload('r1', [])['data']
+    data['configuration'] = {'git_change': {'branch': 'feat/minha-task'}}
+    assert '- Branch: feat/minha-task' in markdown_report({'data': data})
+
+# cenario: relatório sem branch declara indisponível
+def test_cabecalho_declara_branch_indisponivel_sem_git():
+    assert '- Branch: indisponível' in markdown_report(payload('r1', []))

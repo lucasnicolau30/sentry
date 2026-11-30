@@ -19,7 +19,7 @@ sentry = "sentrytest.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-sentrytest = ["prompts/*.md"]
+sentrytest = ["prompts/*.md", "assets/*.mjs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

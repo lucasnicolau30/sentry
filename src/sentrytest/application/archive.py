@@ -27,7 +27,10 @@ STORAGE_DIR = ("storage",)
 LOGIN_ENV_USUARIO = "SENTRY_LOGIN_USUARIO"
 LOGIN_ENV_SENHA = "SENTRY_LOGIN_SENHA"
 DEFAULT_BASE_URL = "http://localhost:5173"
-CAPTURE_SCRIPT = ("frontend", "scripts", "sentry-capture.mjs")
+# O script vai no pacote; ele importa o `@playwright/test`, que e' do projeto analisado.
+CAPTURE_SCRIPT = Path(__file__).resolve().parent.parent / "assets" / "sentry-capture.mjs"
+PASTAS_DO_NODE = ("frontend", ".")
+PLAYWRIGHT_DO_NODE = "npm i -D @playwright/test && npx playwright install chromium"
 
 
 def storage_path(root: Path) -> Path:
@@ -128,6 +131,15 @@ def resolve_credentials() -> dict:
     return {"usuario": usuario, "senha": senha}
 
 
+def _pasta_do_node(root: Path) -> Path:
+    """Onde o projeto tem o Playwright do Node: `frontend/` ou a raiz."""
+    for pasta in PASTAS_DO_NODE:
+        if (root / pasta / "node_modules" / "@playwright" / "test").is_dir():
+            return root / pasta
+    raise ValueError("a captura por rota usa o Playwright do Node, que não está no projeto (nem na raiz, nem em "
+                     f"frontend/); na pasta do app, rode: {PLAYWRIGHT_DO_NODE}")
+
+
 def capture_routes(root: Path, routes: list[str], *, login: dict | None, destino: Path,
                    base_url: str, gravar_video: bool, node_bin: str = "node",
                    timeout_seconds: int = 120) -> dict:
@@ -139,6 +151,7 @@ def capture_routes(root: Path, routes: list[str], *, login: dict | None, destino
     que vai para disco -- viajam só pela herança padrão de ambiente do
     subprocess, lidas pelo script de SENTRY_LOGIN_USUARIO/SENTRY_LOGIN_SENHA.
     """
+    pasta = _pasta_do_node(root)
     destino.mkdir(parents=True, exist_ok=True)
     config_path = destino / "_captura.json"
     config_path.write_text(json.dumps({
@@ -148,11 +161,14 @@ def capture_routes(root: Path, routes: list[str], *, login: dict | None, destino
         "outDir": str(destino),
         "video": gravar_video,
     }), encoding="utf-8")
-    script = root.joinpath(*CAPTURE_SCRIPT)
+    # O Node resolve o `import` a partir de onde o script mora: ele roda de dentro do node_modules do projeto.
+    script = pasta / "node_modules" / ".sentry" / CAPTURE_SCRIPT.name
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_bytes(CAPTURE_SCRIPT.read_bytes())
     try:
         result = subprocess.run(
             [node_bin, str(script), str(config_path)],
-            cwd=root / "frontend", capture_output=True, timeout=timeout_seconds,
+            cwd=pasta, capture_output=True, timeout=timeout_seconds,
             encoding="utf-8", errors="replace")
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ValueError(f"não foi possível executar a captura de rotas: {error}") from error

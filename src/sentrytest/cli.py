@@ -588,6 +588,26 @@ def _aviso_de_arquivos_mantidos(mantidos: list[str]) -> str:
             f"  {motivo}\n"
             f"  Para atualizar: guarde o que quiser manter, apague {'o arquivo' if um else 'os arquivos'} e rode `sentry init`.")
 
+MOTIVOS_NA_TELA = 5
+
+def _motivos_do_veredito(payload: dict) -> list[str]:
+    """O que explica o veredito, em poucas linhas: os achados, os testes que falharam e onde ver o resto."""
+    contexto = build_context(payload)
+    achados = (payload.get("data") or {}).get("findings") or []
+    if not achados:
+        return []
+    linhas = [f"  - [{achado.get('severity')}] {achado.get('message')}" for achado in achados[:MOTIVOS_NA_TELA]]
+    if len(achados) > MOTIVOS_NA_TELA:
+        linhas.append(f"  - e mais {len(achados) - MOTIVOS_NA_TELA}")
+    falhos = list(contexto["failing_tests"])
+    execucao = ((payload.get("data") or {}).get("configuration") or {}).get("e2e_execution") or {}
+    falhos += build_context({"data": {"configuration": {"test_execution": execucao}}})["failing_tests"]
+    for nome in falhos[:MOTIVOS_NA_TELA]:
+        linhas.append(f"    falhou: {nome}")
+    if len(falhos) > MOTIVOS_NA_TELA:
+        linhas.append(f"    e mais {len(falhos) - MOTIVOS_NA_TELA}")
+    return [*linhas, "Próximo passo: `sentry report` (relatório completo) ou `sentry context` (as lacunas em JSON)."]
+
 def _run_and_report(root: Path, slug: str | None, run_tests: bool | None,
                     base: str | None, print_report: bool = False, whole_project: bool = False,
                     as_json: bool = False, *, parser: argparse.ArgumentParser | None = None) -> int:
@@ -619,6 +639,8 @@ def _run_and_report(root: Path, slug: str | None, run_tests: bool | None,
         else:
             symbol = VERDICT_SYMBOL.get(status, "?")
             print(f"Análise {run.id}: {paint(symbol, VERDICT_COLOR.get(status, 'gray'))} {status.capitalize()}")
+            for linha in _motivos_do_veredito(payload):
+                print(linha)
         for error in run.infrastructure_errors:
             print(f"{paint('[infraestrutura]', 'yellow')} {error.stage}: {error.message}" + (" (pode ser repetido)" if error.retryable else ""))
     return EXIT_BY_VERDICT.get(run.verdict.status.value, EXIT_INFRA)

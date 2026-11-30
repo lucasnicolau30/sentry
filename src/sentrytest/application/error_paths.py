@@ -67,6 +67,18 @@ def _error_lines_by_pattern(text: str, patterns) -> dict[int, str]:
     return found
 
 
+_PASTAS_DE_TESTE = {"tests", "test", "__tests__", "e2e"}
+
+
+def _de_teste(filename: str) -> bool:
+    """Pelo nome (`test_x.py`, `x.test.ts`, `x.spec.ts`) ou pela pasta (`tests/`, `e2e/`): um `raise` ali é
+    parte do teste, e não um caminho de erro do produto."""
+    partes = Path(filename.replace("\\", "/")).parts
+    nome = partes[-1].lower()
+    return (nome.startswith("test_") or any(marca in nome for marca in ("_test.", ".test.", ".spec."))
+            or any(parte.lower() in _PASTAS_DE_TESTE for parte in partes[:-1]))
+
+
 def select_error_paths(
     root: Path,
     changed_lines: dict[str, tuple[int, ...]] | None,
@@ -95,7 +107,7 @@ def select_error_paths(
 
     for filename, lines in sorted((changed_lines or {}).items()):
         suffix = Path(filename).suffix.lower()
-        if suffix != ".py" and suffix not in ERROR_PATTERNS:
+        if (suffix != ".py" and suffix not in ERROR_PATTERNS) or _de_teste(filename):
             continue
         path = root / filename
         try:

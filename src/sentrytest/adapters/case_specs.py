@@ -42,7 +42,8 @@ TEST_TYPES = ("unitário", "integração", "contrato", "e2e")
 PRIORITIES = ("crítica", "alta", "média", "baixa")
 
 _TITLE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
-_SECTION = re.compile(r"^##\s+(.+?)\s*\n([\s\S]*?)(?=\n##\s|\Z)", re.MULTILINE)
+# O corpo vai até o próximo "## " no começo de uma linha, mesmo quando a seção está vazia: senão ela engole o título seguinte.
+_SECTION = re.compile(r"^##[ \t]+(.+?)[ \t\r]*$([\s\S]*?)(?=^##\s|\Z)", re.MULTILINE)
 _FIELD = re.compile(r"^-\s+\*\*(.+?)\*\*:\s*(\S+)\s*(?:[—-]\s*(.*))?$", re.MULTILINE)
 _NOT_APPLICABLE = re.compile(r"^-\s+\*\*(.+?)/(.+?)\*\*:\s*(.*?)\s*$", re.MULTILINE)
 _BULLET = re.compile(r"^-\s+\*\*(.+?):\*\*\s*(.*)$", re.MULTILINE)

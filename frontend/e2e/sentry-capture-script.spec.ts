@@ -10,7 +10,10 @@ import { promisify } from "node:util";
 // aqui (sem `__dirname` disponível), e o teste sempre executa com cwd em
 // frontend/ -- é onde o playwright.config.ts mora e de onde `npx playwright
 // test` é invocado.
-const SCRIPT_PATH = path.resolve(process.cwd(), "scripts", "sentry-capture.mjs");
+// O script mora no pacote Python; como o Sentry faz, o teste o copia para o node_modules antes de rodar.
+const SCRIPT_PATH = path.resolve(process.cwd(), "node_modules", ".sentry", "sentry-capture-e2e.mjs");
+fs.mkdirSync(path.dirname(SCRIPT_PATH), { recursive: true });
+fs.copyFileSync(path.resolve(process.cwd(), "..", "src", "sentrytest", "assets", "sentry-capture.mjs"), SCRIPT_PATH);
 const BASE_URL = "http://localhost:5173";
 
 function rodarCaptura(config: Record<string, unknown>) {

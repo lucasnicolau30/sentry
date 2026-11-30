@@ -383,3 +383,24 @@ def test_nome_parecido_e_arquivo_ilegivel_nao_sao_excluidos(tmp_path: Path):
     ilegivel.mkdir()
     assert not _is_untouched_init_file(ilegivel, "sentry.toml", [])
     assert not _is_untouched_init_file(ilegivel, ".gitignore", [])
+
+# cenario: branch trabalhada é gravada na análise
+def test_change_grava_o_nome_da_branch_trabalhada(tmp_path: Path):
+    git(tmp_path, "init", "-b", "feat/minha-task")
+    git(tmp_path, "config", "user.email", "test@example.com")
+    git(tmp_path, "config", "user.name", "Test")
+    (tmp_path / "module.py").write_text("one\n", encoding="utf-8")
+    git(tmp_path, "add", "module.py")
+    git(tmp_path, "commit", "-m", "initial")
+    assert LocalGitAdapter(tmp_path).change().branch == "feat/minha-task"
+
+# cenario: HEAD destacado grava (detached)
+def test_head_destacado_grava_detached_e_nao_a_palavra_head(tmp_path: Path):
+    git(tmp_path, "init")
+    git(tmp_path, "config", "user.email", "test@example.com")
+    git(tmp_path, "config", "user.name", "Test")
+    (tmp_path / "module.py").write_text("one\n", encoding="utf-8")
+    git(tmp_path, "add", "module.py")
+    git(tmp_path, "commit", "-m", "initial")
+    git(tmp_path, "checkout", "--detach")
+    assert LocalGitAdapter(tmp_path).change().branch == "(detached)"

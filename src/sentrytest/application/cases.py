@@ -72,9 +72,11 @@ def build_test_cases(
     suite_failed: bool = False,
     e2e_failed: bool = False,
     e2e_evidence: dict[str, tuple[str, ...]] | None = None,
+    e2e_results: dict[str, str] | None = None,
 ) -> tuple[TestCase, ...]:
     associated = {_normalize(item["name"]): item.get("tests", []) for item in traceability.get("scenarios", [])}
     e2e_evidence = e2e_evidence or {}
+    e2e_results = e2e_results or {}
     result = []
     for index, case in enumerate(document.cases, start=1):
         related = associated.get(_normalize(case.name), [])
@@ -92,7 +94,13 @@ def build_test_cases(
                                       summary="evidência de execução e2e (trace/screenshot), não cobertura de linha"))
         # A execucao e' por suite (backend, e2e), nao por caso: falha na suite e2e
         # nao pode marcar como parcial um caso de backend que passou, e vice-versa.
-        suite_failed_for_case = e2e_failed if (layer == Layer.FRONTEND or test_type == TestType.E2E) else suite_failed
+        usa_e2e = layer == Layer.FRONTEND or test_type == TestType.E2E
+        suite_failed_for_case = e2e_failed if usa_e2e else suite_failed
+        status = _status(related, tests_ran, suite_failed_for_case)
+        # Com o resultado do proprio teste no relatorio, a falha de outro arquivo nao respinga neste caso.
+        proprio = e2e_results.get(_normalize(case.name)) if usa_e2e and related and tests_ran else None
+        if proprio:
+            status = {"passou": TestStatus.COVERED, "falhou": TestStatus.FAILED, "pulado": TestStatus.NOT_RUN}[proprio]
         result.append(
             TestCase(
                 id=f"TC-{index:02d}-{_slug(case.name)}"[:80],
@@ -105,7 +113,7 @@ def build_test_cases(
                 expected_result=case.then,
                 priority=_enum_for(case.priority, PRIORITIES, Priority, Priority.MEDIUM),
                 test_type=test_type,
-                status=_status(related, tests_ran, suite_failed_for_case),
+                status=status,
                 related_test=related[0] if related else None,
                 evidences=tuple(evidences),
             )
