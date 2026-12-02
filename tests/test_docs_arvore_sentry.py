@@ -1,50 +1,97 @@
-"""A página de documentação mostra as pastas dos vídeos na árvore do .sentry e na seção de versionamento."""
+"""A árvore do .sentry na documentação mostra tudo o que o Sentry cria e diz o que vai para o Git."""
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
+from sentrytest.init_project import GITIGNORE_ENTRIES
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS_PAGE = ROOT / "frontend" / "src" / "components" / "DocsPage.tsx"
+
+LINHA = re.compile(
+    r'\{ nome: (t\("(?P<pt>[^"]+)", "(?P<en>[^"]+)"\)(?: \+ "(?P<sufixo>[^"]*)")?|"(?P<fixo>[^"]*)"), nivel: (?P<nivel>\d)'
+    r'(?:, onde: "(?P<onde>git|local)")?')
 
 
 def _pagina() -> str:
     return " ".join(DOCS_PAGE.read_text(encoding="utf-8").split())
 
 
-def _arvore() -> str:
+def _bloco() -> str:
+    texto = DOCS_PAGE.read_text(encoding="utf-8")
+    inicio = texto.index("function arvoreSentry(")
+    return texto[inicio:texto.index("\n}\n", inicio)]
+
+
+def _linhas() -> list[dict]:
+    """As linhas da árvore, com o caminho completo e a marca (própria ou herdada da pasta)."""
+    linhas, pilha = [], []
+    for achado in LINHA.finditer(_bloco()):
+        nome = (achado.group("fixo") if achado.group("fixo") is not None
+                else achado.group("pt") + (achado.group("sufixo") or ""))
+        nivel = int(achado.group("nivel"))
+        del pilha[nivel:]
+        pilha.append({"nome": nome, "onde": achado.group("onde")})
+        herdada = next((p["onde"] for p in reversed(pilha) if p["onde"]), None)
+        linhas.append({"caminho": "".join(p["nome"] for p in pilha), "nivel": nivel, "onde": herdada,
+                       "propria": achado.group("onde")})
+    return linhas
+
+
+def _topo() -> list[str]:
+    return [linha["caminho"] for linha in _linhas() if linha["nivel"] == 0]
+
+
+# cenario: a arvore lista tudo o que o sentry cria em .sentry
+def test_arvore_lista_tudo_o_que_o_sentry_cria():
+    esperado = {"specs/", "reports/", "slides/", "prompts/", "storage/", "manual/", "generated.json", "training/",
+                "video/", "brand.md", "brand/", "sentry.db", "runs/", "test-plans/"}
+    assert esperado <= set(_topo()), esperado - set(_topo())
+    caminhos = {linha["caminho"] for linha in _linhas()}
+    assert {"specs/customer-registration/CASES.md", "manual/secoes/", "manual/fotos/"} <= {
+        c.replace("cadastro-de-cliente", "customer-registration") for c in caminhos}
+    # a ordem do que já existia: specs antes do manual, e o manual antes do storage ou do video
+    topo = _topo()
+    assert topo.index("specs/") < topo.index("manual/") and topo.index("storage/") < topo.index("video/")
+
+
+# cenario: cada item da arvore diz se vai para o git ou fica so na maquina
+def test_cada_item_diz_se_vai_para_o_git():
+    linhas = _linhas()
+    assert linhas
+    for i, linha in enumerate(linhas):
+        if linha["onde"] is None:   # pasta que mistura itens dos dois tipos: cada filho tem a sua marca
+            filhos = [f for f in linhas[i + 1:i + 8] if f["nivel"] == linha["nivel"] + 1 and f["caminho"].startswith(linha["caminho"])]
+            assert filhos and all(f["onde"] in ("git", "local") for f in filhos), linha["caminho"]
+        else:
+            assert linha["onde"] in ("git", "local")
     pagina = _pagina()
-    inicio = pagina.index('<TerminalWindow title="tree">')
-    return pagina[inicio:pagina.index("</TerminalWindow>", inicio)]
+    for frase in ("vai para o Git", "só na máquina", "goes to Git", "local only"):
+        assert frase in pagina, frase
 
 
-# cenario: a arvore do sentry mostra os videos e so o que vai para o git
-def test_arvore_do_sentry_mostra_os_videos_e_so_o_que_vai_para_o_git():
-    arvore = _arvore()
-    assert "training/" not in arvore.replace("training-", "")      # o roteiro do training fica fora do Git por padrão: não está na árvore
-    assert '{t("# o roteiro que gera o treinamento"' not in arvore
-    assert '{t("# o roteiro e a composição que geram o promo", "# the script and composition that make the promo")}' in arvore
-    assert "├── video/" in arvore
-    assert "├── composition/" in arvore and "├── share-copy.txt" in arvore
-    assert re.search(r"promo-\{t\(\"pt\", \"en\"\)\}\.mp4", arvore)
-    assert re.search(r"training-\{t\(\"cadastro-de-cliente\", \"customer-registration\"\)\}-\{t\(\"pt\", \"en\"\)\}\.mp4", arvore)
-    # ao lado dos .mp4, a nota de que podem ser versionados; a pasta de trabalho do brag não entra na árvore
-    assert arvore.count('{t("# pode ser versionado", "# can be versioned")}') == 2
-    assert "brag-output/" not in arvore
-    # a ordem do que já existia não muda: specs, storage e reports continuam na árvore
-    assert arvore.index("├── specs/") < arvore.index("├── manual/") < arvore.index("├── storage/")
-    assert arvore.index("├── storage/") < arvore.index("├── video/") < arvore.index("└── reports/")
+def _ignoradas() -> list[str]:
+    return [e.removeprefix(".sentry/") for e in GITIGNORE_ENTRIES if e.startswith(".sentry/") and "*" not in e]
 
 
-# cenario: a arvore do sentry mostra do manual so o pdf que vai para o git
-def test_arvore_do_sentry_mostra_do_manual_so_o_pdf_que_vai_para_o_git():
-    arvore = _arvore()
-    assert "├── manual/" in arvore
-    assert re.search(r"manual-\{t\(\"pt\", \"en\"\)\}\.pdf", arvore)
-    assert '{t("# o manual do usuário, um PDF só", "# the user manual, a single PDF")}' in arvore
-    assert "secoes" not in arvore                      # as seções ficam fora do Git por padrão: a árvore só mostra o que vai
-    # o manual vem logo depois das specs e antes do que vem a seguir
-    assert arvore.index("├── specs/") < arvore.index("├── manual/") < arvore.index("├── storage/")
+# cenario: o que o init ignora aparece como so na maquina
+def test_o_que_o_init_ignora_aparece_como_so_na_maquina():
+    por_caminho = {linha["caminho"]: linha["onde"] for linha in _linhas()}
+    for entrada in _ignoradas():
+        assert por_caminho.get(entrada) == "local", f"{entrada} deveria constar como só na máquina"
+
+
+# cenario: o que o init nao ignora aparece como vai para o git
+def test_o_que_o_init_nao_ignora_aparece_como_vai_para_o_git():
+    ignoradas = _ignoradas()
+    for linha in _linhas():
+        if linha["onde"] == "git":
+            assert not any(linha["caminho"].startswith(entrada) for entrada in ignoradas), linha["caminho"]
+        else:
+            # o que consta como só na máquina por padrão está mesmo no .gitignore do init
+            if linha["nivel"] == 0 and linha["caminho"] not in ("manual/",):
+                assert linha["caminho"] in ignoradas, linha["caminho"]
 
 
 # cenario: a secao o que fica versionado diz o que vai para o git

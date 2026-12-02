@@ -895,56 +895,7 @@ function GetStartedContent({ onNextClick }: { onNextClick: () => void }) {
         </p>
 
         <div className="mx-auto mt-5 max-w-2xl">
-          <TerminalWindow title="tree">
-            <p className="text-[var(--text-h)]">.sentry/</p>
-            <p className="text-[var(--text)]/70">├── specs/</p>
-            <p className="text-[var(--text)]/70">
-              │&nbsp;&nbsp;&nbsp;&nbsp;└──{" "}
-              {t("cadastro-de-cliente", "customer-registration")}/
-            </p>
-            <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── PROMPT.md
-            </p>
-            <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── CASES.md
-            </p>
-            <p className="text-[var(--text)]/70">├── manual/</p>
-            <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;└── manual-{t("pt", "en")}.pdf
-              <span className="text-[var(--text)]/50">  {t("# o manual do usuário, um PDF só", "# the user manual, a single PDF")}</span>
-            </p>
-            <p className="text-[var(--text)]/70">├── storage/</p>
-            <p className="text-[var(--text)]/70">
-              │&nbsp;&nbsp;&nbsp;&nbsp;└──{" "}
-              {t("cadastro-de-cliente", "customer-registration")}-1.0.0/
-            </p>
-            <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── README.md
-            </p>
-            <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── media/
-            </p>
-            <p className="text-[var(--text)]/70">├── video/</p>
-            <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;├── promo-{t("pt", "en")}.mp4
-              <span className="text-[var(--text)]/50">  {t("# pode ser versionado", "# can be versioned")}</span>
-            </p>
-            <p className="text-[var(--text)]/70">
-              │&nbsp;&nbsp;&nbsp;&nbsp;├── composition/
-              <span className="text-[var(--text)]/50">  {t("# o roteiro e a composição que geram o promo", "# the script and composition that make the promo")}</span>
-            </p>
-            <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;├── share-copy.txt
-            </p>
-            <p className="text-[var(--text-h)]">
-              │&nbsp;&nbsp;&nbsp;&nbsp;└── training-{t("cadastro-de-cliente", "customer-registration")}-{t("pt", "en")}.mp4
-              <span className="text-[var(--text)]/50">  {t("# pode ser versionado", "# can be versioned")}</span>
-            </p>
-            <p className="text-[var(--text)]/70">└── reports/</p>
-            <p className="text-[var(--text-h)]">
-              &nbsp;&nbsp;&nbsp;&nbsp;└── latest-&lt;data&gt;.md
-            </p>
-          </TerminalWindow>
+          <ArvoreDoSentry />
         </div>
       </Reveal>
 
@@ -1021,6 +972,93 @@ const setupSectionsByLang = {
     { id: "gitignore", label: "What gets versioned" },
   ],
 };
+
+/** Uma linha da árvore do `.sentry/`. `onde` vale para a pasta e para tudo dentro dela, até outra marca. */
+type LinhaArvore = { nome: string; nivel: number; onde?: "git" | "local"; nota?: string };
+
+/**
+ * Tudo o que o Sentry cria em `.sentry/`, com a marca de cada item: vai para o Git ou fica só na máquina. As marcas
+ * seguem o `.gitignore` que o `init` escreve (há um teste que compara as duas listas).
+ */
+function arvoreSentry(t: (pt: string, en: string) => string): LinhaArvore[] {
+  return [
+    { nome: "specs/", nivel: 0, onde: "git" },
+    { nome: t("cadastro-de-cliente", "customer-registration") + "/", nivel: 1 },
+    { nome: "PROMPT.md", nivel: 2 },
+    { nome: "CASES.md", nivel: 2 },
+    { nome: "reports/", nivel: 0, onde: "git", nota: t("só o latest-<data>.md; o resto fica só na máquina", "only latest-<date>.md; the rest stays local") },
+    { nome: "latest-<data>.md", nivel: 1 },
+    { nome: "slides/", nivel: 0, onde: "git" },
+    { nome: t("cadastro-de-cliente", "customer-registration") + ".md", nivel: 1 },
+    { nome: "prompts/", nivel: 0, onde: "git", nota: t("só depois do sentry prompts eject", "only after sentry prompts eject") },
+    { nome: "storage/", nivel: 0, onde: "git" },
+    { nome: t("cadastro-de-cliente", "customer-registration") + "-1.0.0/", nivel: 1 },
+    { nome: "README.md", nivel: 2 },
+    { nome: "media/", nivel: 2 },
+    { nome: "manual/", nivel: 0 },
+    { nome: t("manual-pt.pdf", "manual-en.pdf"), nivel: 1, onde: "git", nota: t("o manual do usuário, um PDF só", "the user manual, a single PDF") },
+    { nome: "secoes/", nivel: 1, onde: "local" },
+    { nome: "fotos/", nivel: 1, onde: "local" },
+    { nome: "generated.json", nivel: 0, onde: "git", nota: t("o que o init instalou", "what init installed") },
+    { nome: "training/", nivel: 0, onde: "local", nota: t("os roteiros", "the scripts") },
+    { nome: "video/", nivel: 0, onde: "local" },
+    { nome: t("promo-pt.mp4", "promo-en.mp4"), nivel: 1, nota: t("pode ser versionado", "can be versioned") },
+    { nome: "composition/", nivel: 1, nota: t("o roteiro e a composição que geram o promo", "the script and composition that make the promo") },
+    { nome: "share-copy.txt", nivel: 1 },
+    { nome: t("training-cadastro-de-cliente-pt.mp4", "training-customer-registration-en.mp4"), nivel: 1, nota: t("pode ser versionado", "can be versioned") },
+    { nome: "brand.md", nivel: 0, onde: "local", nota: t("a identidade do projeto", "the project identity") },
+    { nome: "brand/", nivel: 0, onde: "local" },
+    { nome: "sentry.db", nivel: 0, onde: "local", nota: t("o banco local", "the local database") },
+    { nome: "runs/", nivel: 0, onde: "local" },
+    { nome: "test-plans/", nivel: 0, onde: "local" },
+  ];
+}
+
+const ESPACO = "\u00a0";
+
+/** A parte da esquerda de cada linha: os traços que ligam o item à pasta dele. */
+function prefixosDaArvore(linhas: LinhaArvore[]): string[] {
+  const ultimo = (i: number) => {
+    for (let j = i + 1; j < linhas.length; j++) {
+      if (linhas[j].nivel < linhas[i].nivel) return true;
+      if (linhas[j].nivel === linhas[i].nivel) return false;
+    }
+    return true;
+  };
+  return linhas.map((linha, i) => {
+    let esquerda = "";
+    for (let nivel = 0; nivel < linha.nivel; nivel++) {
+      let pai = i - 1;
+      while (linhas[pai].nivel !== nivel) pai--;
+      esquerda += ultimo(pai) ? ESPACO.repeat(4) : "│" + ESPACO.repeat(3);
+    }
+    return esquerda + (ultimo(i) ? "└── " : "├── ").replace(/ /g, ESPACO);
+  });
+}
+
+function ArvoreDoSentry() {
+  const { t } = useLanguage();
+  const linhas = arvoreSentry(t);
+  const prefixos = prefixosDaArvore(linhas);
+  const marca = { git: t("vai para o Git", "goes to Git"), local: t("só na máquina", "local only") };
+  return (
+    <TerminalWindow title="tree">
+      <p className="text-[var(--text-h)]">.sentry/</p>
+      {linhas.map((linha, i) => (
+        <p key={`${i}-${linha.nome}`} className={`whitespace-pre-wrap break-words ${linha.nome.endsWith("/") ? "text-[var(--text)]/70" : "text-[var(--text-h)]"}`}>
+          {prefixos[i]}
+          {linha.nome}
+          {(linha.onde || linha.nota) && (
+            <span className={linha.onde === "git" ? "text-[var(--accent)]/80" : "text-[var(--text)]/50"}>
+              {"  # "}
+              {[linha.onde ? marca[linha.onde] : null, linha.nota].filter(Boolean).join("; ")}
+            </span>
+          )}
+        </p>
+      ))}
+    </TerminalWindow>
+  );
+}
 
 const stacksSupportByLang = {
   pt: [
