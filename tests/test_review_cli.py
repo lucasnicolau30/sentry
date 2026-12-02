@@ -12,7 +12,7 @@ from pathlib import Path
 from sentrytest.cli import EXIT_OK, EXIT_REJECTED, EXIT_WARNING, main
 
 APP = "def somar(a, b):\n    return a + b\n"
-TESTE = "from app import somar\n\n\ndef test_soma_retorna_o_total():\n    assert somar(1, 2) == 3\n"
+TESTE = "from app import somar\n\n\n# cenario: soma retorna o total\ndef test_soma_retorna_o_total():\n    assert somar(1, 2) == 3\n"
 
 CASES = """# Demo
 

@@ -21,9 +21,16 @@ def test_medium_severity_finding_alone_does_not_block_approval():
     assert verdict.status.value=='aprovado'
 
 def test_high_severity_finding_still_warns():
-    findings,verdict=evaluate(EvaluationContext(scenarios_without_tests=('C1',),changed_coverage=100.0))
+    findings,verdict=evaluate(EvaluationContext(error_paths_without_tests=('app.py:3 (raise)',),changed_coverage=100.0))
     assert findings[0].severity==Severity.HIGH
     assert verdict.status.value=='aprovado com ressalvas'
+
+def test_caso_sem_teste_ou_com_teste_que_nao_rodou_reprova():
+    for contexto in (EvaluationContext(scenarios_without_tests=('C1',),changed_coverage=100.0),
+                     EvaluationContext(scenarios_not_run=('C1',),changed_coverage=100.0)):
+        findings,verdict=evaluate(contexto)
+        assert findings[0].severity==Severity.CRITICAL
+        assert verdict.status.value=='reprovado'
 
 def test_erro_de_infraestrutura_nunca_aprova():
     """Sem evidencia confiavel o veredito e inconclusivo, nao aprovado."""

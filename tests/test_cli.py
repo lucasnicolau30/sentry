@@ -494,7 +494,8 @@ def test_run_imprime_erro_de_infraestrutura_sem_reprovar_o_codigo(tmp_path, monk
     """Runner ausente e' ambiente quebrado, nao codigo mal testado: sai inconclusivo."""
     monkeypatch.chdir(tmp_path)
     _spec(tmp_path, "demo", CASES_COM_LACUNAS)
-    (tmp_path / "sentry.toml").write_text('[test]\ncommand = "runner-que-nao-existe"\n', encoding="utf-8")
+    # a lacuna de teste do exemplo e' so alerta aqui: o que se mede e' o ambiente quebrado
+    (tmp_path / "sentry.toml").write_text('[test]\ncommand = "runner-que-nao-existe"\n\n[policy.severities]\nscenario-without-test = "alta"\n', encoding="utf-8")
     codigo = main(["run", "--spec", "demo", "--run-tests"])
     saida = capsys.readouterr().out
     assert "[infraestrutura] execucao de testes" in saida

@@ -73,7 +73,8 @@ def build_test_cases(
     e2e_failed: bool = False,
     e2e_evidence: dict[str, tuple[str, ...]] | None = None,
     e2e_results: dict[str, str] | None = None,
-    e2e_skipped: tuple[str, ...] = (),
+    de_proposito=None,
+    skipped_cases: frozenset[str] = frozenset(),
 ) -> tuple[TestCase, ...]:
     associated = {_normalize(item["name"]): item.get("tests", []) for item in traceability.get("scenarios", [])}
     e2e_evidence = e2e_evidence or {}
@@ -100,10 +101,10 @@ def build_test_cases(
         status = _status(related, tests_ran, suite_failed_for_case)
         # Com o resultado do proprio teste no relatorio, a falha de outro arquivo nao respinga neste caso.
         proprio = e2e_results.get(_normalize(case.name)) if usa_e2e and related and tests_ran else None
-        # Com a suite de navegador pulada, o caso provado so por ela nao foi executado: dizer `coberto` seria
-        # afirmar um teste que nao rodou. `e2e_skipped` sao as pastas dessa suite.
-        if usa_e2e and related and tests_ran and e2e_skipped and all(
-                path.replace("\\", "/").startswith(e2e_skipped) for path in related):
+        # Teste que nao rodou nao prova o caso: `coberto` seria afirmar uma execucao que nao houve. Pode ser o
+        # runner que pulou o teste (`skipped_cases`) ou o Sentry que decidiu nao roda-lo (`de_proposito`).
+        if tests_ran and related and (_normalize(case.name) in skipped_cases or (
+                de_proposito is not None and all(de_proposito(path) for path in related))):
             status = TestStatus.NOT_RUN
         if proprio:
             status = {"passou": TestStatus.COVERED, "falhou": TestStatus.FAILED, "pulado": TestStatus.NOT_RUN}[proprio]

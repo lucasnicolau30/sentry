@@ -189,7 +189,8 @@ Dez regras, com severidade configurável por projeto.
 | `test-failing`                    | crítica           | a suíte tem teste falhando                                  |
 | `case-spec-invalid`               | crítica           | o `CASES.md` tem erro estrutural                            |
 | `changed-code-uncovered`          | alta              | cobertura do código alterado é zero                         |
-| `scenario-without-test`           | alta              | caso declarado sem teste associado                          |
+| `scenario-without-test`           | crítica           | caso declarado sem teste associado                          |
+| `scenario-test-not-run`           | crítica           | o teste de um caso declarado não rodou ou foi pulado        |
 | `error-path-without-test`         | alta              | `raise`/`throw` em linha alterada que nenhum teste executou |
 | `missing-equivalence-class`       | alta              | classe exigida pelo catálogo que nenhum caso cobre          |
 | `coverage-below-threshold`        | alta              | cobertura do código alterado abaixo do limiar declarado     |

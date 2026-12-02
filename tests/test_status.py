@@ -197,6 +197,8 @@ def test_fora_de_repositorio_git_status_sai_como_erro_de_infraestrutura(tmp_path
     spec.mkdir(parents=True)
     (spec / 'CASES.md').write_text(CASES, encoding='utf-8')
     (tmp_path / 'app.py').write_text(APP, encoding='utf-8')
+    # a lacuna de teste do exemplo e' so alerta aqui: o que se mede e' a falta do repositorio Git
+    (tmp_path / 'sentry.toml').write_text('[policy.severities]\nscenario-without-test = "alta"\n', encoding='utf-8')
     _suite_instrumentada(monkeypatch, _cobertura({'app.py': 100.0}))
 
     run = analyze(tmp_path, whole_project=True)

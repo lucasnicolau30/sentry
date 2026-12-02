@@ -271,6 +271,21 @@ def _counts_from_junitxml(report_path: Path) -> tuple[int, int, int, int] | None
     except (ET.ParseError, ValueError, OSError):
         return None
 
+def _skipped_names_from_junitxml(report_path: Path) -> tuple[str, ...]:
+    """Os testes que o runner pulou, como `modulo::teste` (sem os parametros): e' o que liga um teste pulado ao caso dele."""
+    if not report_path.exists():
+        return ()
+    try:
+        root = ET.parse(report_path).getroot()
+    except (ET.ParseError, OSError):
+        return ()
+    nomes = set()
+    for caso in root.iter("testcase"):
+        if caso.find("skipped") is not None and caso.find("failure") is None and caso.find("error") is None:
+            nomes.add(f"{caso.get('classname', '')}::{(caso.get('name') or '').split('[')[0]}")
+    return tuple(sorted(nomes))
+
+
 # O pytest usa o codigo de saida para distinguir "a suite reprovou" de "nao foi
 # possivel rodar a suite". Só 0 e 1 sao veredito de qualidade; o resto e ambiente
 # ou configuracao, e tratar como reprovacao mentiria sobre o estado do codigo.
@@ -475,6 +490,7 @@ class SuiteAdapter:
             duration = time.perf_counter() - started
             output = result.stdout + result.stderr
             counts = _counts_from_junitxml(report_path)
+            skipped_names = _skipped_names_from_junitxml(report_path)
             if counts is None:
                 counts = _counts_from_regex(output)
             passed, failed, skipped, not_run = counts
@@ -502,7 +518,7 @@ class SuiteAdapter:
             # Aqui ha prova de execucao e a suite reprovou; se o resumo nao trouxe
             # `N failed` (erro em teardown, por exemplo), uma reprovacao e' o piso.
             failed = failed or 1
-        execution = TestExecution(command_str, passed=passed, failed=failed, skipped=skipped, not_run=not_run, output=output[-4000:], infrastructure_error=infrastructure_error, status=status, duration_seconds=round(duration, 2))
+        execution = TestExecution(command_str, passed=passed, failed=failed, skipped=skipped, not_run=not_run, output=output[-4000:], infrastructure_error=infrastructure_error, status=status, duration_seconds=round(duration, 2), skipped_names=skipped_names)
         return execution, percent
 
 # Cada stack tem seu proprio medidor de cobertura, mas quase todos exportam um

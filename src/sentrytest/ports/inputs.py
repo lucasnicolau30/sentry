@@ -11,6 +11,8 @@ class GitChange:
 @dataclass(frozen=True)
 class TestExecution:
     command:str; passed:int=0; failed:int=0; skipped:int=0; not_run:int=0; output:str=''; infrastructure_error:str|None=None; status:str|None=None; duration_seconds:float=0.0
+    # "modulo::teste" de cada teste que o runner pulou: a contagem da suite nao diz de qual caso foi
+    skipped_names:tuple[str,...]=()
 @dataclass(frozen=True)
 class CoverageData:
     # `excluded_lines` sao linhas que o projeto tirou da medicao de proposito

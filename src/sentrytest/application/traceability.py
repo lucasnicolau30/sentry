@@ -42,6 +42,8 @@ _RUBY = (
 _PHP = (re.compile(r"\bfunction\s+(test[A-Za-z0-9_]*)\s*\("),)
 _RUST = (re.compile(r"#\[(?:tokio::)?test\][^\n]*\n\s*(?:async\s+)?fn\s+([A-Za-z0-9_]+)\s*\("),)
 
+_PY_DEF = re.compile(r"^[ \t]*(?:async[ \t]+)?def[ \t]+(test\w*)")
+
 TEST_DEFINITIONS = {
     ".py": _PY,
     ".js": _JS, ".jsx": _JS, ".ts": _JS, ".tsx": _JS, ".mjs": _JS, ".cjs": _JS,
@@ -158,6 +160,7 @@ def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: t
     tests: dict[str, list[str]] = {}
     marker_lines: dict[str, list[tuple[str, int]]] = {}
     test_functions: dict[str, list[str]] = {}
+    marked_tests: dict[str, list[dict]] = {}
     for path in collect_test_files(root, test_paths):
         try:
             text = path.read_text(encoding="utf-8")
@@ -169,6 +172,12 @@ def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: t
         for match in _MARKER.finditer(text):
             name = match.group(1).strip().strip("'\"")
             tests.setdefault(_normalize(name), []).append(relative)
+            if path.suffix.lower() == ".py":
+                # o teste que o marcador precede: a primeira `def test...` nas linhas seguintes (decoradores no meio)
+                depois = text[match.end():].split("\n", 8)[1:8]
+                achada = next((_PY_DEF.match(linha) for linha in depois if _PY_DEF.match(linha)), None)
+                if achada:
+                    marked_tests.setdefault(_normalize(name), []).append({"path": relative, "function": achada.group(1)})
             # A linha do marcador, para saber se foi esta mudanca que o escreveu.
             marker_lines.setdefault(_normalize(name), []).append(
                 (relative, text.count("\n", 0, match.start()) + 1))
@@ -225,4 +234,4 @@ def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: t
                                 or _similar_tests(tests, issue_text_by_behavior[behavior], test_functions))
         if not matched_scenario and not matched_test:
             requirements_without_scenarios.append(behavior)
-    return {"scenarios": scenarios, "scenarios_without_tests": missing, "requirements_without_scenarios": requirements_without_scenarios, "orphan_markers": orphan_markers, "similar_tests": similar_tests}
+    return {"scenarios": scenarios, "scenarios_without_tests": missing, "requirements_without_scenarios": requirements_without_scenarios, "orphan_markers": orphan_markers, "similar_tests": similar_tests, "marked_tests": marked_tests}

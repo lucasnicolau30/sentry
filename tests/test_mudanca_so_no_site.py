@@ -127,7 +127,7 @@ def test_teste_pulado_nao_aprova(tmp_path: Path, monkeypatch):
     root = _projeto(tmp_path, monkeypatch)
     _mudar_o_site(root, resultado="pulado")
     veredito, prova = _analisar(root)
-    assert veredito == "inconclusivo"
+    assert veredito == "reprovado"
     assert "a seta aparece" in prova["reason"]
 
 

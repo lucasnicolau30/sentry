@@ -52,7 +52,7 @@ quando a mudanca for no site, o Sentry deve julgar pelos testes de navegador. Ap
 - **Prioridade:** crítica
 - **Dado:** o teste do caso novo é pulado
 - **Quando:** a análise roda
-- **Então:** o veredito é inconclusivo e o motivo cita o caso
+- **Então:** o veredito é reprovado e o motivo cita o caso
 
 ## Caso: teste de navegador falhando reprova
 

@@ -85,7 +85,7 @@ INVALIDA = "## Caso: sem titulo nem prompt\n"
 def projeto(raiz: Path, specs: dict[str, str], teste: str = "def test_ok():\n    assert True\n") -> None:
     (raiz / "app.py").write_text("def soma(a, b):\n    return a + b\n", encoding="utf-8")
     (raiz / "tests").mkdir()
-    (raiz / "tests" / "test_app.py").write_text("# cenario: nova soma\n" + teste, encoding="utf-8")
+    (raiz / "tests" / "test_app.py").write_text("# cenario: nova soma\n# cenario: sem titulo nem prompt\n" + teste, encoding="utf-8")
     for nome, texto in specs.items():
         pasta = raiz / ".sentry" / "specs" / nome
         pasta.mkdir(parents=True)

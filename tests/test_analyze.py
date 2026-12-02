@@ -49,10 +49,10 @@ def test_analyze_persists_run(tmp_path:Path):
     assert (tmp_path/'.sentry'/'runs'/f'{run.id}.json').exists()
 
 def test_analyze_flags_declared_case_without_test(tmp_path:Path):
-    """Caso declarado sem teste associado gera achado e impede aprovacao limpa."""
+    """Caso declarado sem teste associado gera achado e reprova: nao ha prova do caso."""
     _spec(tmp_path)
     run=analyze(tmp_path)
-    assert run.verdict.status.value=='aprovado com ressalvas'
+    assert run.verdict.status.value=='reprovado'
     assert 'scenario-without-test' in {finding.rule for finding in run.findings}
 
 def test_analyze_requires_existing_explicit_spec(tmp_path:Path):

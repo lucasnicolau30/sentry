@@ -190,5 +190,5 @@ def cached_execution(payload: dict) -> TestExecution:
                          failed=execution.get("failed", 0), skipped=execution.get("skipped", 0),
                          not_run=execution.get("not_run", 0), output=execution.get("output", ""),
                          infrastructure_error=execution.get("infrastructure_error"),
-                         status=execution.get("status"),
+                         status=execution.get("status"), skipped_names=tuple(execution.get("skipped_names", ())),
                          duration_seconds=execution.get("duration_seconds", 0.0))

@@ -191,7 +191,8 @@ Ten rules, with severity configurable per project.
 | `test-failing`                    | critical         | the suite has a failing test                              |
 | `case-spec-invalid`               | critical         | `CASES.md` has a structural error                         |
 | `changed-code-uncovered`          | high             | changed code coverage is zero                             |
-| `scenario-without-test`           | high             | a declared case has no associated test                    |
+| `scenario-without-test`           | critical         | a declared case has no associated test                    |
+| `scenario-test-not-run`           | critical         | the test of a declared case didn't run or was skipped     |
 | `error-path-without-test`         | high             | a `raise`/`throw` on a changed line that no test executed |
 | `missing-equivalence-class`       | high             | a class required by the catalog that no case covers       |
 | `coverage-below-threshold`        | high             | changed code coverage below the declared threshold        |

@@ -3097,9 +3097,15 @@ const deterministicRulesByLang = {
     },
     {
       rule: "scenario-without-test",
-      severity: "alta",
-      tone: "text-[#fb923c]",
+      severity: "crítica",
+      tone: "text-[#f87171]",
       when: "caso declarado sem teste associado",
+    },
+    {
+      rule: "scenario-test-not-run",
+      severity: "crítica",
+      tone: "text-[#f87171]",
+      when: "o teste de um caso declarado não rodou ou foi pulado",
     },
     {
       rule: "error-path-without-test",
@@ -3163,9 +3169,15 @@ const deterministicRulesByLang = {
     },
     {
       rule: "scenario-without-test",
-      severity: "high",
-      tone: "text-[#fb923c]",
+      severity: "critical",
+      tone: "text-[#f87171]",
       when: "declared case has no associated test",
+    },
+    {
+      rule: "scenario-test-not-run",
+      severity: "critical",
+      tone: "text-[#f87171]",
+      when: "the test of a declared case didn't run or was skipped",
     },
     {
       rule: "error-path-without-test",
@@ -3765,6 +3777,10 @@ const papersByLang: Record<"pt" | "en", Paper[]> = {
           tem teste associado
         </>,
         <>
+          <W>scenario-test-not-run</W> — dispara quando o teste do caso não
+          rodou ou foi pulado
+        </>,
+        <>
           <W>orphan-scenario-marker</W> — dispara quando o marcador aponta pra
           um caso que não existe
         </>,
@@ -4041,6 +4057,10 @@ const papersByLang: Record<"pt" | "en", Paper[]> = {
         <>
           <W>scenario-without-test</W> — fires when a case in CASES.md has no
           associated test
+        </>,
+        <>
+          <W>scenario-test-not-run</W> — fires when the case's test didn't run
+          or was skipped
         </>,
         <>
           <W>orphan-scenario-marker</W> — fires when the marker points to a case
