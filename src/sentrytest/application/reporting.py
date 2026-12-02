@@ -246,6 +246,10 @@ def markdown_report(payload):
         f"- Cobertura alterada (só o código desta mudança): {percent(coverage.get('changed_percent'))}{reuse_note}"
         + (" — igual à global, porque todo o projeto foi tratado como alterado" if whole_project else ""),
     ]
+    if data.get("test_cases"):
+        resumo_dos_casos = config.get("cases") or {}
+        por_status = ", ".join(f"{k}={v}" for k, v in (resumo_dos_casos.get("by_status") or {}).items()) or "indisponivel"
+        lines.append(f"- Casos: {resumo_dos_casos.get('total', len(data['test_cases']))} ({por_status})")
     if whole_project:
         files_pct = coverage.get("files") or {}
         zero_coverage = sorted(name for name, pct in files_pct.items() if pct == 0)
@@ -282,44 +286,38 @@ def markdown_report(payload):
         lines += [f"| {item.get('dimension')} | {item.get('status')} | {item.get('evidence') or '—'} | {item.get('justification')} |"
                   for item in dimensions]
     test_cases = data.get("test_cases", [])
-    if test_cases:
-        cases_summary = config.get("cases") or {}
-        lines += ["", "## Matriz de casos", "",
-            f"- Total: {cases_summary.get('total', len(test_cases))}",
-            f"- Por status: {', '.join(f'{k}={v}' for k, v in (cases_summary.get('by_status') or {}).items()) or 'indisponivel'}",
-        ]
-        for layer in ("backend", "integração", "frontend"):
-            in_layer = [case for case in test_cases if case.get("layer") == layer]
-            if not in_layer:
-                continue
-            lines += ["", f"### {layer.capitalize()}", ""]
-            for case in in_layer:
-                related = case.get("related_test") or "sem teste associado"
-                tag, name = _case_display(case)
-                # Trace/screenshot do Playwright: a unica evidencia que um caso de
-                # frontend tem alem do teste associado, porque nao existe cobertura
-                # de linha para citar aqui.
-                evidence_paths = [item.get("path") for item in (case.get("evidences") or [])
-                                  if item.get("source") == "playwright" and item.get("path")]
-                evidence_note = f" — evidência: {', '.join(evidence_paths)}" if evidence_paths else ""
-                lines.append(f"- `{case.get('status')}` **{name}** ({tag}) — {case.get('expected_result')} ({case.get('priority')}, {case.get('test_type')}) — {related}{evidence_note}")
+    cases_summary = config.get("cases") or {}
 
+    def case_line(case):
+        related = case.get("related_test") or "sem teste associado"
+        tag, name = _case_display(case)
+        # Trace/screenshot do Playwright: a unica evidencia que um caso de
+        # frontend tem alem do teste associado, porque nao existe cobertura
+        # de linha para citar aqui.
+        evidence_paths = [item.get("path") for item in (case.get("evidences") or [])
+                          if item.get("source") == "playwright" and item.get("path")]
+        evidence_note = f" — evidência: {', '.join(evidence_paths)}" if evidence_paths else ""
+        return f"- `{case.get('status')}` **{name}** ({tag}) — {case.get('expected_result')} ({case.get('priority')}, {case.get('test_type')}) — {related}{evidence_note}"
+
+    # O que decide o veredito vem primeiro: os casos cobertos so confirmam, entao a lista completa
+    # (matriz) e as classes dispensadas ficam no fim do arquivo.
     infrastructure = data.get("infrastructure_errors") or []
     if infrastructure:
         lines += ["", "## Erros de infraestrutura", "",
             "> Evidência incompleta: estas falhas são de ambiente, não de qualidade do código.", ""]
         lines += [f"- **{item.get('stage')}** ({item.get('cause')}): {item.get('message')}"
                   + (" — pode ser repetido" if item.get("retryable") else "") for item in infrastructure]
+    pending = [case for case in test_cases if case.get("status") != "coberto"]
+    if pending:
+        lines += ["", "## Casos que pedem atenção", "",
+                  f"> {len(pending)} de {len(test_cases)} casos sem prova de execução. A lista completa está em \"Matriz de casos\", no fim do arquivo.", ""]
+        lines += [case_line(case) for case in pending]
     lines += ["", "## Limitações", "",
         "> O Sentry não conseguiu verificar isto — não é aprovação nem reprovação, é ausência de evidência.", ""]
     error_paths = config.get("error_paths") or {}
     limitations = list(impact.get("limitations", [])) + list(error_paths.get("limitations", [])) + list(config.get("catalog_limitations", []))
     lines += [f"- {item}" for item in limitations] or ["- Nenhuma limitação registrada."]
     justified_classes = config.get("justified_classes") or []
-    if justified_classes:
-        lines += ["", "## Classes não aplicáveis", "",
-            "> Dispensadas de propósito, com justificativa declarada no CASES.md — não é lacuna do Sentry.", ""]
-        lines += [f"- {item}" for item in justified_classes]
     # Evidencia bruta por ultimo: sustenta os achados de cima, mas nao e' o que
     # se le primeiro para decidir se o veredito faz sentido.
     lines += ["", "## Evidência", "", "### Arquivos alterados", ""]
@@ -341,6 +339,21 @@ def markdown_report(payload):
             f"{execution.get('output', '')[-1500:]}",
             f"```",
         ]
+    if test_cases:
+        lines += ["", "## Matriz de casos", "",
+            f"- Total: {cases_summary.get('total', len(test_cases))}",
+            f"- Por status: {', '.join(f'{k}={v}' for k, v in (cases_summary.get('by_status') or {}).items()) or 'indisponivel'}",
+        ]
+        for layer in ("backend", "integração", "frontend"):
+            in_layer = [case for case in test_cases if case.get("layer") == layer]
+            if not in_layer:
+                continue
+            lines += ["", f"### {layer.capitalize()}", ""]
+            lines += [case_line(case) for case in in_layer]
+    if justified_classes:
+        lines += ["", "## Classes não aplicáveis", "",
+            "> Dispensadas de propósito, com justificativa declarada no CASES.md — não é lacuna do Sentry.", ""]
+        lines += [f"- {item}" for item in justified_classes]
     # O custo vai por ultimo porque nao sustenta o veredito: e' o preco de te-lo, e
     # so' faz sentido depois de ver o que foi entregue. Medir aqui tambem e' o que
     # permite ao relatorio dizer o proprio tamanho sem contar o bloco que o diz.

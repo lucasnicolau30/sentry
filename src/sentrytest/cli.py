@@ -37,7 +37,7 @@ from .application.slides import sincronizar as sincronizar_slides, tokens_ausent
 from .application.slides_render import gerar_slides
 from .application.slides import validar_tipo as validar_tipo_de_slides
 from .application.training import gerar_training, validar_roteiros_declarados, variaveis_ausentes
-from .application.reporting import clear_history, load_runs, staleness, write_reports, compare
+from .application.reporting import clear_history, latest_reports, load_runs, staleness, write_reports, compare
 from .skills import arquivos_de_agente_diferentes, pastas_de_skills_declaradas, validar_pastas_de_skills
 
 _COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts", "slides")
@@ -471,7 +471,7 @@ def _print_app_error(message: str, *, parser: argparse.ArgumentParser | None = N
 
 
 def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
-          parser: argparse.ArgumentParser | None = None) -> int:
+          parser: argparse.ArgumentParser | None = None, resumido: bool = False) -> int:
     """A validação estrutural da matriz. `tolerate_missing` é para o `review`, que
     precisa seguir para a medição quando não há spec nenhuma — ali a ausência de
     intenção declarada não é erro, e sim o modo sem spec. `parser` e' o subcomando
@@ -486,7 +486,7 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
                 _print_app_error(f"nenhuma matriz de casos encontrada em {cases_path}", parser=parser)
                 return 2
             document = merge_documents([(name, CaseSpecAdapter(path).document()) for name, path in entries])
-            label = 'all (' + ', '.join(name for name, _ in entries) + ')'
+            label = 'all (' + (', '.join(name for name, _ in entries) if len(entries) <= 3 else f'{len(entries)} specs') + ')'
         else:
             spec = select_spec(root, slug, cases_path)
             document = CaseSpecAdapter(spec).document()
@@ -515,7 +515,12 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
         print(f"  {paint(SEVERITY_SYMBOL['crítica'], 'red')} erro: {error}")
     for item in missing:
         print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} classe ausente: {item['field']}/{item['class']} (tipo {item['type']})")
-    for item in unknown:
+    # No `review` as listas longas viram uma linha: o relatorio traz cada item.
+    resumir_limitacoes = resumido and len(unknown) > 5
+    resumir_classes = resumido and len(document.not_applicable) > 5
+    if resumir_limitacoes:
+        print(f"  {len(unknown)} tipo(s) fora do catálogo, sem cobrança de classes (cada um no relatório)")
+    for item in ([] if resumir_limitacoes else unknown):
         print(f"  [limitacao] tipo fora do catalogo, sem cobranca de classes: {item}")
     # Estilo de texto: so' avisa, nunca reprova nem muda o codigo de saida.
     for aviso in avisos_de_texto(root):
@@ -523,19 +528,53 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
     # Variável de senha que falta só avisa: o CI de quem confere o roteiro pode não ter o segredo.
     for aviso in variaveis_ausentes(root):
         print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} aviso de variável: {aviso}")
-    for item in document.not_applicable:
+    if resumir_classes:
+        print(f"  {len(document.not_applicable)} classe(s) não aplicável(is), dispensadas com justificativa (cada uma no relatório)")
+    for item in ([] if resumir_classes else document.not_applicable):
         print(f"  [classe nao aplicavel] {item.field}/{item.class_name} — {item.reason}")
     if not errors and not missing:
         print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} Estrutura valida e catalogo de classes coberto.")
     return 1 if errors else 0
 
-def _print_pretty(payload: dict, markdown: str) -> None:
+_SECOES_DO_FIM = ("\n## Casos que pedem atenção", "\n## Limitações", "\n## Evidência")
+
+
+def _limitacoes_no_resumo(markdown: str) -> str:
+    """As limitações do relatório, quando são poucas; muitas viram uma contagem. Um aviso que o `review` dá
+    (spec inválida que a mudança não tocou, por exemplo) não pode sumir do terminal."""
+    inicio = markdown.find("\n## Limitações")
+    if inicio < 0:
+        return ""
+    corpo = markdown[inicio + 1:]
+    proximo = corpo.find("\n## ", 5)
+    corpo = corpo[:proximo] if proximo >= 0 else corpo
+    itens = [linha for linha in corpo.splitlines() if linha.startswith("- ") and not linha.startswith("- Nenhuma limitação")]
+    if not itens:
+        return ""
+    if len(itens) > 5:
+        return f"\n{len(itens)} limitação(ões) registrada(s), cada uma no relatório completo."
+    return "\n## Limitações\n\n" + "\n".join(itens)
+
+
+def _print_pretty(payload: dict, markdown: str, relatorio: str | None = None) -> None:
     """A visão bonita do relatório para o terminal: caixa de topo, corpo
     colorido, rodapé de dashboard. Nada disto passou por `write_reports` --
-    quem chama já gravou `markdown` em disco antes de pedir esta versão."""
+    quem chama já gravou `markdown` em disco antes de pedir esta versão.
+
+    Com `relatorio` (o caminho do arquivo), imprime só o que decide o veredito -- o topo, com os erros de
+    infraestrutura -- e aponta o arquivo completo. Sem ele, imprime tudo (o comando `report`)."""
     print(render_masthead(payload))
     print()
+    completo = markdown
+    if relatorio is not None:
+        cortes = [markdown.index(secao) for secao in _SECOES_DO_FIM if secao in markdown]
+        markdown = markdown[:min(cortes)] if cortes else markdown
     print(colorize_report(markdown).rstrip("\n"))
+    if relatorio is not None:
+        limitacoes = _limitacoes_no_resumo(completo)
+        if limitacoes:
+            print(limitacoes)
+        print(f"\nRelatório completo: {relatorio}")
     print()
     print(render_dashboard(payload))
 
@@ -649,7 +688,8 @@ def _run_and_report(root: Path, slug: str | None, run_tests: bool | None,
         # `markdown` ja foi gravado em disco, intocado, na linha de cima.
         status = run.verdict.status.value
         if print_report:
-            _print_pretty(payload, markdown)
+            ultimo = latest_reports(root / ".sentry" / "reports")
+            _print_pretty(payload, markdown, relatorio=ultimo[-1].relative_to(root).as_posix() if ultimo else None)
         else:
             symbol = VERDICT_SYMBOL.get(status, "?")
             print(f"Análise {run.id}: {paint(symbol, VERDICT_COLOR.get(status, 'gray'))} {status.capitalize()}")
@@ -1086,7 +1126,7 @@ def main(argv=None):
     elif args.command == "review":
         # Seis passos viram um. A fricção é o que decide se a avaliação vira hábito
         # ou cerimônia, e o passo que se repete precisa caber numa linha.
-        _check(root, args.spec, tolerate_missing=True, parser=parser._subcommands.choices["review"])
+        _check(root, args.spec, tolerate_missing=True, parser=parser._subcommands.choices["review"], resumido=True)
         print()
         # Testes por padrão: sem execução não há cobertura nem contagem, e o que
         # sobra é uma conferência estrutural, não um veredito.
