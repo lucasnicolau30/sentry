@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import date
 from pathlib import Path
 
 from ..adapters.case_specs import LAYERS, PRIORITIES, TEMPLATE, TEST_TYPES, CaseDocument
@@ -39,6 +40,11 @@ def scaffold(root: Path, name: str, prompt: str = "", specs_path: str = ".sentry
     if not prompt_file.exists():
         body = prompt.strip() or "<descreva aqui, em texto livre, o que precisa ser testado>"
         prompt_file.write_text(f"# {name}\n\n{body}\n", encoding="utf-8")
+        created.append(str(prompt_file.relative_to(root)))
+    elif prompt.strip() and prompt.strip() not in prompt_file.read_text(encoding="utf-8"):
+        # O pedido mudou: o primeiro fica como esta e o novo entra depois, com a data.
+        with prompt_file.open("a", encoding="utf-8") as arquivo:
+            arquivo.write(f"\n## Mudança de pedido — {date.today().isoformat()}\n\n{prompt.strip()}\n")
         created.append(str(prompt_file.relative_to(root)))
     cases_file = directory / "CASES.md"
     if not cases_file.exists():

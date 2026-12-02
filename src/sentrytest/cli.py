@@ -12,7 +12,7 @@ from .adapters.case_specs import LAYERS, PRIORITIES, TEMPLATE, TEST_TYPES, CaseS
 from .adapters.toml_config import load_config
 from .domain.catalog import FIELD_CLASSES, merge_catalog, missing_classes, unknown_field_types
 from .application.analyze import CASES_PATH, analyze, is_all_spec, merge_documents, select_spec, spec_documents
-from .application.cases import scaffold
+from .application.cases import scaffold, slugify
 from .application.context import build_context
 from .application.traceability import DEFAULT_TEST_PATHS
 from .application.watch import COMPLETO, watch
@@ -938,6 +938,7 @@ def main(argv=None):
             return EXIT_INFRA
     elif args.command == "new":
         prompt = args.prompt or args.name
+        pedido_existia = (root / ".sentry" / "specs" / slugify(args.name) / "PROMPT.md").exists()
         directory, created = scaffold(root, args.name, prompt)
         if args.as_json:
             print(json.dumps({"specDir": str(directory.relative_to(root)), **instructions_payload()}, ensure_ascii=False, indent=2))
@@ -954,7 +955,8 @@ def main(argv=None):
         }
         for name in (created or ["Nenhum arquivo novo"]):
             basename = Path(name).name
-            print(render_checklist_item(labels.get(basename, name)))
+            rotulo = "Pedido atualizado — PROMPT.md" if basename == "PROMPT.md" and pedido_existia else labels.get(basename, name)
+            print(render_checklist_item(rotulo))
         print()
         print(render_section("Template", "─"))
         print(TEMPLATE)

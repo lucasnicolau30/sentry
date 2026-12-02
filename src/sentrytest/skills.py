@@ -28,7 +28,9 @@ consegue validar, rastrear e cobrar.
 
 1. Rode `sentry new "<nome da funcionalidade>" --prompt "<pedido do usuário>" --json`.
    Isso cria `.sentry/specs/<slug>/PROMPT.md` (pedido preservado) e um `CASES.md` em
-   branco, e devolve num só passo:
+   branco. Se o pedido mudar depois, rode o mesmo comando com o mesmo nome e o pedido
+   novo em `--prompt`: o `PROMPT.md` ganha uma seção `Mudança de pedido` e o primeiro
+   pedido fica. Ele devolve num só passo:
    - `template`: o esqueleto do `CASES.md` a preencher;
    - `layers`, `test_types`, `priorities`: os únicos valores aceitos;
    - `field_classes`: as classes de equivalência que o Sentry vai **cobrar** por tipo de campo;
@@ -108,7 +110,8 @@ não sua.
 ## Fluxo
 
 1. `sentry new "<nome>" --prompt "<pedido>" --json`
-   Cria `.sentry/specs/<slug>/{PROMPT.md,CASES.md}` e devolve, no mesmo comando:
+   Cria `.sentry/specs/<slug>/{PROMPT.md,CASES.md}` e devolve, no mesmo comando. Se o pedido
+   mudar, repita com o mesmo nome e o pedido novo: ele entra no `PROMPT.md` como `Mudança de pedido`.
    - `template`: o esqueleto do `CASES.md` a preencher;
    - `layers`, `test_types`, `priorities`: os únicos valores aceitos;
    - `field_classes`: as classes de equivalência cobradas por tipo de campo;

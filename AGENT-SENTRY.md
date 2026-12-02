@@ -17,7 +17,8 @@ não sua.
 ## Fluxo
 
 1. `sentry new "<nome>" --prompt "<pedido>" --json`
-   Cria `.sentry/specs/<slug>/{PROMPT.md,CASES.md}` e devolve, no mesmo comando:
+   Cria `.sentry/specs/<slug>/{PROMPT.md,CASES.md}` e devolve, no mesmo comando. Se o pedido
+   mudar, repita com o mesmo nome e o pedido novo: ele entra no `PROMPT.md` como `Mudança de pedido`.
    - `template`: o esqueleto do `CASES.md` a preencher;
    - `layers`, `test_types`, `priorities`: os únicos valores aceitos;
    - `field_classes`: as classes de equivalência cobradas por tipo de campo;
