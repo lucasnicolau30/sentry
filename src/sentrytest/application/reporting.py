@@ -54,6 +54,14 @@ def clear_history(root: Path, keep_last: int = 0, apply: bool = False) -> dict:
 
 _SEVERITY_ORDER = {"crítica": 0, "alta": 1, "média": 2, "baixa": 3}
 _CASE_ID = re.compile(r"^(TC-\d+)-")
+def _motive(data: dict, status: str) -> str:
+    """O porquê de um inconclusivo sem achados: sem ele, "sem evidência suficiente" não diz qual evidência falta."""
+    if status != "inconclusivo" or data.get("findings") or data.get("infrastructure_errors"):
+        return ""
+    motivo = ((data.get("verdict") or {}).get("justification") or "").strip()
+    return f" Motivo: {motivo}." if motivo and not motivo.startswith("Veredito calculado") else ""
+
+
 _VERDICT_MEANING = {
     "aprovado": "nenhum achado relevante — pode seguir.",
     "aprovado com ressalvas": "há achado(s) de severidade alta; revise antes de seguir.",
@@ -185,7 +193,7 @@ def markdown_report(payload):
         f"- Commit analisado: {data.get('commit') or 'indisponível (não é repositório Git)'}",
         f"- Branch: {git_change.get('branch') or 'indisponível'}",
         f"- Analisado em: {format_instant(data.get('timestamp'), 'indisponivel')}",
-        f"- Veredito: **{status}** — {_VERDICT_MEANING.get(status, '')}",
+        f"- Veredito: **{status}** — {_VERDICT_MEANING.get(status, '')}" + _motive(data, status),
     ]
     site = config.get("site_evidence") or {}
     if site.get("proven") and status.startswith("aprovado"):

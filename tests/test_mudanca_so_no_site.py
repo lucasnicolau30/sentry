@@ -186,4 +186,5 @@ def test_so_texto_nao_e_site(tmp_path: Path, monkeypatch):
     _escrever(root, "LEIAME.md", "oi\n")
     veredito, prova = _analisar(root)
     assert prova is None
-    assert veredito == "inconclusivo"
+    # Sem nada a medir, com os testes passando: aprovado (antes saia inconclusivo, sem motivo).
+    assert veredito == "aprovado"

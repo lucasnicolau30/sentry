@@ -73,10 +73,15 @@ def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)-
     # com o ambiente degradado. Fora isso, sem evidência confiável não se aprova.
     if any(f.severity==Severity.CRITICAL for f in findings): status=VerdictStatus.REJECTED
     elif context.infrastructure_errors: status=VerdictStatus.INCONCLUSIVE
-    elif not findings and not context.proven_by_e2e and (not context.coverage_available or context.changed_coverage is None): status=VerdictStatus.INCONCLUSIVE
+    # Sem nada a medir (so comentario, texto ou config) e com a cobertura lida, os testes passando bastam. Diff vazio
+    # continua inconclusivo: nada mudou e nada foi provado.
+    elif not findings and not context.proven_by_e2e and (not context.coverage_available or (context.changed_coverage is None and (context.has_measurable_change or not context.changed_files))): status=VerdictStatus.INCONCLUSIVE
     elif any(f.severity==Severity.HIGH for f in findings): status=VerdictStatus.WARNING
     else: status=VerdictStatus.APPROVED
     justification='Veredito calculado pelas regras determinísticas aplicadas.'
     if context.infrastructure_errors and status==VerdictStatus.INCONCLUSIVE:
         justification='Evidência incompleta por erro de infraestrutura: '+'; '.join(context.infrastructure_errors)
+    elif status==VerdictStatus.INCONCLUSIVE and not findings:
+        justification=('os testes não rodaram nesta análise (modo instantâneo) ou a cobertura não pôde ser lida; sem cobertura não há como aprovar'
+                       if not context.coverage_available else 'não há nenhuma mudança a analisar')
     return tuple(findings), Verdict(status,justification,tuple(f.rule for f in findings),{'findings':len(findings),'infrastructure_errors':len(context.infrastructure_errors)})

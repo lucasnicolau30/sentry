@@ -648,6 +648,11 @@ def _motivos_do_veredito(payload: dict) -> list[str]:
     contexto = build_context(payload)
     achados = (payload.get("data") or {}).get("findings") or []
     if not achados:
+        dados = payload.get("data") or {}
+        veredito = dados.get("verdict") or {}
+        motivo = (veredito.get("justification") or "").strip()
+        if veredito.get("status") == "inconclusivo" and motivo and not dados.get("infrastructure_errors") and not motivo.startswith("Veredito calculado"):
+            return [f"  - Motivo: {motivo}."]
         return []
     linhas = [f"  - [{achado.get('severity')}] {achado.get('message')}" for achado in achados[:MOTIVOS_NA_TELA]]
     if len(achados) > MOTIVOS_NA_TELA:
@@ -906,6 +911,12 @@ def _signed_colored(value, *, higher_is_better: bool = True) -> str:
     favorable = (value > 0) == higher_is_better
     return paint(text, "green" if favorable else "red")
 
+def _variacao(value, *, higher_is_better: bool = True, colored: bool = True) -> str:
+    """Uma diferença entre duas análises: zero é `sem mudança`, não um número solto que parece total."""
+    if value == 0:
+        return "sem mudança"
+    return _signed_colored(value, higher_is_better=higher_is_better) if colored else _signed(value)
+
 def main(argv=None):
     # A saida carrega acentos e e consumida por agentes de IA; o console do Windows
     # usa codepage local por padrao e corromperia o JSON de `instructions`. stderr
@@ -1080,12 +1091,13 @@ def main(argv=None):
             else:
                 coverage = result["coverage"]
                 tests = result["tests"]
-                print(f"Cobertura global: {_signed_colored(coverage['global_percent_delta'])}")
-                print(f"Cobertura alterada: {_signed_colored(coverage['changed_percent_delta'])}")
-                print(f"Testes: passed {_signed_colored(tests['passed_delta'])}, "
-                      f"failed {_signed_colored(tests['failed_delta'], higher_is_better=False)}, "
-                      f"skipped {_signed(tests['skipped_delta'])}, "
-                      f"not_run {_signed_colored(tests['not_run_delta'], higher_is_better=False)}")
+                # São diferenças entre as duas últimas análises, não totais: zero é "sem mudança".
+                print(f"Variação da cobertura global: {_variacao(coverage['global_percent_delta'])}")
+                print(f"Variação da cobertura alterada: {_variacao(coverage['changed_percent_delta'])}")
+                print(f"Variação nos testes: passaram {_variacao(tests['passed_delta'])}, "
+                      f"falharam {_variacao(tests['failed_delta'], higher_is_better=False)}, "
+                      f"ignorados {_variacao(tests['skipped_delta'], colored=False)}, "
+                      f"não executados {_variacao(tests['not_run_delta'], higher_is_better=False)}")
             achados_novos = ', '.join(result['new']) or 'nenhum'
             achados_resolvidos = ', '.join(result['resolved']) or 'nenhum'
             achados_persistentes = ', '.join(result['persistent']) or 'nenhum'

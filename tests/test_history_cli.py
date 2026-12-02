@@ -48,8 +48,8 @@ def test_history_compares_two_comparable_runs(tmp_path: Path, monkeypatch, capsy
     _insert_run(tmp_path, "r2", True, passed=12, global_percent=85.0, verdict="aprovado")
     assert main(["history"]) == 0
     out = capsys.readouterr().out
-    assert "Cobertura global: +5.0" in out
-    assert "passed +2" in out
+    assert "Variação da cobertura global: +5.0" in out
+    assert "passaram +2" in out
     assert "Veredito: ⚠ Aprovado com ressalvas -> ✓ Aprovado" in out
 
 def _run_files(root: Path, run_id: str) -> list[Path]:
@@ -180,9 +180,9 @@ def test_history_colore_delta_de_cobertura_e_de_testes_pelo_sentido(tmp_path: Pa
     _insert_run(tmp_path, "r2", True, passed=12, global_percent=85.0, verdict="aprovado")
     assert main(["history"]) == 0
     saida = capsys.readouterr().out
-    assert f"Cobertura global: {paint('+5.0', 'green', enabled=True)}" in saida
-    assert f"passed {paint('+2', 'green', enabled=True)}" in saida
-    assert "failed 0" in saida  # delta zero nao muda, nao ganha cor
+    assert f"Variação da cobertura global: {paint('+5.0', 'green', enabled=True)}" in saida
+    assert f"passaram {paint('+2', 'green', enabled=True)}" in saida
+    assert "falharam sem mudança" in saida  # delta zero nao muda, nao ganha cor
 
 # cenario: history nao colore delta zero ou indisponivel
 def test_history_nao_colore_delta_zero_ou_indisponivel(tmp_path: Path, monkeypatch, capsys):
@@ -193,8 +193,8 @@ def test_history_nao_colore_delta_zero_ou_indisponivel(tmp_path: Path, monkeypat
     _insert_run(tmp_path, "r2", True, passed=10, global_percent=80.0, verdict="aprovado")
     assert main(["history"]) == 0
     saida = capsys.readouterr().out
-    assert "Cobertura global: 0" in saida
-    assert "\x1b[" not in saida.split("Cobertura global:")[1].split("\n")[0]
+    assert "Variação da cobertura global: sem mudança" in saida
+    assert "\x1b[" not in saida.split("Variação da cobertura global:")[1].split("\n")[0]
 
 # cenario: history colore achados novos resolvidos e persistentes
 def test_history_colore_achados_novos_resolvidos_e_persistentes(tmp_path: Path, monkeypatch, capsys):
