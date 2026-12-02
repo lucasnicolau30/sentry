@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from .models import Finding, Severity, TestStatus, Verdict, VerdictStatus
 
-DEFAULT_SEVERITIES={'test-failing':Severity.CRITICAL,'changed-code-uncovered':Severity.HIGH,'requirement-without-scenario':Severity.MEDIUM,'scenario-without-test':Severity.CRITICAL,'scenario-test-not-run':Severity.CRITICAL,'coverage-missing':Severity.MEDIUM,'error-path-without-test':Severity.HIGH,'missing-equivalence-class':Severity.HIGH,'case-spec-invalid':Severity.CRITICAL,'orphan-scenario-marker':Severity.MEDIUM,'coverage-below-threshold':Severity.HIGH,'global-coverage-below-threshold':Severity.MEDIUM}
+DEFAULT_SEVERITIES={'test-failing':Severity.CRITICAL,'changed-code-uncovered':Severity.HIGH,'requirement-without-scenario':Severity.MEDIUM,'scenario-without-test':Severity.CRITICAL,'scenario-test-not-run':Severity.CRITICAL,'test-passed-before':Severity.CRITICAL,'coverage-missing':Severity.MEDIUM,'error-path-without-test':Severity.HIGH,'missing-equivalence-class':Severity.HIGH,'case-spec-invalid':Severity.CRITICAL,'orphan-scenario-marker':Severity.MEDIUM,'coverage-below-threshold':Severity.HIGH,'global-coverage-below-threshold':Severity.MEDIUM}
 # Sem limiar declarado o Sentry nao inventa um numero: so cobra zero de cobertura,
 # que e ausencia de teste, nao politica. Quem define "quanto basta" e o projeto.
 @dataclass(frozen=True)
@@ -20,6 +20,7 @@ class EvaluationContext:
     scenarios_without_tests: tuple[str,...]=()
     similar_tests: dict[str,list[str]]=field(default_factory=dict)
     scenarios_not_run: tuple[str,...]=()
+    tests_passed_before: tuple[str,...]=()
     error_paths_without_tests: tuple[str,...]=()
     missing_equivalence_classes: tuple[dict,...]=()
     case_spec_errors: tuple[str,...]=()
@@ -56,6 +57,7 @@ def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)-
         if similar: hint=f'Talvez o teste seja um destes: {"; ".join(similar[:3])}. Se for deste caso, escreva "# cenario: {item}" acima dele. Parecido não conta como coberto.'
         add('scenario-without-test',f'Cenário sem teste associado: {item}',hint)
     for item in context.scenarios_not_run: add('scenario-test-not-run',f'O teste do cenário não rodou ou foi pulado: {item}','Corrigir ou remover o que impede o teste de rodar; cenário pulado não está provado.')
+    for item in context.tests_passed_before: add('test-passed-before',f'O teste do cenário já passava antes da mudança: {item}','Faça o teste falhar sem a mudança. Se o comportamento não muda (refatoração), declare "- **Comportamento:** preservado" no caso.')
     for item in context.error_paths_without_tests: add('error-path-without-test',f'Caminho de erro sem teste: {item}','Adicionar teste para validação, exceção ou autorização.')
     for item in context.missing_equivalence_classes: add('missing-equivalence-class',f'Classe de equivalência não coberta: {item["field"]}/{item["class"]} (tipo {item["type"]}).',f'Declarar em CASES.md um caso com "- **Classe:** {item["field"]}/{item["class"]}" cobrindo essa entrada.')
     for item in context.case_spec_errors: add('case-spec-invalid',f'CASES.md inválido: {item}','Corrigir a estrutura do CASES.md e rodar `sentry check <slug>` novamente.')

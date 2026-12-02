@@ -199,6 +199,12 @@ def markdown_report(payload):
         lines.append(f"- Suíte de Python em parte: rodaram só os testes de Python que leem o site "
                      f"({len(partial)} arquivo(s) de `[e2e] site_tests`); o restante não rodou e a cobertura "
                      f"global não foi medida.")
+    prova = config.get("red_proof") or {}
+    if prova:
+        conferidos = len(prova.get("provados", [])) + len(prova.get("passaram_antes", []))
+        lines.append(f"- Prova de falha prévia: {conferidos} caso(s) conferido(s) contra {prova.get('base')}: "
+                     f"{len(prova.get('provados', []))} provaram a mudança, {len(prova.get('passaram_antes', []))} já passavam antes, "
+                     f"{len(prova.get('nao_verificados', []))} não verificados (navegador, outro runner ou método de classe).")
     if config.get("browser_skipped"):
         lines.append("- Testes de navegador não rodaram: a mudança não toca o site nem o que `[e2e] affected_by` "
                      "declara. Os casos provados só por eles constam como não executados.")

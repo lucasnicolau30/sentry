@@ -177,7 +177,8 @@ def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: t
                 depois = text[match.end():].split("\n", 8)[1:8]
                 achada = next((_PY_DEF.match(linha) for linha in depois if _PY_DEF.match(linha)), None)
                 if achada:
-                    marked_tests.setdefault(_normalize(name), []).append({"path": relative, "function": achada.group(1)})
+                    marked_tests.setdefault(_normalize(name), []).append(
+                        {"path": relative, "function": achada.group(1), "line": text.count("\n", 0, match.start()) + 1})
             # A linha do marcador, para saber se foi esta mudanca que o escreveu.
             marker_lines.setdefault(_normalize(name), []).append(
                 (relative, text.count("\n", 0, match.start()) + 1))

@@ -10,13 +10,14 @@ from ..init_project import prepare_state, protect_local_state
 from ..adapters.local_tools import LocalGitAdapter, SuiteAdapter, CoverageAdapter
 from ..adapters.toml_config import load_config
 from ..ports.inputs import GitChange, SpecScenario
-from .cases import build_test_cases, summarize
+from .cases import _normalize as _normalize_case, build_test_cases, summarize
 from .reporting import load_runs
 from .reuse import COMPLETE, INSTANT, cached_execution, cached_run, input_fingerprint, provenance, reused_coverage
 from .traceability import DEFAULT_TEST_PATHS, TEST_DEFINITIONS, build_traceability, collect_test_files
 from .frontend_evidence import evidence_by_case, results_by_case
 from .coverage_context import calculate_changed_coverage
 from .impact import SOURCE_EXTENSIONS, select_impacted_tests
+from .falha_antes import conferir, julgar, testes_tocados
 from .prova_do_caso import casos_pulados, sem_prova
 from .site_evidence import browser_needed, judge as judge_site, site_files, site_test_files
 from .error_paths import select_error_paths
@@ -324,6 +325,25 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     py_skipped=casos_pulados(traceability.get('marked_tests',{}),tests[0].skipped_names) if run_tests and tests else frozenset()
     test_cases=build_test_cases(document,traceability,run_tests,suite_failed,e2e_failed,e2e_evidence,e2e_results,de_proposito,py_skipped) if document else ()
     scenarios_not_run=tuple(sem_prova(test_cases,traceability,de_proposito)) if run_tests else ()
+    # O teste de um caso novo ou alterado so prova a mudanca se falhava com o codigo de antes dela (so pytest, por ora).
+    red=None
+    if run_tests and not whole_project and raw_change.error is None and document:
+        preservados={_normalize_case(c.name) for c in document.cases if _normalize_case(c.behavior)=='preservado'}
+        por_caso,inverificaveis=testes_tocados(root,traceability.get('marked_tests',{}),git_change.changed_lines or {},preservados)
+        mudados={n.replace('\\','/') for n in (git_change.statuses or {})}
+        outro_runner={_normalize_case(item['name']) for item in traceability.get('scenarios',[])
+                      if _normalize_case(item['name']) not in preservados and any(p.replace('\\','/') in mudados and not p.endswith('.py') for p in item.get('tests',[]))}
+        if por_caso or inverificaveis or outro_runner:
+            nomes={_normalize_case(c.name):c.name for c in document.cases}
+            feito=None
+            if por_caso:
+                prefixos=tuple(p.rstrip('/')+'/' for p in declared_test_paths)
+                arquivos=[n for n in (git_change.changed_lines or {}) if n.endswith('.py') and (n.replace('\\','/').startswith(prefixos) or n.endswith('conftest.py'))]
+                feito=conferir(root,lambda destino:LocalGitAdapter(root).extrair_base(declared_base,destino),por_caso,arquivos)
+            if feito is not None or not por_caso:
+                provados,ja_passavam,duvida=julgar(por_caso,(feito or {}).get('estados',{}),nomes) if por_caso else ([],[],[])
+                duvida+= [nomes.get(c,c) for c in sorted(inverificaveis|outro_runner)]
+                red={'base':(feito or {}).get('base') or declared_base or 'HEAD','provados':provados,'passaram_antes':ja_passavam,'nao_verificados':sorted(set(duvida))}
     # Sem --run-tests nao ha cobertura, entao a regra nao pode afirmar ausencia de
     # teste: select_error_paths devolve limitacao em vez de achado.
     error_paths=select_error_paths(root,git_change.changed_lines,contextual.executed_lines if run_tests and contextual else None,contextual.excluded_lines if run_tests and contextual else None)
@@ -380,6 +400,7 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # Mudanca so no site: sem cobertura de linha, a prova sao os casos das specs que a propria mudanca tocou.
     site=None
     if partial: configuration['partial_suite']={'files':list(partial)}
+    if red: configuration['red_proof']=red
     if skip_browser: configuration['browser_skipped']=True
     if changed_site:
         site={**judge_site(proprias,test_cases,e2e_results,e2e_test),'files':len(changed_site)}
@@ -394,7 +415,7 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # dizia "nao foi possivel calcular" onde nao havia o que calcular.
     if run_tests and contextual is not None and contextual.error is None:
         measurable=contextual.changed_percent is not None
-    findings,verdict=evaluate(EvaluationContext(tests=tests,has_measurable_change=measurable,proven_by_e2e=bool(site and site['proven']),changed_files=git_change.files if run_tests else (spec_label or 'sem spec',),changed_coverage=contextual.changed_percent if run_tests else None,coverage_available=contextual.error is None if run_tests else False,requirements_without_scenarios=tuple(traceability['requirements_without_scenarios']),scenarios_without_tests=tuple(traceability['scenarios_without_tests']),scenarios_not_run=scenarios_not_run,similar_tests=traceability.get('similar_tests',{}),error_paths_without_tests=error_paths['uncovered'],missing_equivalence_classes=missing_classes_found,case_spec_errors=case_errors,orphan_markers=tuple(traceability['orphan_markers']),infrastructure_errors=tuple(e.message for e in infrastructure),global_coverage=contextual.global_percent if run_tests and contextual else None,thresholds=thresholds),severities)
+    findings,verdict=evaluate(EvaluationContext(tests=tests,has_measurable_change=measurable,proven_by_e2e=bool(site and site['proven']),changed_files=git_change.files if run_tests else (spec_label or 'sem spec',),changed_coverage=contextual.changed_percent if run_tests else None,coverage_available=contextual.error is None if run_tests else False,requirements_without_scenarios=tuple(traceability['requirements_without_scenarios']),scenarios_without_tests=tuple(traceability['scenarios_without_tests']),scenarios_not_run=scenarios_not_run,tests_passed_before=tuple(red['passaram_antes']) if red else (),similar_tests=traceability.get('similar_tests',{}),error_paths_without_tests=error_paths['uncovered'],missing_equivalence_classes=missing_classes_found,case_spec_errors=case_errors,orphan_markers=tuple(traceability['orphan_markers']),infrastructure_errors=tuple(e.message for e in infrastructure),global_coverage=contextual.global_percent if run_tests and contextual else None,thresholds=thresholds),severities)
     # `[project] name` era decorativo: o relatorio sempre usava o nome do
     # diretorio. Uma chave de configuracao que nao faz nada e' pior que chave
     # nenhuma -- agora ela vale, com o diretorio como fallback.

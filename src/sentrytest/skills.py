@@ -65,6 +65,12 @@ consegue validar, rastrear e cobrar.
    contam). Sem ele o caso sai como `não coberto`, mesmo que o teste exista:
    o relatório aponta testes de nome parecido, mas parecido não é cobertura.
 
+   O teste de um caso novo ou alterado precisa **falhar com o código de antes da
+   mudança** e passar depois: o Sentry o roda contra a versão anterior (só pytest;
+   outros runners constam como não verificados). Se ele já passava antes, não prova
+   nada e a análise reprova. Em refatoração, que não muda o comportamento, declare
+   `- **Comportamento:** preservado` no caso.
+
 6. Só então rode `sentry run --spec <slug> --run-tests`.
 
 ## Limites
@@ -132,6 +138,11 @@ não sua.
    (`// cenario:`, `-- cenario:`), e tolera diferença de acento. Só o nome exato vincula:
    sem ele o caso sai como `não coberto`, e um nome parecido só aparece no
    relatório como sugestão.
+
+   O teste de um caso novo ou alterado precisa falhar com o código de antes da mudança
+   e passar depois (o Sentry o roda contra a versão anterior; só pytest, o resto consta
+   como não verificado). Se já passava antes, a análise reprova. Em refatoração, declare
+   `- **Comportamento:** preservado` no caso.
 
    A extração de nomes de teste reconhece `.py`, `.js`/`.ts`, `.go`, `.java`,
    `.kt`, `.cs`, `.rb`, `.php` e `.rs`, em `tests/`, `test/`, `spec/` e

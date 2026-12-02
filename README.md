@@ -193,6 +193,7 @@ Ten rules, with severity configurable per project.
 | `changed-code-uncovered`          | high             | changed code coverage is zero                             |
 | `scenario-without-test`           | critical         | a declared case has no associated test                    |
 | `scenario-test-not-run`           | critical         | the test of a declared case didn't run or was skipped     |
+| `test-passed-before`              | critical         | the test of a new or changed case already passed before   |
 | `error-path-without-test`         | high             | a `raise`/`throw` on a changed line that no test executed |
 | `missing-equivalence-class`       | high             | a class required by the catalog that no case covers       |
 | `coverage-below-threshold`        | high             | changed code coverage below the declared threshold        |

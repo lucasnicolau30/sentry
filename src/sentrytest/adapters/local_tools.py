@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import tarfile
 import sys
 import tempfile
 import time
@@ -70,6 +71,35 @@ class LocalGitAdapter:
         if result.returncode == 0 and result.stdout.strip():
             return result.stdout.strip()
         return reference if self._run("rev-parse", "--verify", f"{reference}^{{commit}}").returncode == 0 else None
+
+    def extrair_base(self, reference: str | None, destino: Path) -> str | None:
+        """Grava em `destino` os arquivos do projeto como eram na base da mudanca (o commit atual, ou a divergencia
+        da referencia). Sem tocar no repositorio: `git archive` em fluxo, ignorando o que for grande demais."""
+        base = self._merge_base(reference) if reference else "HEAD"
+        if base is None:
+            return None
+        prefixo = self._run("rev-parse", "--show-prefix")
+        arvore = f"{base}:{prefixo.stdout.strip()}" if prefixo.returncode == 0 and prefixo.stdout.strip() else base
+        processo = subprocess.Popen(["git", "archive", "--format=tar", arvore], cwd=self.root, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, env=_suite_env())
+        try:
+            with tarfile.open(fileobj=processo.stdout, mode="r|") as tar:
+                for membro in tar:
+                    if not membro.isdir() and not membro.isfile():
+                        continue
+                    if membro.isfile() and membro.size > 5_000_000:
+                        continue
+                    if hasattr(tarfile, "data_filter"):
+                        tar.extract(membro, destino, filter="data")
+                    else:
+                        tar.extract(membro, destino)
+        except (tarfile.TarError, OSError):
+            processo.kill()
+            return None
+        finally:
+            processo.stdout.close()
+            processo.wait()
+        return reference or "HEAD"
 
     def intocados(self, reference: str | None, pasta: str) -> set[str]:
         """Os arquivos de `pasta` que estao no Git e comprovadamente nao mudaram desde a base. Pergunta direto ao

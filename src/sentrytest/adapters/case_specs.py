@@ -71,6 +71,8 @@ class CaseSpec:
     then: str
     equivalence_class: str | None = None
     input_data: dict[str, str] = None
+    # `preservado`: refatoracao, o teste passa antes e depois e nao se cobra a falha previa
+    behavior: str = ""
 
     def __post_init__(self):
         if self.input_data is None:
@@ -152,6 +154,7 @@ def _parse_case(name: str, body: str) -> CaseSpec:
         then=bullets.get("entao", ""),
         equivalence_class=bullets.get("classe") or None,
         input_data=_parse_input_data(bullets.get("entrada", "")),
+        behavior=bullets.get("comportamento", ""),
     )
 
 
@@ -204,6 +207,8 @@ def validate_document(document: CaseDocument) -> list[str]:
             if not bullets[bullet]:
                 errors.append(f"caso '{case.name}': campo obrigatório ausente '{bullet}'")
 
+        if case.behavior and _normalize(case.behavior) != "preservado":
+            errors.append(f"caso '{case.name}': comportamento inválido '{case.behavior}' (use: preservado, ou tire o campo)")
         if case.layer and not _match_enum(case.layer, LAYERS):
             errors.append(f"caso '{case.name}': camada inválida '{case.layer}' (use: {', '.join(LAYERS)})")
         if case.test_type and not _match_enum(case.test_type, TEST_TYPES):

@@ -3146,6 +3146,12 @@ const deterministicRulesByLang = {
       when: "o teste de um caso declarado não rodou ou foi pulado",
     },
     {
+      rule: "test-passed-before",
+      severity: "crítica",
+      tone: "text-[#f87171]",
+      when: "o teste de um caso novo ou alterado já passava com o código de antes da mudança",
+    },
+    {
       rule: "error-path-without-test",
       severity: "alta",
       tone: "text-[#fb923c]",
@@ -3216,6 +3222,12 @@ const deterministicRulesByLang = {
       severity: "critical",
       tone: "text-[#f87171]",
       when: "the test of a declared case didn't run or was skipped",
+    },
+    {
+      rule: "test-passed-before",
+      severity: "critical",
+      tone: "text-[#f87171]",
+      when: "the test of a new or changed case already passed with the code from before the change",
     },
     {
       rule: "error-path-without-test",
@@ -3819,6 +3831,11 @@ const papersByLang: Record<"pt" | "en", Paper[]> = {
           rodou ou foi pulado
         </>,
         <>
+          <W>test-passed-before</W> — dispara quando o teste de um caso novo ou
+          alterado já passava com o código de antes da mudança; em refatoração,
+          declare <W>Comportamento: preservado</W> no caso
+        </>,
+        <>
           <W>orphan-scenario-marker</W> — dispara quando o marcador aponta pra
           um caso que não existe
         </>,
@@ -4099,6 +4116,11 @@ const papersByLang: Record<"pt" | "en", Paper[]> = {
         <>
           <W>scenario-test-not-run</W> — fires when the case's test didn't run
           or was skipped
+        </>,
+        <>
+          <W>test-passed-before</W> — fires when the test of a new or changed
+          case already passed with the code from before the change; for a
+          refactor, declare <W>Comportamento: preservado</W> in the case
         </>,
         <>
           <W>orphan-scenario-marker</W> — fires when the marker points to a case

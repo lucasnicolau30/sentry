@@ -48,6 +48,11 @@ não sua.
    sem ele o caso sai como `não coberto`, e um nome parecido só aparece no
    relatório como sugestão.
 
+   O teste de um caso novo ou alterado precisa falhar com o código de antes da mudança
+   e passar depois (o Sentry o roda contra a versão anterior; só pytest, o resto consta
+   como não verificado). Se já passava antes, a análise reprova. Em refatoração, declare
+   `- **Comportamento:** preservado` no caso.
+
    A extração de nomes de teste reconhece `.py`, `.js`/`.ts`, `.go`, `.java`,
    `.kt`, `.cs`, `.rb`, `.php` e `.rs`, em `tests/`, `test/`, `spec/` e
    `__tests__/`. Teste ao lado do código exige declarar `[tests] paths`.
