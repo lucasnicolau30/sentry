@@ -104,7 +104,7 @@ def test_run_diz_o_motivo_do_veredito_o_teste_que_falhou_e_o_proximo_passo(tmp_p
     projeto(tmp_path, {"nova": CASO.format(titulo="nova")}, teste="def test_quebrado():\n    assert 1 == 2\n")
     assert main(["run", "--run-tests"]) == EXIT_REJECTED
     saida = capsys.readouterr().out
-    assert "Há testes falhando na execução." in saida
+    assert "Há testes falhando na execução" in saida
     assert "test_quebrado" in saida
     assert "sentry report" in saida and "sentry context" in saida
 

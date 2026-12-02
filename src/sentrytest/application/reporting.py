@@ -205,6 +205,11 @@ def markdown_report(payload):
         lines.append(f"- Prova de falha prévia: {conferidos} caso(s) conferido(s) contra {prova.get('base')}: "
                      f"{len(prova.get('provados', []))} provaram a mudança, {len(prova.get('passaram_antes', []))} já passavam antes, "
                      f"{len(prova.get('nao_verificados', []))} não verificados (navegador, outro runner ou método de classe).")
+    origem = config.get("failing_origin") or {}
+    if origem:
+        lines.append(f"- Origem das falhas: {len(origem.get('ja_falhavam', []))} já falhavam antes desta mudança, "
+                     f"{len(origem.get('quebrados', []))} quebradas por esta mudança, "
+                     f"{len(origem.get('nao_verificados', []))} não verificadas (contra {origem.get('base')}).")
     if config.get("browser_skipped"):
         lines.append("- Testes de navegador não rodaram: a mudança não toca o site nem o que `[e2e] affected_by` "
                      "declara. Os casos provados só por eles constam como não executados.")

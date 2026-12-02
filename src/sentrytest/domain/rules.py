@@ -35,13 +35,17 @@ class EvaluationContext:
     has_measurable_change: bool=True
     # Mudanca so no site, com os casos dela testados no navegador: e' a prova no lugar da cobertura de linha.
     proven_by_e2e: bool=False
+    # De quem e' a culpa de cada teste que falha: {'ja_falhavam': [...], 'quebrados': [...], 'nao_verificados': [...]}.
+    failing_origin: dict|None=None
 
 def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)->tuple[tuple[Finding,...],Verdict]:
     policy={**DEFAULT_SEVERITIES,**(severities or {})}; findings=[]
     def add(rule,message,recommendation,location=None,evidence=None,impact=None):
         findings.append(Finding(rule,policy[rule],message,recommendation,tuple(evidence or ()),location,impact))
     failed=[t for t in context.tests if getattr(t,'status',None)==TestStatus.FAILED]
-    if failed: add('test-failing','Há testes falhando na execução.','Corrigir ou atualizar os testes falhos antes de aprovar.',impact='A mudança não possui evidência de comportamento correto.')
+    origin=context.failing_origin
+    detail=f" (já falhava antes desta mudança: {len(origin['ja_falhavam'])}; quebrados por esta mudança: {len(origin['quebrados'])}; não verificados: {len(origin['nao_verificados'])})" if origin else ''
+    if failed: add('test-failing',f'Há testes falhando na execução{detail}.','Corrigir ou atualizar os testes falhos antes de aprovar.',impact='A mudança não possui evidência de comportamento correto.')
     if context.changed_coverage is None and context.changed_files and context.coverage_available and context.has_measurable_change: add('coverage-missing','Não foi possível calcular a cobertura do código alterado.','Gerar e fornecer dados do coverage.py.')
     elif context.changed_coverage == 0: add('changed-code-uncovered','Código alterado sem cobertura.','Adicionar teste para o código alterado.')
     limit=context.thresholds.changed_coverage
