@@ -224,3 +224,36 @@ def test_aviso_de_processo_encerrado_no_singular(tmp_path: Path):
     promo.acionar_brag(tmp_path, "pedido", tmp_path / ".sentry" / "video" / "promo-pt.mp4", agente=DECLARADO,
                        run=_brag_que_deixa(tmp_path, []), avisar=avisos.append, encerrar=lambda desde: 1)
     assert "Encerrei 1 processo do hyperframes que ficou aberto depois do vídeo." in avisos
+
+
+# --- caminhos de erro: o que não dá para apagar ou encerrar não derruba o comando ----------------------------------
+
+def test_item_que_nao_da_para_apagar_fica_e_nao_derruba(tmp_path: Path, monkeypatch):
+    pasta = tmp_path / "brag-output"
+    (pasta / "work").mkdir(parents=True)
+    (pasta / "build.mjs").write_text("x", encoding="utf-8")
+
+    def em_uso(caminho, *args, **kwargs):
+        raise PermissionError(32, "em uso por outro processo")
+
+    monkeypatch.setattr(promo.shutil, "rmtree", em_uso)
+    assert promo._descartar_o_resto_do_brag(pasta) == ["build.mjs"]
+    assert (pasta / "work").is_dir()
+
+
+def test_powershell_que_falha_devolve_zero_sem_derrubar(monkeypatch):
+    import datetime
+    desde = datetime.datetime.now()
+
+    def sem_powershell(*args, **kwargs):
+        raise OSError("powershell não encontrado")
+
+    def estoura(*args, **kwargs):
+        raise subprocess.TimeoutExpired("powershell", 60)
+
+    def responde_lixo(*args, **kwargs):
+        return subprocess.CompletedProcess(args, 0, stdout="isto não é um número", stderr="")
+
+    for falso in (sem_powershell, estoura, responde_lixo):
+        monkeypatch.setattr(promo.subprocess, "run", falso)
+        assert promo._encerrar_pelo_powershell(desde) == 0
