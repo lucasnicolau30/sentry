@@ -28,7 +28,7 @@ from .application.archive import (
     PRIMEIRA_VERSAO, is_route_module, module_route_specs, record_module, resolve_specs,
     write_archive, write_archive_rotas)
 from .application.formatting import format_instant
-from .application.promo import IDIOMA_PADRAO, IDIOMAS, agente_declarado, gerar_promo
+from .application.promo import IDIOMA_PADRAO, IDIOMAS, agente_declarado, gerar_promo, ultimo_arquivo_do_brag
 from .application.brand import ler_identidade_do_app, preencher_arquivo, validar_brand
 from .application.estilo import avisos_do_projeto as avisos_de_texto
 from .application.prompts import TIPOS as TIPOS_DE_PROMPT, ejetar as ejetar_prompts, validar_templates_do_projeto
@@ -764,30 +764,41 @@ def _archive(root: Path, args, *, parser: argparse.ArgumentParser | None = None)
 
 def _promo(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
     """Aciona o brag pelo agente configurado e guarda o vídeo em `.sentry/video/`."""
+    # Os avisos e o gasto do agente chegam durante a espera: guardados aqui, saem depois que o spinner fecha.
+    avisos: list[str] = []
     try:
         agente = agente_declarado(load_config(root))
-        with Spinner("Gerando o vídeo promocional (pode levar vários minutos)"):
-            destino = gerar_promo(root, args.lang, agente=agente)
+        with Spinner("Gerando o vídeo promocional (pode levar vários minutos)", detail=lambda: ultimo_arquivo_do_brag(root)):
+            destino = gerar_promo(root, args.lang, agente=agente, avisar=avisos.append)
     except ValueError as error:
+        for aviso in avisos:
+            print(aviso)
         _print_app_error(str(error), parser=parser)
         return EXIT_INFRA
     print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} vídeo promocional ({args.lang}) em "
           f"{destino.relative_to(root).as_posix()}")
+    for aviso in avisos:
+        print(aviso)
     return EXIT_OK
 
 def _training(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
     """Grava o roteiro do módulo e monta o vídeo de treinamento: legendas do Sentry, ou o brag com --agent."""
+    avisos: list[str] = []
     try:
         agente = agente_declarado(load_config(root))
         mensagem = ("Gravando e montando o vídeo de treinamento (pode levar vários minutos)" if args.com_agente
                     else "Gravando e montando o vídeo de treinamento com as legendas")
-        with Spinner(mensagem):
-            destino = gerar_training(root, args.module, args.lang, agente=agente, com_agente=args.com_agente)
+        with Spinner(mensagem, detail=(lambda: ultimo_arquivo_do_brag(root)) if args.com_agente else None):
+            destino = gerar_training(root, args.module, args.lang, agente=agente, com_agente=args.com_agente, avisar=avisos.append)
     except ValueError as error:
+        for aviso in avisos:
+            print(aviso)
         _print_app_error(str(error), parser=parser)
         return EXIT_INFRA
     print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} vídeo de treinamento de {args.module} ({args.lang}) em "
           f"{destino.relative_to(root).as_posix()}")
+    for aviso in avisos:
+        print(aviso)
     return EXIT_OK
 
 def _slides(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
@@ -800,14 +811,20 @@ def _slides(root: Path, args, *, parser: argparse.ArgumentParser | None = None) 
         _print_app_error(str(error), parser=parser)
         return EXIT_INFRA
     if args.render:
+        avisos: list[str] = []
         try:
             with Spinner("Gerando os slides (pode levar vários minutos)"):
-                resultado = gerar_slides(root, args.module, args.lang, agente=agente_declarado(load_config(root)), tipo=args.type)
+                resultado = gerar_slides(root, args.module, args.lang, agente=agente_declarado(load_config(root)), tipo=args.type,
+                                         avisar=avisos.append)
         except ValueError as error:
+            for aviso in avisos:
+                print(aviso)
             _print_app_error(str(error), parser=parser)
             return EXIT_INFRA
         for rotulo, caminho in (("esqueleto", resultado.markdown), ("slides em HTML", resultado.html), ("slides em PDF", resultado.pdf)):
             print(f"{ok} {rotulo} de {args.module} ({args.lang}) em {caminho.relative_to(root).as_posix()}")
+        for aviso in avisos:
+            print(aviso)
         return EXIT_OK
     try:
         arquivo, criado = sincronizar_slides(root, args.module, args.lang, args.type)

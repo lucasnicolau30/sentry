@@ -126,8 +126,14 @@ def spinner_frame(tick: int) -> str:
     return _SPINNER_FRAMES[tick % len(_SPINNER_FRAMES)]
 
 
-def _frame_line(tick: int, elapsed: float, message: str, *, enabled: bool | None = None) -> str:
-    return f"\r{paint(spinner_frame(tick), 'green', enabled=enabled)} {message}… {elapsed:.0f}s"
+def _frame_line(tick: int, elapsed: float, message: str, *, enabled: bool | None = None, detail: str = "") -> str:
+    return f"\r{paint(spinner_frame(tick), 'green', enabled=enabled)} {message}… {elapsed:.0f}s" + (f" · {detail}" if detail else "")
+
+
+def _tempo_corrido(segundos: float) -> str:
+    """O tempo de espera em palavras: `45 s`, `2 min 30 s`."""
+    segundos = int(segundos)
+    return f"{segundos // 60} min {segundos % 60} s" if segundos >= 60 else f"{segundos} s"
 
 
 class Spinner:
@@ -141,13 +147,27 @@ class Spinner:
     contrario a mensagem de erro apareceria colada no fim do spinner.
     """
 
-    def __init__(self, message: str = "Analisando", stream: TextIO | None = None, interval: float = 0.1):
+    def __init__(self, message: str = "Analisando", stream: TextIO | None = None, interval: float = 0.1, *,
+                 detail=None, reminder: float = 30.0):
         self.message = message
         self.stream = stream if stream is not None else sys.stderr
         self.interval = interval
+        # `detail` diz o que esta acontecendo agora (por exemplo, o ultimo arquivo que o agente mexeu); `reminder`
+        # e' de quanto em quanto tempo, sem terminal interativo, uma linha lembra que ainda esta trabalhando.
+        self.detail = detail
+        self.reminder = reminder
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._animated = False
+        self._largura = len(message) + 12
+
+    def _detalhe(self) -> str:
+        if self.detail is None:
+            return ""
+        try:
+            return self.detail() or ""
+        except Exception:
+            return ""  # decoracao de espera nunca derruba o comando
 
     def _is_tty(self) -> bool:
         try:
@@ -157,32 +177,47 @@ class Spinner:
 
     def _run(self) -> None:
         started = time.monotonic()
+        detalhe, lido_em = "", float("-inf")
         for tick in itertools.count():
             if self._stop.is_set():
                 return
-            self.stream.write(_frame_line(tick, time.monotonic() - started, self.message,
-                                          enabled=supports_color(self.stream)))
+            if time.monotonic() - lido_em >= 1.0:  # o detalhe pode custar um disco: no maximo uma vez por segundo
+                detalhe, lido_em = self._detalhe(), time.monotonic()
+            linha = _frame_line(tick, time.monotonic() - started, self.message, enabled=supports_color(self.stream), detail=detalhe)
+            self._largura = max(self._largura, len(linha))
+            self.stream.write(linha)
             self.stream.flush()
             self._stop.wait(self.interval)
+
+    def _lembrar(self) -> None:
+        """Sem terminal interativo nao ha animacao: de tempos em tempos, uma linha nova diz que segue trabalhando."""
+        started = time.monotonic()
+        while not self._stop.wait(self.reminder):
+            detalhe = self._detalhe()
+            self.stream.write(f"  … {_tempo_corrido(time.monotonic() - started)}" + (f" · {detalhe}" if detalhe else "") + "\n")
+            self.stream.flush()
 
     def __enter__(self) -> "Spinner":
         self._animated = self._is_tty()
         if not self._animated:
             self.stream.write(f"{self.message}…\n")
             self.stream.flush()
+            if self.reminder and self.reminder > 0:
+                self._thread = threading.Thread(target=self._lembrar, daemon=True)
+                self._thread.start()
             return self
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
         return self
 
     def __exit__(self, exc_type, exc, tb) -> bool:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=1)
         if self._animated:
-            self._stop.set()
-            if self._thread is not None:
-                self._thread.join(timeout=1)
             # Sobrescreve a linha do ultimo frame com espacos, para o que vem
             # depois (o relatorio) nao ficar colado na cauda da animacao.
-            self.stream.write("\r" + " " * (len(self.message) + 12) + "\r")
+            self.stream.write("\r" + " " * self._largura + "\r")
             self.stream.flush()
         return False
 

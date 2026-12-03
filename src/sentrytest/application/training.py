@@ -594,5 +594,5 @@ def gerar_training(root: Path, modulo: str, idioma: str = "pt", *, agente=None, 
     destino = root / PASTA_DE_MIDIA / f"training-{modulo}-{idioma}.mp4"
     saida = Path(SAIDA_DO_BRAG) / f"training-{modulo}-{idioma}.mp4"
     return acionar_brag(root, montar_prompt(roteiro, gravacao, idioma, root, saida), destino,
-                        agente=acionado, run=run, saida=root / saida,
+                        agente=acionado, run=run, saida=root / saida, avisar=avisar,
                         conferir=lambda video: conferir_video(video, sonda, quem=QUEM, **_limites_da_duracao(gravacao)))

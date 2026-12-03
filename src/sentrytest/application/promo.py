@@ -32,6 +32,8 @@ TEMPO_DA_INSTALACAO = 300
 FERRAMENTAS = "Bash,PowerShell,Read,Write,Edit,Glob,Grep,Skill"
 
 AGENTE_PADRAO = "claude"
+# O `claude -p` so informa o gasto (tokens e custo) na resposta em JSON.
+FORMATO_DA_RESPOSTA = ["--output-format", "json"]
 MARCADOR_DO_PEDIDO = "{prompt}"
 ONDE_DECLARAR = "[video] agente"
 EXEMPLO_DE_AGENTE = 'agente = ["meu-agente", "--rodar", "{prompt}"]'
@@ -39,7 +41,7 @@ INSTALAR_BRAG = "/plugin marketplace add latent-spaces/brag  e depois  /plugin i
 INSTALAR_FFMPEG = "https://ffmpeg.org/download.html"
 TEMPO_DA_SONDA = 60
 TENTATIVAS_DA_LIMPEZA = 3
-ESPERA_DA_LIMPEZA_S = 1.0
+ESPERA_DA_LIMPEZA_S = 15.0  # o brag pode demorar a soltar a pasta; esperar evita deixar lixo
 
 class Agente(NamedTuple):
     """O comando que aciona o brag. `comando` ainda traz `{prompt}` no lugar do pedido."""
@@ -148,7 +150,7 @@ def checar_dependencias(root: Path, *, agente=None, which=None, home: Path | Non
         if not brag_instalado(root, home):
             raise ValueError("o brag foi instalado, mas a skill não apareceu para o agente; "
                              f"instale à mão com: {INSTALAR_BRAG}")
-    comando = [executavel, "-p", MARCADOR_DO_PEDIDO, "--allowedTools", FERRAMENTAS]
+    comando = [executavel, "-p", MARCADOR_DO_PEDIDO, "--allowedTools", FERRAMENTAS, *FORMATO_DA_RESPOSTA]
     # A música e os efeitos do brag vivem na pasta de plugins, fora do projeto.
     plugins = home / ".claude" / "plugins"
     if plugins.is_dir():
@@ -162,6 +164,54 @@ def _pedido_ao_agente(agente: Agente, prompt: str) -> str:
     if not agente.padrao and achado:
         return f"Use a skill {achado.group(1)}. " + prompt[achado.end():]
     return prompt
+
+
+def _milhares(numero: int) -> str:
+    return f"{numero:,}".replace(",", ".")
+
+
+def ler_resposta(agente: Agente, saida: str) -> tuple[str, str | None]:
+    """O texto da resposta do agente e, no agente padrão, uma linha com o gasto (tokens e custo).
+
+    O `claude -p --output-format json` devolve o texto em `result` e o uso em `usage`. Qualquer outra saída (agente
+    declarado, texto simples, JSON de outro formato) volta como veio, sem linha de gasto: nunca se inventa um número."""
+    if not agente.padrao:
+        return saida, None
+    try:
+        dados = json.loads(saida)
+    except (ValueError, TypeError):
+        return saida, None
+    if not isinstance(dados, dict) or "result" not in dados:
+        return saida, None
+    texto = dados.get("result") if isinstance(dados.get("result"), str) else ""
+    uso = dados.get("usage")
+    if not isinstance(uso, dict):
+        return texto, None
+    try:
+        entrada = sum(int(uso.get(chave) or 0) for chave in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        saida_de_tokens = int(uso.get("output_tokens") or 0)
+    except (TypeError, ValueError):
+        return texto, None
+    custo = dados.get("total_cost_usd")
+    gasto = f"Gasto do agente: {_milhares(entrada)} tokens de entrada, {_milhares(saida_de_tokens)} de saída"
+    if isinstance(custo, (int, float)):
+        gasto += f", cerca de US$ {custo:.2f}".replace(".", ",")
+    return texto, gasto
+
+
+def ultimo_arquivo_do_brag(root: Path) -> str:
+    """O último arquivo que o brag mexeu em `brag-output*/`, para dizer o que está acontecendo durante a espera."""
+    recente, quando = None, -1.0
+    for pasta in root.glob(f"{SAIDA_DO_BRAG}*"):
+        if not pasta.is_dir():
+            continue
+        for arquivo in pasta.rglob("*"):
+            try:
+                if arquivo.is_file() and arquivo.stat().st_mtime > quando:
+                    recente, quando = arquivo, arquivo.stat().st_mtime
+            except OSError:
+                continue
+    return f"último arquivo: {recente.relative_to(root).as_posix()}" if recente else ""
 
 
 def _estado_dos_videos(root: Path) -> dict[Path, int]:
@@ -220,7 +270,7 @@ def _levar_o_resto_do_brag(pasta: Path, alvo: Path) -> list[str]:
     return ficaram
 
 
-def rodar_agente(root: Path, prompt: str, agente: Agente, *, run=None) -> str:
+def rodar_agente(root: Path, prompt: str, agente: Agente, *, run=None, avisar=print) -> str:
     """Roda o agente com o pedido e devolve o que ele respondeu. Levanta ValueError se ele não roda, estoura o
     tempo ou sai com erro: quem o chama confere depois o que ele deveria ter deixado."""
     run = run or subprocess.run
@@ -236,7 +286,10 @@ def rodar_agente(root: Path, prompt: str, agente: Agente, *, run=None) -> str:
         detalhe = (resultado.stderr or resultado.stdout or "").strip()[-600:]
         raise ValueError(f"o agente (`{agente.nome}`) terminou com código {resultado.returncode}"
                          + (f": {detalhe}" if detalhe else ""))
-    return resultado.stdout or ""
+    texto, gasto = ler_resposta(agente, resultado.stdout or "")
+    if gasto:
+        avisar(gasto)
+    return texto
 
 
 def sondar_video(video: Path, *, run=None) -> tuple[int, int, float]:
@@ -311,11 +364,14 @@ def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=
         detalhe = (resultado.stderr or resultado.stdout or "").strip()[-600:]
         raise ValueError(f"o agente (`{agente.nome}`) terminou com código {resultado.returncode}"
                          + (f": {detalhe}" if detalhe else ""))
+    resposta, gasto = ler_resposta(agente, resultado.stdout or "")
+    if gasto:
+        avisar(gasto)  # gastou mesmo que o vídeo não tenha saído
     videos = [saida] if saida is not None and saida.is_file() else _videos_novos(root, antes)
     if not videos:
         # O que o agente disse é a única pista de por que o brag parou (pediu algo, negou uma
         # permissão, desistiu): sem isto o erro seria um beco sem saída.
-        resposta = (resultado.stdout or "").strip()[-800:]
+        resposta = resposta.strip()[-800:]
         raise ValueError(f"o agente (`{agente.nome}`) terminou, mas não deixou nenhum .mp4 novo em "
                          f"{SAIDA_DO_BRAG}*/; o vídeo não foi gerado"
                          + (f". O agente respondeu: {resposta}" if resposta else ""))
@@ -334,7 +390,7 @@ def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=
 
 
 def gerar_promo(root: Path, idioma: str = IDIOMA_PADRAO, *, agente=None, which=None,
-                run=None, home: Path | None = None, sonda=None) -> Path:
+                run=None, home: Path | None = None, sonda=None, avisar=print) -> Path:
     """Roda o brag e guarda o vídeo em `.sentry/video/promo-<idioma>.mp4`, com o resto da saída dele.
 
     O vídeo é conferido (1920x1080, até 60 s) antes de ser gravado, e vale também para quem sobrescreve o template."""
@@ -343,7 +399,7 @@ def gerar_promo(root: Path, idioma: str = IDIOMA_PADRAO, *, agente=None, which=N
     # Brand e template do projeto são recusados antes de qualquer coisa: uma rodada do agente custa token.
     prompts.checar(root, "promo")
     exigir_ffprobe(which)
-    agente = checar_dependencias(root, agente=agente, which=which, home=home, run=run)
+    agente = checar_dependencias(root, agente=agente, which=which, home=home, run=run, avisar=avisar)
     destino = root / PASTA_DE_MIDIA / f"promo-{idioma}.mp4"
-    return acionar_brag(root, prompts.montar(root, f"promo.{idioma}", {}, idioma), destino, agente=agente, run=run,
+    return acionar_brag(root, prompts.montar(root, f"promo.{idioma}", {}, idioma), destino, agente=agente, run=run, avisar=avisar,
                         conferir=lambda video: conferir_video(video, sonda, quem="o vídeo do promo"))

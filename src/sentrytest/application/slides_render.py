@@ -18,7 +18,7 @@ from fpdf import FPDF
 
 from . import prompts, slides, training
 from .promo import (
-    AGENTE_PADRAO, FERRAMENTAS, MARCADOR_DO_PEDIDO, ONDE_DECLARAR, Agente, rodar_agente, validar_agente,
+    AGENTE_PADRAO, FERRAMENTAS, FORMATO_DA_RESPOSTA, MARCADOR_DO_PEDIDO, ONDE_DECLARAR, Agente, rodar_agente, validar_agente,
     validar_idioma)
 
 SKILL_DOS_SLIDES = "frontend-slides"
@@ -64,7 +64,7 @@ def checar_dependencias_slides(root: Path, *, agente=None, which=None, home: Pat
     if not skill_instalada(root, home):
         raise ValueError(f"falta a skill {SKILL_DOS_SLIDES}: o Sentry a procura em .claude/skills/{SKILL_DOS_SLIDES}/ "
                          f"do projeto e em ~/.claude/skills/{SKILL_DOS_SLIDES}/; instale-a e rode de novo")
-    return Agente([executavel, "-p", MARCADOR_DO_PEDIDO, "--allowedTools", FERRAMENTAS], nome, padrao=True)
+    return Agente([executavel, "-p", MARCADOR_DO_PEDIDO, "--allowedTools", FERRAMENTAS, *FORMATO_DA_RESPOSTA], nome, padrao=True)
 
 
 def montar_prompt(root: Path, modulo: str, idioma: str, deck_md: str, saida: Path, tipo: str = slides.TIPO_PADRAO) -> str:
@@ -149,7 +149,7 @@ def exportar_pdf(html: Path, pdf: Path) -> Path:
 
 
 def gerar_slides(root: Path, modulo: str, idioma: str = "pt", *, agente=None, which=None, run=None,
-                 home: Path | None = None, exportar=None, medir=None, tipo: str = slides.TIPO_PADRAO) -> Resultado:
+                 home: Path | None = None, exportar=None, medir=None, tipo: str = slides.TIPO_PADRAO, avisar=print) -> Resultado:
     """Monta o deck do módulo, aciona o agente para o HTML e exporta o PDF, em `.sentry/slides/`."""
     validar_idioma(idioma)
     slides.validar_tipo(tipo)
@@ -166,7 +166,7 @@ def gerar_slides(root: Path, modulo: str, idioma: str = "pt", *, agente=None, wh
     html.unlink(missing_ok=True)                        # um HTML de outra rodada não passa por saída nova
     pdf.unlink(missing_ok=True)
     pedido = montar_prompt(root, modulo, idioma, arquivo.read_bytes().decode("utf-8"), html.relative_to(root), tipo)
-    resposta = rodar_agente(root, pedido, acionado, run=run)
+    resposta = rodar_agente(root, pedido, acionado, run=run, avisar=avisar)
     if not html.is_file():
         raise ValueError(f"o agente (`{acionado.nome}`) terminou, mas não deixou o HTML em "
                          f"{html.relative_to(root).as_posix()}; os slides não foram gerados"
