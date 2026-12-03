@@ -106,3 +106,54 @@ Os comandos que acionam o agente (`promo`, `training --agent`, `slides --render`
 - **Dado:** a skill de slides instalada
 - **Quando:** o Sentry monta o comando do agente padrão
 - **Então:** o comando inclui `--output-format json`
+
+## Caso: o Sentry encerra os processos do hyperframes que o brag deixou abertos
+
+- **Requisito:** quem roda o agente vê o progresso, não fica lixo para trás e sabe quanto gastou
+- **Camada:** backend
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Dado:** processos do hyperframes que continuam abertos depois de o agente terminar
+- **Quando:** o Sentry termina o uso do agente
+- **Então:** ele os encerra e diz quantos encerrou
+
+## Caso: so encerra o que nasceu depois de o agente comecar
+
+- **Requisito:** quem roda o agente vê o progresso, não fica lixo para trás e sabe quanto gastou
+- **Camada:** backend
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Dado:** processos do hyperframes de antes de o agente começar
+- **Quando:** o Sentry encerra os que o agente deixou
+- **Então:** a busca vale só para processos criados depois do início
+
+## Caso: no Windows o processo do hyperframes e encerrado de verdade
+
+- **Requisito:** quem roda o agente vê o progresso, não fica lixo para trás e sabe quanto gastou
+- **Camada:** backend
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Dado:** um processo com hyperframes na linha de comando, criado agora
+- **Quando:** o Sentry encerra os restos
+- **Então:** o processo deixa de existir
+
+## Caso: o Sentry descarta o que o agente deixou so para trabalhar
+
+- **Requisito:** quem roda o agente vê o progresso, não fica lixo para trás e sabe quanto gastou
+- **Camada:** backend
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Dado:** uma pasta do brag com a composição, o plano e arquivos de trabalho como scripts e capturas soltas
+- **Quando:** o vídeo é gravado
+- **Então:** só a composição, o plano, o briefing, os textos de divulgação e a imagem ficam em .sentry/video e o resto é descartado, com aviso
+
+## Caso: o que o projeto ja guardava continua sendo guardado
+
+- **Requisito:** quem roda o agente vê o progresso, não fica lixo para trás e sabe quanto gastou
+- **Camada:** backend
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Dado:** uma pasta do brag com composition-en e share-copy-en.txt
+- **Quando:** o vídeo é gravado
+- **Então:** os dois vão para .sentry/video
+- **Comportamento:** preservado

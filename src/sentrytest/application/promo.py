@@ -7,7 +7,10 @@ brag. Faltou o agente, a skill ou o `ffmpeg`, ou o agente falhou: erro claro, se
 fallback silencioso -- um vídeo "gerado" por um caminho que o usuário não pediu
 esconderia que o brag não rodou.
 """
+import datetime
+import fnmatch
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -41,6 +44,9 @@ INSTALAR_BRAG = "/plugin marketplace add latent-spaces/brag  e depois  /plugin i
 INSTALAR_FFMPEG = "https://ffmpeg.org/download.html"
 TEMPO_DA_SONDA = 60
 TENTATIVAS_DA_LIMPEZA = 3
+# O que o brag deixa em `brag-output/` e vale guardar em `.sentry/video/`: a composição (refaz o vídeo sem o agente), o plano, o
+# briefing, os textos de divulgação e a imagem. O resto (scripts e capturas que o agente usou para trabalhar) é descartado.
+GUARDAR_DO_BRAG = ("composition", "composition-*", "brag-plan*.md", "share-copy*.txt", "brag*.jpg")
 ESPERA_DA_LIMPEZA_S = 15.0  # o brag pode demorar a soltar a pasta; esperar evita deixar lixo
 
 class Agente(NamedTuple):
@@ -233,6 +239,50 @@ def _videos_novos(root: Path, antes: dict[Path, int]) -> list[Path]:
                   key=lambda v: agora[v], reverse=True)
 
 
+def _vale_guardar(nome: str) -> bool:
+    return any(fnmatch.fnmatch(nome, padrao) for padrao in GUARDAR_DO_BRAG)
+
+
+def _descartar_o_resto_do_brag(pasta: Path) -> list[str]:
+    """Apaga de `pasta` o que o agente deixou só para trabalhar (scripts, capturas) e devolve os nomes apagados.
+    O que não puder ser apagado (em uso) fica e é levado com o resto, como antes."""
+    descartados = []
+    for item in sorted(pasta.iterdir()):
+        if _vale_guardar(item.name) or item.suffix.lower() == ".mp4":
+            continue
+        try:
+            if item.is_dir() and not item.is_symlink():
+                shutil.rmtree(item)
+            else:
+                item.unlink()
+            descartados.append(item.name)
+        except OSError:
+            continue
+    return descartados
+
+
+def _encerrar_pelo_powershell(desde: datetime.datetime) -> int:
+    """No Windows, o hyperframes que o brag abre (um servidor em `node` e vários Chrome) segue aberto depois de o agente
+    terminar e segura a pasta `composition`. Encerra os processos com `hyperframes` na linha de comando criados desde `desde`
+    e devolve quantos eram. O próprio PowerShell fica de fora: o texto dele também cita `hyperframes`."""
+    inicio = desde.strftime("%Y-%m-%d %H:%M:%S")
+    roteiro = (f"$desde = [DateTime]'{inicio}'; "
+               "$alvos = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'hyperframes' "
+               "-and $_.CreationDate -ge $desde -and $_.ProcessId -ne $PID }); "
+               "$alvos | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; $alvos.Count")
+    try:
+        resultado = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", roteiro],
+                                   capture_output=True, text=True, timeout=60, encoding="utf-8", errors="replace")
+        return int((resultado.stdout or "0").strip().splitlines()[-1])
+    except (OSError, subprocess.TimeoutExpired, ValueError, IndexError):
+        return 0
+
+
+def encerrar_restos_do_hyperframes(desde: datetime.datetime) -> int:
+    """Quantos processos do hyperframes foram encerrados. Só o Windows segura a pasta aberta: nos outros sistemas não há o que fazer."""
+    return _encerrar_pelo_powershell(desde) if os.name == "nt" else 0
+
+
 def _levar_item(item: Path, novo: Path) -> None:
     if novo.is_dir() and not novo.is_symlink():
         shutil.rmtree(novo)
@@ -335,7 +385,7 @@ def exigir_ffprobe(which=None) -> None:
 
 
 def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=None,
-                 saida: Path | None = None, conferir=None, avisar=print) -> Path:
+                 saida: Path | None = None, conferir=None, avisar=print, encerrar=None) -> Path:
     """Roda o agente com o prompt do brag e leva a saída dele para a pasta de `destino`.
 
     Com `saida`, o prompt pediu esse caminho exato: um arquivo velho nele é apagado antes
@@ -350,6 +400,7 @@ def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=
     if saida is not None:
         saida.unlink(missing_ok=True)
     antes = _estado_dos_videos(root)
+    comecou = datetime.datetime.now()
     pedido = _pedido_ao_agente(agente, prompt)
     comando = [parte.replace(MARCADOR_DO_PEDIDO, pedido) for parte in agente.comando]
     try:
@@ -381,6 +432,14 @@ def acionar_brag(root: Path, prompt: str, destino: Path, *, agente: Agente, run=
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.unlink(missing_ok=True)
     shutil.move(str(origem), str(destino))
+    # Antes de mexer na pasta do brag: o que o agente deixou aberto a segura, e o que ele só usou para trabalhar não fica.
+    encerrados = (encerrar or encerrar_restos_do_hyperframes)(comecou)
+    if encerrados:
+        avisar(f"Encerrei {encerrados} processos do hyperframes que ficaram abertos depois do vídeo." if encerrados != 1
+               else "Encerrei 1 processo do hyperframes que ficou aberto depois do vídeo.")
+    descartados = _descartar_o_resto_do_brag(origem.parent)
+    if descartados:
+        avisar(f"Descartei o que o agente deixou só para trabalhar: {', '.join(descartados)}.")
     ficaram = _levar_o_resto_do_brag(origem.parent, destino.parent)
     if ficaram:
         avisar(f"aviso: o vídeo foi gravado, mas o que o brag deixou em {origem.parent.name}/ não pôde ser levado para "

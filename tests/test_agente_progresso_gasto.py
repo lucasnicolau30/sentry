@@ -135,3 +135,92 @@ def test_comando_padrao_pede_a_resposta_em_json(tmp_path: Path):
     (skill / "SKILL.md").write_text("skill", encoding="utf-8")
     agente = slides_render.checar_dependencias_slides(tmp_path, which=lambda nome: f"/bin/{nome}", home=tmp_path / "home")
     assert "--output-format" in agente.comando and agente.comando[agente.comando.index("--output-format") + 1] == "json"
+
+
+# --- o lixo que o brag deixa: processos abertos e arquivos de trabalho -------------------------------------------
+
+def _brag_que_deixa(tmp_path: Path, nomes: list[str]):
+    """Um agente falso que grava o vídeo e deixa `nomes` em brag-output/ (pastas terminam com `/`)."""
+    def run(comando, **kwargs):
+        pasta = tmp_path / "brag-output"
+        pasta.mkdir(exist_ok=True)
+        (pasta / "v.mp4").write_bytes(b"video")
+        for nome in nomes:
+            alvo = pasta / nome.rstrip("/")
+            if nome.endswith("/"):
+                alvo.mkdir(parents=True, exist_ok=True)
+                (alvo / "dentro.txt").write_text("x", encoding="utf-8")
+            else:
+                alvo.write_text("x", encoding="utf-8")
+        return subprocess.CompletedProcess(comando, 0, stdout="", stderr="")
+    return run
+
+
+# cenario: o Sentry encerra os processos do hyperframes que o brag deixou abertos
+def test_sentry_encerra_os_processos_do_hyperframes_e_diz_quantos(tmp_path: Path):
+    avisos = []
+    promo.acionar_brag(tmp_path, "pedido", tmp_path / ".sentry" / "video" / "promo-pt.mp4", agente=DECLARADO,
+                       run=_brag_que_deixa(tmp_path, []), avisar=avisos.append, encerrar=lambda desde: 5)
+    assert any("Encerrei 5 processos do hyperframes" in aviso for aviso in avisos)
+
+
+# cenario: so encerra o que nasceu depois de o agente comecar
+def test_so_encerra_o_que_nasceu_depois_de_o_agente_comecar(tmp_path: Path):
+    import datetime
+    pedidos = []
+    antes = datetime.datetime.now()
+    promo.acionar_brag(tmp_path, "pedido", tmp_path / ".sentry" / "video" / "promo-pt.mp4", agente=DECLARADO,
+                       run=_brag_que_deixa(tmp_path, []), avisar=lambda aviso: None, encerrar=lambda desde: pedidos.append(desde) or 0)
+    depois = datetime.datetime.now()
+    assert len(pedidos) == 1 and antes <= pedidos[0] <= depois
+
+
+# cenario: no Windows o processo do hyperframes e encerrado de verdade
+def test_no_windows_o_processo_do_hyperframes_e_encerrado_de_verdade():
+    import datetime
+    import sys
+    import pytest
+    if os.name != "nt":
+        pytest.skip("o hyperframes só deixa a pasta presa no Windows")
+    processo = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)", "hyperframes-de-teste"])
+    try:
+        time.sleep(1)
+        encerrados = promo._encerrar_pelo_powershell(datetime.datetime.now() - datetime.timedelta(seconds=30))
+        assert encerrados >= 1
+        for _ in range(20):
+            if processo.poll() is not None:
+                break
+            time.sleep(0.5)
+        assert processo.poll() is not None
+    finally:
+        if processo.poll() is None:
+            processo.kill()
+
+
+# cenario: o Sentry descarta o que o agente deixou so para trabalhar
+def test_sentry_descarta_o_que_o_agente_deixou_so_para_trabalhar(tmp_path: Path):
+    avisos = []
+    destino = tmp_path / ".sentry" / "video" / "promo-pt.mp4"
+    promo.acionar_brag(tmp_path, "pedido", destino, agente=DECLARADO, avisar=avisos.append,
+                       run=_brag_que_deixa(tmp_path, ["composition/", "brag-plan.md", "composition-brief.md", "share-copy.txt",
+                                                      "brag.jpg", "build.mjs", "work/"]))
+    guardado = sorted(p.name for p in destino.parent.iterdir() if p != destino)
+    assert guardado == ["brag-plan.md", "brag.jpg", "composition", "composition-brief.md", "share-copy.txt"]
+    assert not (tmp_path / "brag-output").exists()
+    assert any("Descartei" in aviso and "build.mjs" in aviso and "work" in aviso for aviso in avisos)
+
+
+# cenario: o que o projeto ja guardava continua sendo guardado
+def test_o_que_o_projeto_ja_guardava_continua_sendo_guardado(tmp_path: Path):
+    destino = tmp_path / ".sentry" / "video" / "promo-en.mp4"
+    promo.acionar_brag(tmp_path, "pedido", destino, agente=DECLARADO, avisar=lambda aviso: None,
+                       run=_brag_que_deixa(tmp_path, ["composition-en/", "share-copy-en.txt"]))
+    assert (destino.parent / "composition-en" / "dentro.txt").is_file()
+    assert (destino.parent / "share-copy-en.txt").is_file()
+
+
+def test_aviso_de_processo_encerrado_no_singular(tmp_path: Path):
+    avisos = []
+    promo.acionar_brag(tmp_path, "pedido", tmp_path / ".sentry" / "video" / "promo-pt.mp4", agente=DECLARADO,
+                       run=_brag_que_deixa(tmp_path, []), avisar=avisos.append, encerrar=lambda desde: 1)
+    assert "Encerrei 1 processo do hyperframes que ficou aberto depois do vídeo." in avisos

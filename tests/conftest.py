@@ -11,3 +11,13 @@ import os
 def pytest_configure(config):
     if hasattr(config, "workerinput") or not getattr(config.option, "numprocesses", None):
         os.environ.pop("COVERAGE_PROCESS_CONFIG", None)
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def sem_encerrar_processos_de_verdade(monkeypatch):
+    """Os testes do promo e do training não devem procurar nem encerrar processos reais da máquina de quem roda."""
+    from sentrytest.application import promo
+    monkeypatch.setattr(promo, "encerrar_restos_do_hyperframes", lambda desde: 0)
