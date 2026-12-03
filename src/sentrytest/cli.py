@@ -523,10 +523,15 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
     for item in ([] if resumir_limitacoes else unknown):
         print(f"  [limitacao] tipo fora do catalogo, sem cobranca de classes: {item}")
     # Estilo de texto: so' avisa, nunca reprova nem muda o codigo de saida.
-    for aviso in avisos_de_texto(root):
-        print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} aviso de texto: {aviso}")
+    avisos_do_texto = avisos_de_texto(root)
     # Variável de senha que falta só avisa: o CI de quem confere o roteiro pode não ter o segredo.
-    for aviso in variaveis_ausentes(root):
+    avisos_da_variavel = variaveis_ausentes(root)
+    if avisos_do_texto or avisos_da_variavel:
+        # Vêm dos roteiros, slides e manual do projeto, não da spec conferida: o título evita a dúvida de quem lê.
+        print("Avisos do projeto (de outros arquivos, não desta spec):")
+    for aviso in avisos_do_texto:
+        print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} aviso de texto: {aviso}")
+    for aviso in avisos_da_variavel:
         print(f"  {paint(SEVERITY_SYMBOL['média'], 'yellow')} aviso de variável: {aviso}")
     if resumir_classes:
         print(f"  {len(document.not_applicable)} classe(s) não aplicável(is), dispensadas com justificativa (cada uma no relatório)")
@@ -534,7 +539,8 @@ def _check(root: Path, slug: str | None, tolerate_missing: bool = False, *,
         print(f"  [classe nao aplicavel] {item.field}/{item.class_name} — {item.reason}")
     if not errors and not missing:
         print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} Estrutura valida e catalogo de classes coberto.")
-    return 1 if errors else 0
+    # Classe ausente tambem sai com 1: quem so olha o codigo de saida (o CI) precisa perceber a lacuna.
+    return 1 if errors or missing else 0
 
 _SECOES_DO_FIM = ("\n## Casos que pedem atenção", "\n## Limitações", "\n## Evidência")
 

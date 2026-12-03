@@ -468,7 +468,7 @@ def test_check_lista_classe_ausente_limitacao_e_dispensa(tmp_path, monkeypatch, 
     do catalogo e' limitacao do Sentry, e dispensa e' decisao justificada do time."""
     monkeypatch.chdir(tmp_path)
     _spec(tmp_path, "demo", CASES_COM_LACUNAS)
-    assert main(["check", "demo"]) == 0
+    assert main(["check", "demo"]) == 1  # classe ausente sai com 1, para o CI perceber
     saida = capsys.readouterr().out
     assert "classe ausente: email/sem-arroba" in saida
     assert "[limitacao] tipo fora do catalogo" in saida and "sobrenome" in saida
