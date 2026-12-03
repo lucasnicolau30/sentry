@@ -81,6 +81,9 @@ def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)-
     justification='Veredito calculado pelas regras determinísticas aplicadas.'
     if context.infrastructure_errors and status==VerdictStatus.INCONCLUSIVE:
         justification='Evidência incompleta por erro de infraestrutura: '+'; '.join(context.infrastructure_errors)
+    elif (status==VerdictStatus.APPROVED and context.changed_coverage is None and context.coverage_available and context.changed_files
+          and not context.has_measurable_change and not context.proven_by_e2e):
+        justification='nada a medir: a mudança não tem linha de código a medir (só comentário, texto ou configuração) e os testes passaram'
     elif status==VerdictStatus.INCONCLUSIVE and not findings:
         justification=('os testes não rodaram nesta análise (modo instantâneo) ou a cobertura não pôde ser lida; sem cobertura não há como aprovar'
                        if not context.coverage_available else 'não há nenhuma mudança a analisar')

@@ -91,3 +91,39 @@ def test_history_diz_variacao(tmp_path: Path, monkeypatch, capsys):
     assert "Variação da cobertura global: sem mudança" in saida
     assert "passaram sem mudança" in saida
     assert "Cobertura global: 0" not in saida
+
+
+# --- aprovado, nada a medir ---------------------------------------------------------------------------------------
+
+MOTIVO_NADA_A_MEDIR = "nada a medir: a mudança não tem linha de código a medir (só comentário, texto ou configuração) e os testes passaram"
+
+
+def _payload_aprovado(justificativa: str) -> dict:
+    return {"data": {"id": "run-2", "project": "demo", "findings": [], "verdict": {"status": "aprovado", "justification": justificativa}}}
+
+
+# cenario: aprovado sem linha a medir diz nada a medir
+def test_aprovado_sem_linha_a_medir_diz_nada_a_medir(tmp_path: Path, monkeypatch):
+    raiz = _projeto(tmp_path, monkeypatch)
+    (raiz / "loja.py").write_text(LOJA + "\n# so um comentario\n", encoding="utf-8")
+    veredito = analyze(raiz, "all", True).verdict
+    assert veredito.status.value == "aprovado" and veredito.justification.startswith("nada a medir")
+
+
+# cenario: o relatorio e o terminal mostram nada a medir
+def test_relatorio_e_terminal_mostram_nada_a_medir():
+    payload = _payload_aprovado(MOTIVO_NADA_A_MEDIR)
+    linha = next(l for l in markdown_report(payload).splitlines() if l.startswith("- Veredito:"))
+    assert "Motivo: nada a medir" in linha
+    assert cli._motivos_do_veredito(payload) == [f"  - Motivo: {MOTIVO_NADA_A_MEDIR}."]
+
+
+# cenario: aprovado normal nao traz motivo
+def test_aprovado_normal_nao_traz_motivo(tmp_path: Path, monkeypatch):
+    raiz = _projeto(tmp_path, monkeypatch)
+    (raiz / "loja.py").write_text("def total():\n    return 1\n\n\ndef outra():\n    return 2\n", encoding="utf-8")
+    (raiz / "tests/test_loja.py").write_text(TESTE + "\n\ndef test_outra():\n    from loja import outra\n    assert outra() == 2\n", encoding="utf-8")
+    veredito = analyze(raiz, "all", True).verdict
+    assert veredito.status.value == "aprovado" and not veredito.justification.startswith("nada a medir")
+    payload = _payload_aprovado("Veredito calculado pelas regras determinísticas aplicadas.")
+    assert "Motivo" not in markdown_report(payload) and cli._motivos_do_veredito(payload) == []

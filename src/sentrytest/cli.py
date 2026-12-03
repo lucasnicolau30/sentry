@@ -651,7 +651,7 @@ def _motivos_do_veredito(payload: dict) -> list[str]:
         dados = payload.get("data") or {}
         veredito = dados.get("verdict") or {}
         motivo = (veredito.get("justification") or "").strip()
-        if veredito.get("status") == "inconclusivo" and motivo and not dados.get("infrastructure_errors") and not motivo.startswith("Veredito calculado"):
+        if (veredito.get("status") == "inconclusivo" or (veredito.get("status") == "aprovado" and motivo.startswith("nada a medir")))                 and motivo and not dados.get("infrastructure_errors") and not motivo.startswith("Veredito calculado"):
             return [f"  - Motivo: {motivo}."]
         return []
     linhas = [f"  - [{achado.get('severity')}] {achado.get('message')}" for achado in achados[:MOTIVOS_NA_TELA]]

@@ -309,11 +309,13 @@ def _skipped_names_from_junitxml(report_path: Path) -> tuple[str, ...]:
         root = ET.parse(report_path).getroot()
     except (ET.ParseError, OSError):
         return ()
-    nomes = set()
+    # Um teste parametrizado roda varias vezes: so conta como pulado se TODAS as rodadas foram puladas.
+    # Uma rodada pulada com as outras passando (ou falhando) quer dizer que o teste rodou.
+    rodadas: dict[str, list[bool]] = {}
     for caso in root.iter("testcase"):
-        if caso.find("skipped") is not None and caso.find("failure") is None and caso.find("error") is None:
-            nomes.add(f"{caso.get('classname', '')}::{(caso.get('name') or '').split('[')[0]}")
-    return tuple(sorted(nomes))
+        pulou = caso.find("skipped") is not None and caso.find("failure") is None and caso.find("error") is None
+        rodadas.setdefault(f"{caso.get('classname', '')}::{(caso.get('name') or '').split('[')[0]}", []).append(pulou)
+    return tuple(sorted(nome for nome, pulos in rodadas.items() if all(pulos)))
 
 
 # O pytest usa o codigo de saida para distinguir "a suite reprovou" de "nao foi

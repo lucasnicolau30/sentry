@@ -56,9 +56,11 @@ _SEVERITY_ORDER = {"crítica": 0, "alta": 1, "média": 2, "baixa": 3}
 _CASE_ID = re.compile(r"^(TC-\d+)-")
 def _motive(data: dict, status: str) -> str:
     """O porquê de um inconclusivo sem achados: sem ele, "sem evidência suficiente" não diz qual evidência falta."""
-    if status != "inconclusivo" or data.get("findings") or data.get("infrastructure_errors"):
+    if status not in ("inconclusivo", "aprovado") or data.get("findings") or data.get("infrastructure_errors"):
         return ""
     motivo = ((data.get("verdict") or {}).get("justification") or "").strip()
+    if status == "aprovado" and not motivo.startswith("nada a medir"):
+        return ""
     return f" Motivo: {motivo}." if motivo and not motivo.startswith("Veredito calculado") else ""
 
 
