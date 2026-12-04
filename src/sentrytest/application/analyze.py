@@ -124,7 +124,28 @@ def _apply_exclusions(change:GitChange,patterns:tuple[str,...])->GitChange:
     changed_lines={name:lines for name,lines in (change.changed_lines or {}).items() if not _is_excluded(name,patterns)}
     return replace(change,files=tuple(statuses),statuses=statuses,changed_lines=changed_lines)
 
-def _infrastructure_errors(execution,coverage,runner:str='pytest',coverage_format:str='coverage.py')->tuple[InfrastructureError,...]:
+def _explicar_cobertura_ausente(mensagem:str,comando:str,declarado:str|None)->str:
+    """Completa `arquivo de cobertura ausente` com a causa provavel e o que fazer, conforme o comando de teste.
+
+    Sozinha, a frase deixa quem nao conhece o Sentry sem pista: nao diz que faltou declarar `[coverage]` nem que o Vitest
+    precisa de um pacote a parte. O texto do adaptador nao muda (os testes dele o conferem); quem completa e' esta funcao."""
+    if mensagem!='arquivo de cobertura ausente': return mensagem
+    comando=(comando or '').lower()
+    if 'pytest' in comando and not declarado:
+        return f"{mensagem}: o coverage.py não gerou o arquivo de cobertura; confira se o coverage está instalado (pip install coverage) e se a suíte chegou a rodar."
+    if declarado:
+        texto=f"{mensagem}: a suíte não gerou o arquivo declarado em [coverage] path ({declarado}); confira se o comando de teste gera a cobertura nesse caminho."
+    else:
+        texto=(f"{mensagem}: o sentry.toml não declara [coverage], então o Sentry procurou o arquivo do coverage.py, que o seu comando de teste não gera; "
+               "declare [coverage] path (e format) e faça o comando de teste gerar esse arquivo.")
+    if 'vitest' in comando:
+        texto+=(" No Vitest: instale @vitest/coverage-v8 (na mesma versão do Vitest) e rode com --coverage --coverage.reporter=lcov "
+                "--coverage.reportsDirectory=<pasta>; o arquivo sai em <pasta>/lcov.info.")
+    elif 'jest' in comando:
+        texto+=" No Jest: rode com --coverage --coverageReporters=lcov; o arquivo sai em coverage/lcov.info."
+    return texto
+
+def _infrastructure_errors(execution,coverage,runner:str='pytest',coverage_format:str='coverage.py',coverage_path:str|None=None)->tuple[InfrastructureError,...]:
     """Falhas de ambiente detectadas pelos adapters, separadas de falha de qualidade.
 
     A causa carrega a ferramenta realmente usada: dizer 'pytest' num projeto que
@@ -135,7 +156,7 @@ def _infrastructure_errors(execution,coverage,runner:str='pytest',coverage_forma
         retryable='timed out' in execution.infrastructure_error.lower() or 'interrompida' in execution.infrastructure_error
         errors.append(InfrastructureError('execucao de testes',runner,execution.infrastructure_error,retryable))
     if coverage is not None and coverage.error:
-        errors.append(InfrastructureError('leitura de cobertura',coverage_format,coverage.error,False))
+        errors.append(InfrastructureError('leitura de cobertura',coverage_format,_explicar_cobertura_ausente(coverage.error,runner,coverage_path),False))
     return tuple(errors)
 
 def _coverage_lines(contextual,changed_lines:dict|None)->dict:
@@ -389,7 +410,7 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     # A SPEC exige registrar a politica efetivamente aplicada, nao so o resultado.
     if thresholds.changed_coverage is not None or thresholds.global_coverage is not None:
         configuration['thresholds']={'changed_coverage':thresholds.changed_coverage,'global_coverage':thresholds.global_coverage}
-    infrastructure=_infrastructure_errors(tests[0] if tests else None,contextual if run_tests else None,test_command,config.get('coverage',{}).get('format') or 'coverage.py')
+    infrastructure=_infrastructure_errors(tests[0] if tests else None,contextual if run_tests else None,test_command,config.get('coverage',{}).get('format') or 'coverage.py',config.get('coverage',{}).get('path'))
     # A segunda suite tem sua propria infraestrutura (comando, runner) e sua propria
     # falha de ambiente -- misturar as duas num `execution` so perderia qual delas
     # quebrou. Sem cobertura nenhuma aqui: [e2e] nao mede coverage.py/lcov/cobertura.
