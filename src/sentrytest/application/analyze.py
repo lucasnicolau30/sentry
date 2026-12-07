@@ -1,5 +1,5 @@
 from __future__ import annotations
-import re, sqlite3, uuid
+import re, shutil, sqlite3, uuid
 from dataclasses import replace
 from pathlib import Path
 from ..adapters.case_specs import CaseDocument, CaseSpecAdapter, validate_document
@@ -178,6 +178,17 @@ def _execution_payload(test)->dict:
     convidaria quem le a trata-la como outra coisa."""
     return {'command':test.command,'passed':test.passed,'failed':test.failed,'skipped':test.skipped,'skipped_names':list(test.skipped_names),'not_run':test.not_run,'duration_seconds':test.duration_seconds,'output':test.output,'infrastructure_error':test.infrastructure_error}
 
+def _copia_da_cobertura(root: Path, run_id: str, declared: str) -> Path:
+    """Onde a execucao guarda a sua copia da cobertura declarada (mesma extensao, para o leitor do formato)."""
+    return root/'.sentry'/'runs'/f"{run_id}-coverage-declarada{Path(declared).suffix}"
+
+
+def _guardar_copia(origem: Path, destino: Path) -> None:
+    try:
+        destino.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(origem, destino)
+    except OSError:
+        pass  # sem copia o cache desta execucao nunca acerta: a proxima analise mede de novo
+
 def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=None,whole_project:bool=False)->Run:
     # Dois modos por desenho, e nao tres: `run_tests` falso *e'* o modo instantaneo.
     # Um parametro novo criaria a combinacao "nao executa a suite e tambem nao
@@ -293,22 +304,25 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
     command_words=test_command.split()
     partial=site_test_files(root,e2e_config.get('site_tests'),command_words[command_words.index('pytest')+1:]) if changed_site and 'pytest' in command_words else ()
     cached=cached_run(history,fingerprint,git_change) if run_tests and not whole_project and not partial else None
+    declared=config.get('coverage',{}).get('path')
+    # A cobertura declarada mora num caminho compartilhado que a suite apaga ao comecar: o cache le a copia
+    # guardada com a execucao, e sem ela nao acerta -- reler o arquivo de agora seria evidencia de outra rodada.
+    if cached is not None and declared and not _copia_da_cobertura(root,provenance(cached)['run_id'],declared).is_file(): cached=None
     if cached is not None:
         # Reaproveita a execucao inteira, nao so o veredito: a cobertura vem do mesmo
         # artefato que a execucao original leu, entao caminhos de erro, dimensoes e
         # regras decidem sobre a mesma evidencia. O cache so pode mudar o tempo -- se
         # mudasse o resultado, seria uma segunda maneira de avaliar a mesma mudanca.
         test=cached_execution(cached); tests=(test,); test_execution=_execution_payload(test)
-        declared=config.get('coverage',{}).get('path')
-        coverage_data=CoverageAdapter().read((root/declared) if declared else root/'.sentry'/'runs'/f"{provenance(cached)['run_id']}-coverage.json",config.get('coverage',{}).get('format'),root); contextual=calculate_changed_coverage(git_change,coverage_data)
+        coverage_data=CoverageAdapter().read(_copia_da_cobertura(root,provenance(cached)['run_id'],declared) if declared else root/'.sentry'/'runs'/f"{provenance(cached)['run_id']}-coverage.json",config.get('coverage',{}).get('format'),root); contextual=calculate_changed_coverage(git_change,coverage_data)
     elif run_tests:
         # O SuiteAdapter sempre grava seu proprio relatorio aqui; com
         # [coverage] path declarado, quem gera o que vale e' a suite do projeto
         # (nyc, JaCoCo, coverlet...) e o Sentry so le do caminho declarado.
         generated=root/'.sentry'/'runs'/f'{run_id}-coverage.json'
-        declared=config.get('coverage',{}).get('path')
         test,_=SuiteAdapter(root,' '.join((test_command,*partial)),junit_xml).run(generated,timeout_seconds=timeout_seconds); tests=(test,); test_execution=_execution_payload(test)
         coverage_data=CoverageAdapter().read((root/declared) if declared else generated,config.get('coverage',{}).get('format'),root); contextual=calculate_changed_coverage(git_change,coverage_data)
+        if declared and (root/declared).is_file(): _guardar_copia(root/declared,_copia_da_cobertura(root,run_id,declared))
     # Com parte da suite, a cobertura global seria um numero falso (e dispararia o limiar do projeto).
     if partial: contextual=replace(contextual,global_percent=None,files={})
     suite_failed=bool(tests and tests[0].failed)

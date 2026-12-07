@@ -1,0 +1,3 @@
+# cache guarda a propria copia da cobertura declarada
+
+Com [coverage] path declarado (o lcov do Vitest), o cache reaproveitava a execução anterior mas relia o arquivo do caminho declarado, que é compartilhado. O Vitest apaga a pasta ao começar a rodar; uma rodada que falhou depois disso deixou o arquivo ausente, e toda análise seguinte do mesmo código saiu inconclusiva pelo cache, bloqueando o commit no HealthLink com 223 testes passando. A execução passa a guardar uma cópia da cobertura declarada junto da execução, o cache lê essa cópia, e sem a cópia o cache não acerta: a suíte roda de novo.
