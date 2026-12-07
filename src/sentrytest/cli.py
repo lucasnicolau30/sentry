@@ -40,7 +40,7 @@ from .application.training import gerar_training, validar_roteiros_declarados, v
 from .application.reporting import clear_history, latest_reports, load_runs, staleness, write_reports, compare
 from .skills import arquivos_de_agente_diferentes, pastas_de_skills_declaradas, validar_pastas_de_skills
 
-_COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts", "slides")
+_COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts", "slides", "hook")
 _CHOICES_LINE = re.compile(r'^\{[\w,]+\}$')
 # Generico -- qualquer `-x`/`--algo`, nao so' `-h`/`--help`/`--version` como antes:
 # cada subcomando tem seu proprio conjunto de flags (`--prompt`, `--spec`, `--base`...)
@@ -421,6 +421,11 @@ def build_parser():
     prompts = sub.add_parser("prompts", help="copia o template de prompt do promo ou do training para .sentry/prompts/, para você sobrescrever")
     prompts.add_argument("acao", choices=["eject"], help="eject: copia o template padrão do tipo; nunca sobrescreve um arquivo que já existe")
     prompts.add_argument("tipo", help=f"o tipo de template: {', '.join(TIPOS_DE_PROMPT)}")
+
+    hook = sub.add_parser("hook", help="instala ou remove o hook de commit que roda `sentry review` antes de cada commit")
+    hook.add_argument("acao", choices=["install", "remove"], help="install: cria o pre-commit; remove: apaga só o que é do Sentry")
+    hook.add_argument("--force", action="store_true", help="com install: guarda o pre-commit de outra pessoa em pre-commit.antes-do-sentry e põe o do Sentry no lugar")
+    hook.add_argument("--ci", action="store_true", help="com install: cria também o modelo de workflow do GitHub, .github/workflows/sentry.yml (nunca sobrescreve)")
     return parser
 
 def instructions_payload():
@@ -850,6 +855,16 @@ def _prompts(root: Path, args, *, parser: argparse.ArgumentParser | None = None)
     print("Edite o arquivo para mudar o prompt; o `sentry check` valida as variáveis {{...}}.")
     return EXIT_OK
 
+def _hook(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
+    """Instala ou remove o pre-commit do Sentry."""
+    from .hook import instalar, remover
+    resultado = instalar(root, force=args.force, ci=args.ci) if args.acao == "install" else remover(root)
+    if resultado.codigo:
+        _print_app_error(resultado.mensagem, parser=parser)
+        return resultado.codigo
+    print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} {resultado.mensagem}")
+    return EXIT_OK
+
 def _manual(root: Path, args, *, parser: argparse.ArgumentParser | None = None) -> int:
     """Cria ou atualiza a seção do módulo e grava o manual em PDF: só texto, sem agente."""
     try:
@@ -1146,6 +1161,8 @@ def main(argv=None):
         return _slides(root, args, parser=parser._subcommands.choices["slides"])
     elif args.command == "prompts":
         return _prompts(root, args, parser=parser._subcommands.choices["prompts"])
+    elif args.command == "hook":
+        return _hook(root, args, parser=parser._subcommands.choices["hook"])
     elif args.command == "status":
         # Sempre `--spec all`, sempre a suite completa, nunca o cache: e' a medicao
         # autoritativa do projeto inteiro, nao o loop rapido que `run`/`watch` sao.

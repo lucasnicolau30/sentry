@@ -743,7 +743,8 @@ const firstStepsByLang: Record<"pt" | "en", Card[]> = {
           <span className="text-[var(--text-h)]">training</span>,{" "}
           <span className="text-[var(--text-h)]">manual</span>,{" "}
           <span className="text-[var(--text-h)]">prompts</span>,{" "}
-          <span className="text-[var(--text-h)]">slides</span> e{" "}
+          <span className="text-[var(--text-h)]">slides</span>,{" "}
+          <span className="text-[var(--text-h)]">hook</span> e{" "}
           <span className="text-[var(--text-h)]">clear</span>.
         </>
       ),
@@ -796,7 +797,8 @@ const firstStepsByLang: Record<"pt" | "en", Card[]> = {
           <span className="text-[var(--text-h)]">training</span>,{" "}
           <span className="text-[var(--text-h)]">manual</span>,{" "}
           <span className="text-[var(--text-h)]">prompts</span>,{" "}
-          <span className="text-[var(--text-h)]">slides</span> and{" "}
+          <span className="text-[var(--text-h)]">slides</span>,{" "}
+          <span className="text-[var(--text-h)]">hook</span> and{" "}
           <span className="text-[var(--text-h)]">clear</span>.
         </>
       ),
@@ -2853,6 +2855,22 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
+      command: "sentry hook install|remove [--force] [--ci]",
+      description: (
+        <>
+          Instala o hook de commit: um <W>pre-commit</W> que roda{" "}
+          <W>sentry review --spec all</W> antes de cada commit e o bloqueia
+          quando o veredito é reprovado ou inconclusivo. A ressalva deixa
+          passar. Respeita <W>core.hooksPath</W>. Nunca apaga o hook de outra
+          pessoa: sem <W>--force</W> o comando para e explica; com{" "}
+          <W>--force</W> guarda o antigo em <W>pre-commit.antes-do-sentry</W>.
+          <W>--ci</W> cria também o modelo <W>.github/workflows/sentry.yml</W>,
+          sem sobrescrever. <W>remove</W> apaga só o hook que é do Sentry.
+        </>
+      ),
+    },
+    {
+      icon: <PenIcon />,
       command: "sentry slides <modulo> [--render] [--lang pt|en]",
       description: (
         <>
@@ -3045,6 +3063,23 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           file when it exists and the packaged one when it does not. It never
           overwrites a file that already exists, and <W>sentry check</W>{" "}
           validates the variables of the project's templates.
+        </>
+      ),
+    },
+    {
+      icon: <PenIcon />,
+      command: "sentry hook install|remove [--force] [--ci]",
+      description: (
+        <>
+          Installs the commit hook: a <W>pre-commit</W> that runs{" "}
+          <W>sentry review --spec all</W> before every commit and blocks it
+          when the verdict is rejected or inconclusive. A caveat lets it pass.
+          It honors <W>core.hooksPath</W>. It never deletes someone else's
+          hook: without <W>--force</W> the command stops and explains; with{" "}
+          <W>--force</W> it keeps the old one as{" "}
+          <W>pre-commit.antes-do-sentry</W>. <W>--ci</W> also creates the{" "}
+          <W>.github/workflows/sentry.yml</W> template, without overwriting.{" "}
+          <W>remove</W> deletes only the hook that belongs to Sentry.
         </>
       ),
     },
@@ -3285,6 +3320,7 @@ const ALL_COMMANDS = [
   "manual",
   "prompts",
   "slides",
+  "hook",
   "clear",
 ];
 
@@ -3330,7 +3366,7 @@ function CommandsContent({
             <p className="mt-6 text-left text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
-                  Dezessete comandos, um ciclo só: declarar intenção, validar
+                  Dezoito comandos, um ciclo só: declarar intenção, validar
                   estrutura, rodar com cobertura, revisar antes de commitar,
                   reler o veredito, comparar histórico e arquivar evidência
                   versionada. Cada um tem página própria abaixo, com sintaxe
@@ -3338,7 +3374,7 @@ function CommandsContent({
                 </>
               ) : (
                 <>
-                  Seventeen commands, one single cycle: declare intent, validate
+                  Eighteen commands, one single cycle: declare intent, validate
                   structure, run with coverage, review before committing, read
                   back the verdict, compare history and archive versioned
                   evidence. Each one gets its own entry below, with full syntax

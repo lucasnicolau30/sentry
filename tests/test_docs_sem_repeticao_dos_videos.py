@@ -57,15 +57,15 @@ def test_as_entradas_de_promo_e_training_em_comandos_sao_curtas_e_remetem_a_aba_
     assert "só o veredito certifica" in pt_training and "only the verdict certifies" in en_training
 
 
-# cenario: a aba de comandos conta os dezessete comandos da cli
-def test_a_aba_de_comandos_conta_os_dezessete_comandos_da_cli():
+# cenario: a aba de comandos conta os dezoito comandos da cli
+def test_a_aba_de_comandos_conta_os_dezoito_comandos_da_cli():
     pagina = _pagina()
     lista = pagina[pagina.index("const ALL_COMMANDS = ["):]
     lista = re.findall(r'"(\w+)",', lista[:lista.index("];")])
-    assert len(lista) == 17
-    assert "Dezessete comandos, um ciclo só:" in pagina
-    assert "Seventeen commands, one single cycle:" in pagina
-    assert "Dezesseis comandos" not in pagina and "Sixteen commands" not in pagina
+    assert len(lista) == 18
+    assert "Dezoito comandos, um ciclo só:" in pagina
+    assert "Eighteen commands, one single cycle:" in pagina
+    assert "Dezessete comandos" not in pagina and "Seventeen commands" not in pagina
     # o mesmo conjunto de comandos da própria CLI
     assert set(lista) == set(cli.build_parser()._subparsers._group_actions[0].choices)
 
