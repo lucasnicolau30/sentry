@@ -1,5 +1,5 @@
 from __future__ import annotations
-import sqlite3, uuid
+import re, sqlite3, uuid
 from dataclasses import replace
 from pathlib import Path
 from ..adapters.case_specs import CaseDocument, CaseSpecAdapter, validate_document
@@ -17,7 +17,7 @@ from .traceability import DEFAULT_TEST_PATHS, TEST_DEFINITIONS, build_traceabili
 from .frontend_evidence import evidence_by_case, results_by_case
 from .coverage_context import calculate_changed_coverage
 from .impact import SOURCE_EXTENSIONS, select_impacted_tests
-from .falha_antes import classificar_falhas, conferir, conferir_falhas, ids_de_falhas, julgar, testes_tocados
+from .falha_antes import classificar_falhas, conferir, conferir_falhas, conferir_vitest, ids_de_falhas, julgar, testes_tocados, usa_vitest
 from .prova_do_caso import casos_pulados, sem_prova
 from .site_evidence import browser_needed, judge as judge_site, site_files, site_test_files
 from .error_paths import select_error_paths
@@ -354,15 +354,31 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
         mudados={n.replace('\\','/') for n in (git_change.statuses or {})}
         outro_runner={_normalize_case(item['name']) for item in traceability.get('scenarios',[])
                       if _normalize_case(item['name']) not in preservados and any(p.replace('\\','/') in mudados and not p.endswith('.py') for p in item.get('tests',[]))}
+        # Teste de Vitest tocado e' conferido contra a base; com outro runner, fica nao verificado como antes.
+        por_js={caso:[t for t in testes if t.get('kind')=='js'] for caso,testes in por_caso.items()}
+        por_js={caso:testes for caso,testes in por_js.items() if testes}
+        por_py={caso:[t for t in testes if t.get('kind')!='js'] for caso,testes in por_caso.items()}
+        por_py={caso:testes for caso,testes in por_py.items() if testes}
+        js_sem_runner=set()
+        if por_js and not usa_vitest(test_command):
+            js_sem_runner=set(por_js); por_js={}
+        outro_runner=(outro_runner-set(por_js))|js_sem_runner
         if por_caso or inverificaveis or outro_runner:
             nomes={_normalize_case(c.name):c.name for c in document.cases}
-            feito=None
-            if por_caso:
-                prefixos=tuple(p.rstrip('/')+'/' for p in declared_test_paths)
+            feito_py=None; feito_js=None
+            prefixos=tuple(p.rstrip('/')+'/' for p in declared_test_paths)
+            if por_py:
                 arquivos=[n for n in (git_change.changed_lines or {}) if n.endswith('.py') and (n.replace('\\','/').startswith(prefixos) or n.endswith('conftest.py'))]
-                feito=conferir(root,lambda destino:LocalGitAdapter(root).extrair_base(declared_base,destino),por_caso,arquivos)
-            if feito is not None or not por_caso:
-                provados,ja_passavam,duvida=julgar(por_caso,(feito or {}).get('estados',{}),nomes) if por_caso else ([],[],[])
+                feito_py=conferir(root,lambda destino:LocalGitAdapter(root).extrair_base(declared_base,destino),por_py,arquivos)
+            if por_js:
+                # So' os arquivos de teste vao da arvore de trabalho para a base: com `[tests] paths = ["apps"]` o proprio codigo esta sob o mesmo caminho.
+                arquivos_js=sorted({t['path'] for testes in por_js.values() for t in testes}
+                                   | {n for n in (git_change.changed_lines or {}) if re.search(r'\.(test|spec)\.[cm]?[jt]sx?$',n) and n.replace('\\','/').startswith(prefixos)})
+                feito_js=conferir_vitest(root,lambda destino:LocalGitAdapter(root).extrair_base(declared_base,destino),por_js,arquivos_js,test_command)
+            feitos=[f for f in (feito_py,feito_js) if f is not None]
+            feito={'base':feitos[0]['base'],'estados':{chave:estado for f in feitos for chave,estado in f['estados'].items()}} if feitos else None
+            if (not por_py or feito_py is not None) and (not por_js or feito_js is not None):
+                provados,ja_passavam,duvida=julgar({**por_py,**por_js},(feito or {}).get('estados',{}),nomes) if (por_py or por_js) else ([],[],[])
                 duvida+= [nomes.get(c,c) for c in sorted(inverificaveis|outro_runner)]
                 red={'base':(feito or {}).get('base') or declared_base or 'HEAD','provados':provados,'passaram_antes':ja_passavam,'nao_verificados':sorted(set(duvida))}
     # Cada teste que falhou: ja falhava com o codigo de antes da mudanca, ou foi a mudanca que o quebrou (so pytest, por ora).

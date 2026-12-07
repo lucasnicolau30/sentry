@@ -192,7 +192,7 @@ Dez regras, com severidade configurável por projeto.
 | `changed-code-uncovered`          | alta              | cobertura do código alterado é zero                         |
 | `scenario-without-test`           | crítica           | caso declarado sem teste associado                          |
 | `scenario-test-not-run`           | crítica           | o teste de um caso declarado não rodou ou foi pulado        |
-| `test-passed-before`              | crítica           | o teste de um caso novo ou alterado já passava antes        |
+| `test-passed-before`              | crítica           | o teste de um caso novo ou alterado já passava antes. Conferido para pytest e Vitest, contra a base numa pasta temporária (no Vitest, com o `node_modules` do projeto ligado); com outro runner fica "não verificado". Arquivo do Vitest que não carrega por motivo que não seja o import do próprio teste fica "não verificado", nunca vale como prova |
 | `error-path-without-test`         | alta              | `raise`/`throw` em linha alterada que nenhum teste executou |
 | `missing-equivalence-class`       | alta              | classe exigida pelo catálogo que nenhum caso cobre          |
 | `coverage-below-threshold`        | alta              | cobertura do código alterado abaixo do limiar declarado     |

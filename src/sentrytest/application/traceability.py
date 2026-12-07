@@ -43,6 +43,9 @@ _PHP = (re.compile(r"\bfunction\s+(test[A-Za-z0-9_]*)\s*\("),)
 _RUST = (re.compile(r"#\[(?:tokio::)?test\][^\n]*\n\s*(?:async\s+)?fn\s+([A-Za-z0-9_]+)\s*\("),)
 
 _PY_DEF = re.compile(r"^[ \t]*(?:async[ \t]+)?def[ \t]+(test\w*)")
+# O `it('titulo', ...)` / `test("titulo", ...)` de Vitest e Jest que o marcador precede.
+_JS_IT = re.compile(r"""^[ \t]*(?:it|test)(?:\.(?:only|skip|concurrent))?\(\s*(['"`])((?:\\.|(?!\1).)*)\1""")
+_JS_SUFFIXES = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
 
 TEST_DEFINITIONS = {
     ".py": _PY,
@@ -179,6 +182,13 @@ def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: t
                 if achada:
                     marked_tests.setdefault(_normalize(name), []).append(
                         {"path": relative, "function": achada.group(1), "line": text.count("\n", 0, match.start()) + 1})
+            elif path.suffix.lower() in _JS_SUFFIXES:
+                depois = text[match.end():].split("\n", 8)[1:8]
+                achada = next((_JS_IT.match(linha) for linha in depois if _JS_IT.match(linha)), None)
+                if achada:
+                    marked_tests.setdefault(_normalize(name), []).append(
+                        {"path": relative, "function": achada.group(2), "kind": "js",
+                         "line": text.count("\n", 0, match.start()) + 1})
             # A linha do marcador, para saber se foi esta mudanca que o escreveu.
             marker_lines.setdefault(_normalize(name), []).append(
                 (relative, text.count("\n", 0, match.start()) + 1))
