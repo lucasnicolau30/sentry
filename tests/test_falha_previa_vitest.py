@@ -154,3 +154,21 @@ def test_so_o_vitest_e_conferido_outro_runner_continua_nao_verificado():
     assert usa_vitest("npx jest --ci") is False
     assert usa_vitest("pytest") is False
     assert usa_vitest("") is False
+
+
+# cenario: arquivo de teste ilegível não derruba a conferência
+def test_arquivo_de_teste_ilegivel_nao_derruba_a_conferencia(tmp_path, monkeypatch):
+    projeto = _projeto(tmp_path)
+    marcados = _rastro(projeto)["marked_tests"]
+    por_caso = {"segundo caso": marcados["segundo caso"]}
+    relatorio = _junit('<testcase classname="src/a.test.tsx" name="src/a.test.tsx"><error message="Failed to resolve import &quot;./novo&quot;"/></testcase>')
+    original = Path.read_text
+
+    def le(self, *args, **kwargs):
+        if self.name == "a.test.tsx" and self.parent == projeto / "src":
+            raise PermissionError("sem acesso")
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", le)
+    feito = conferir_vitest(projeto, lambda destino: "HEAD", por_caso, [], "vitest run", executar=_executar_com(relatorio))
+    assert julgar(por_caso, feito["estados"], {"segundo caso": "Segundo caso"}) == ([], [], ["Segundo caso"])

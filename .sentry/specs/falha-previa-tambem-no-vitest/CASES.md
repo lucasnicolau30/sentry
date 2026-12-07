@@ -94,3 +94,14 @@ A prova de falha prévia (o teste novo tem de falhar com o código de antes da m
 - **Quando:** a falha prévia é decidida
 - **Então:** o teste em JavaScript consta como não verificado, como antes
 - **Comportamento:** preservado
+
+## Caso: arquivo de teste ilegível não derruba a conferência
+
+- **Requisito:** o que não dá para conferir consta como não verificado
+- **Camada:** backend
+- **Tipo:** unitário
+- **Prioridade:** média
+- **Dado:** um arquivo de teste que o Sentry não consegue ler e cujo relatório da base traz um erro de carga
+- **Quando:** a falha prévia é conferida
+- **Então:** a conferência termina e o caso consta como não verificado
+- **Comportamento:** preservado
