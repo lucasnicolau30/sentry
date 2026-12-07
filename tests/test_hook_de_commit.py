@@ -118,3 +118,38 @@ def test_o_script_do_hook_e_um_shell_valido(tmp_path, monkeypatch):
     monkeypatch.chdir(repo)
     main(["hook", "install"])
     assert subprocess.run(["sh", "-n", str(_hook(repo))]).returncode == 0
+
+
+# cenario: sem o git instalado o comando explica em vez de quebrar
+def test_sem_o_git_instalado_o_comando_explica(tmp_path, monkeypatch, capsys):
+    from sentrytest import hook
+
+    def sem_git(*args, **kwargs):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(hook.subprocess, "run", sem_git)
+    monkeypatch.chdir(tmp_path)
+    assert main(["hook", "install"]) == 3
+    assert "repositório Git" in capsys.readouterr().out
+    assert list(tmp_path.iterdir()) == []
+
+
+# cenario: pre-commit ilegível conta como hook de outra pessoa
+def test_pre_commit_ilegivel_conta_como_hook_de_outra_pessoa(tmp_path, monkeypatch):
+    from sentrytest import hook
+
+    repo = _repo(tmp_path)
+    _hook(repo).write_text("#!/bin/sh\necho meu hook\n", encoding="utf-8")
+    original = Path.read_text
+
+    def le(self, *args, **kwargs):
+        if self.name == "pre-commit":
+            raise PermissionError("sem acesso")
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", le)
+    monkeypatch.chdir(repo)
+    assert hook._e_do_sentry(_hook(repo)) is False
+    assert main(["hook", "install"]) == 3
+    monkeypatch.undo()
+    assert _hook(repo).read_text(encoding="utf-8") == "#!/bin/sh\necho meu hook\n"

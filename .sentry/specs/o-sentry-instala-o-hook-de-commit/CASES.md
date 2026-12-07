@@ -83,3 +83,25 @@ O Sentry não instala o hook de commit sozinho: sem ele nada obriga a rodar a an
 - **Dado:** um repositório sem `.github/workflows/sentry.yml`
 - **Quando:** o usuário roda `sentry hook install --ci` duas vezes
 - **Então:** o workflow é criado na primeira, roda `sentry review --spec all` e falha com código maior que 1; na segunda, o arquivo existente não muda
+
+## Caso: sem o git instalado o comando explica em vez de quebrar
+
+- **Requisito:** instalar o hook de commit com um comando
+- **Camada:** backend
+- **Tipo:** unitário
+- **Prioridade:** média
+- **Dado:** uma máquina em que o programa `git` não pode ser executado
+- **Quando:** o usuário roda `sentry hook install`
+- **Então:** nada é criado e o comando diz que a pasta não é um repositório Git, sem mostrar erro técnico
+- **Comportamento:** preservado
+
+## Caso: pre-commit ilegível conta como hook de outra pessoa
+
+- **Requisito:** não apagar hook de outra pessoa
+- **Camada:** backend
+- **Tipo:** unitário
+- **Prioridade:** média
+- **Dado:** um pre-commit que o Sentry não consegue ler
+- **Quando:** o usuário roda `sentry hook install` sem `--force`
+- **Então:** o arquivo não é tocado e o comando sai com código de infraestrutura
+- **Comportamento:** preservado
