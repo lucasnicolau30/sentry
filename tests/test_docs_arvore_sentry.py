@@ -72,7 +72,9 @@ def test_cada_item_diz_se_vai_para_o_git():
 
 
 def _ignoradas() -> list[str]:
-    return [e.removeprefix(".sentry/") for e in GITIGNORE_ENTRIES if e.startswith(".sentry/") and "*" not in e]
+    # `pasta/*` sem negacao no init ignora a pasta inteira, como `pasta/`
+    return [e.removeprefix(".sentry/").removesuffix("*") for e in GITIGNORE_ENTRIES
+            if e.startswith(".sentry/") and "*" not in e.removesuffix("/*")]
 
 
 # cenario: o que o init ignora aparece como so na maquina

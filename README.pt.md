@@ -284,7 +284,7 @@ matricula = ["vazio", "formato-invalido", "valida"]
 disabled = []
 ```
 
-`.sentry/` guarda specs, execuções, relatórios e o banco. Fica fora do Git, com uma exceção deliberada: o relatório atual, `.sentry/reports/latest-<data>.md`, é versionado, para o veredito aparecer no diff da PR sem que o revisor precise rodar o Sentry. O nome carrega a data e a hora da execução, e existe um só: o anterior sai quando uma execução nova grava.
+`.sentry/` guarda specs, execuções, relatórios e o banco. Fica fora do Git, inclusive o relatório atual, `.sentry/reports/latest-<data>.md`; o hook de commit também não o adiciona. Para versionar o relatório atual, escreva `!.sentry/reports/latest-*.md` no `.gitignore`: o `sentry init` mantém essa linha. O nome carrega a data e a hora da execução, e existe um só: o anterior sai quando uma execução nova grava.
 
 O histórico é mantido indefinidamente, e cresce a cada execução. Para podar:
 

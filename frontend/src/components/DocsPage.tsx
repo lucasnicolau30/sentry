@@ -988,7 +988,7 @@ function arvoreSentry(t: (pt: string, en: string) => string): LinhaArvore[] {
     { nome: t("cadastro-de-cliente", "customer-registration") + "/", nivel: 1 },
     { nome: "PROMPT.md", nivel: 2 },
     { nome: "CASES.md", nivel: 2 },
-    { nome: "reports/", nivel: 0, onde: "git", nota: t("só o latest-<data>.md; o resto fica só na máquina", "only latest-<date>.md; the rest stays local") },
+    { nome: "reports/", nivel: 0, onde: "local" },
     { nome: "latest-<data>.md", nivel: 1 },
     { nome: "slides/", nivel: 0, onde: "git" },
     { nome: t("cadastro-de-cliente", "customer-registration") + ".md", nivel: 1 },
@@ -1632,15 +1632,9 @@ function SetupContent({
               {lang === "pt" ? (
                 <>
                   A evidência gerada (execuções, banco e relatórios) fica fora
-                  do Git, com duas exceções deliberadas:{" "}
-                  <span className="text-[var(--text-h)]">
-                    .sentry/reports/latest-&lt;data&gt;.md
-                  </span>{" "}
-                  é versionado, para o veredito aparecer no diff sem que quem lê
-                  precise rodar o{" "}
-                  <span className="text-[var(--text-h)]">Sentry</span>, e{" "}
+                  do Git, com uma exceção deliberada:{" "}
                   <span className="text-[var(--text-h)]">.sentry/storage/</span>{" "}
-                  também, porque é ali que{" "}
+                  é versionado, porque é ali que{" "}
                   <span className="text-[var(--text-h)]">sentry archive</span>{" "}
                   versiona print, vídeo e veredito por módulo. As specs em{" "}
                   <span className="text-[var(--text-h)]">.sentry/specs/</span>{" "}
@@ -1663,15 +1657,9 @@ function SetupContent({
               ) : (
                 <>
                   Generated evidence (runs, database and reports) stays out of
-                  Git, with two deliberate exceptions:{" "}
-                  <span className="text-[var(--text-h)]">
-                    .sentry/reports/latest-&lt;date&gt;.md
-                  </span>{" "}
-                  is versioned, so the verdict shows up in the diff without the
-                  reader having to run{" "}
-                  <span className="text-[var(--text-h)]">Sentry</span>, and{" "}
+                  Git, with one deliberate exception:{" "}
                   <span className="text-[var(--text-h)]">.sentry/storage/</span>{" "}
-                  too, since that's where{" "}
+                  is versioned, since that's where{" "}
                   <span className="text-[var(--text-h)]">sentry archive</span>{" "}
                   versions screenshot, video and verdict per module. Specs in{" "}
                   <span className="text-[var(--text-h)]">.sentry/specs/</span>{" "}

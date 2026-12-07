@@ -46,8 +46,9 @@ def default_config(project_name: str) -> str:
 # Cada bloco vai para o .gitignore com o comentario que o explica, separado dos demais por uma
 # linha em branco; um bloco que ja esta la, todo ou em parte, so recebe as linhas que faltam.
 GITIGNORE_BLOCKS = (
-    ('# Estado local do Sentry: banco, execucoes e planos de teste; do relatorio, so o latest-*.md fica no Git',
-     ('.sentry/sentry.db', '.sentry/reports/*', '!.sentry/reports/latest-*.md',
+    ('# Estado local do Sentry: banco, execucoes, relatorios e planos de teste '
+     '(para versionar o relatorio atual, escreva !.sentry/reports/latest-*.md)',
+     ('.sentry/sentry.db', '.sentry/reports/*',
       '.sentry/runs/', '.sentry/test-plans/')),
     ('# Videos do promo e do training, e a pasta de trabalho do brag',
      ('.sentry/video/', 'brag-output/')),
@@ -134,7 +135,7 @@ def prepare_state(root: Path) -> list[str]:
 
 # Num projeto que nunca rodou o `init`, o estado local se protege sozinho, de dentro de `.sentry/`: a
 # analise nao mexe no .gitignore da raiz. O arquivo ignora a si mesmo, para nao aparecer no diff.
-LOCAL_STATE_GITIGNORE = ('.gitignore', 'sentry.db', 'runs/', 'test-plans/', 'reports/*', '!reports/latest-*.md')
+LOCAL_STATE_GITIGNORE = ('.gitignore', 'sentry.db', 'runs/', 'test-plans/', 'reports/')
 
 def protect_local_state(root: Path) -> None:
     raiz=root/'.gitignore'

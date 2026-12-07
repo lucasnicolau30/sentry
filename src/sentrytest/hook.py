@@ -26,9 +26,7 @@ if [ "$status" -gt 1 ]; then
     echo "Rode \\`sentry report\\` para ver os achados, ou \\`git commit --no-verify\\` para pular o gate."
     exit 1
 fi
-# O relatorio atual (latest-<data>.md) muda de nome a cada execucao: sem este passo o commit levaria so a remocao
-# do antigo. Os relatorios por UUID continuam ignorados pelo .gitignore.
-git add -A -- .sentry/reports 2>/dev/null || true
+# O hook so' julga: nao adiciona nada ao commit. O relatorio e' evidencia local e fica no .gitignore.
 exit 0
 """
 

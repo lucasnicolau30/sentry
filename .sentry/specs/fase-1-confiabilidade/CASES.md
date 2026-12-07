@@ -58,6 +58,7 @@ em vez de exibir como veredito corrente.
 - **Camada:** backend
 - **Tipo:** unitário
 - **Prioridade:** alta
+- **Comportamento:** preservado
 - **Classe:** entrada_gitignore/valido
 - **Dado:** um `.gitignore` com todas as entradas que o `init` escreve, inclusive
   `.sentry/specs/`

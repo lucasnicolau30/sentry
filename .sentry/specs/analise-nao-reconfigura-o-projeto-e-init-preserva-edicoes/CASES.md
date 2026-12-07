@@ -41,7 +41,7 @@ da um expmplo pratico aq e parte pra correção (o run nao deve rodar o init esc
 - **Classe:** arquivos_do_projeto/ausentes
 - **Dado:** um repositório que nunca rodou `sentry init`
 - **Quando:** a análise roda
-- **Então:** o Git ignora o banco, as execuções e os relatórios por identificador, e continua vendo o `latest-*.md`
+- **Então:** o Git ignora o banco, as execuções e os relatórios, inclusive o `latest-*.md`
 - **Entrada:** `arquivos_do_projeto = (nenhum)`
 
 ## Caso: init preserva o arquivo editado e avisa

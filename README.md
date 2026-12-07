@@ -286,7 +286,7 @@ matricula = ["empty", "invalid-format", "valid"]
 disabled = []
 ```
 
-`.sentry/` holds specs, runs, reports and the database. It stays out of Git, with one deliberate exception: the current report, `.sentry/reports/latest-<date>.md`, is versioned, so the verdict shows up in the PR diff without the reviewer having to run Sentry. The name carries the date and time of the run, and there is only ever one: the previous one is replaced when a new run writes.
+`.sentry/` holds specs, runs, reports and the database. It stays out of Git, including the current report, `.sentry/reports/latest-<date>.md`; the commit hook doesn't add it either. To version the current report, write `!.sentry/reports/latest-*.md` in `.gitignore`: `sentry init` keeps that line. The name carries the date and time of the run, and there is only ever one: the previous one is replaced when a new run writes.
 
 History is kept indefinitely, and grows with every run. To prune it:
 

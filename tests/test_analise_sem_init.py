@@ -83,9 +83,8 @@ def test_analise_em_projeto_sem_init_nao_cria_arquivos_de_configuracao(repo):
 # cenario: estado local de projeto sem init fica fora do git
 def test_estado_local_de_projeto_sem_init_fica_fora_do_git(repo):
     analyze(repo, run_tests=False)
-    for caminho in (".sentry/sentry.db", ".sentry/runs/x.json", ".sentry/reports/abc.json"):
+    for caminho in (".sentry/sentry.db", ".sentry/runs/x.json", ".sentry/reports/abc.json", ".sentry/reports/latest-20260101-000000.md"):
         assert ignorado(repo, caminho), caminho
-    assert not ignorado(repo, ".sentry/reports/latest-20260101-000000.md")
     assert git(repo, "status", "--porcelain", "--untracked-files=all").stdout.strip() == ""
 
 

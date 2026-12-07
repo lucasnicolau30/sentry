@@ -24,7 +24,7 @@ nos dois lados (neste repositório também) e que o pool `.sentry/media/` deixa 
 - **Classe:** gitignore/valido
 - **Dado:** um projeto sem `.gitignore`
 - **Quando:** o usuário roda `sentry init`
-- **Então:** o `.gitignore` criado ignora `brag-output/` e `.sentry/video/`, não ignora `.sentry/media/`, e continua sem ignorar `.sentry/specs/` nem o relatório atual
+- **Então:** o `.gitignore` criado ignora `brag-output/` e `.sentry/video/`, não ignora `.sentry/media/`, continua sem ignorar `.sentry/specs/`, e ignora os relatórios
 - **Entrada:** `gitignore = sem arquivo`
 
 ## Caso: gitignore existente ganha a linha sem duplicar e sem perder as do usuario
