@@ -107,6 +107,10 @@ def build_test_cases(
         status = _status(related, tests_ran, suite_failed_for_case)
         # Com o resultado do proprio teste no relatorio, a falha de outro arquivo nao respinga neste caso.
         proprio = e2e_results.get(_normalize(case.name)) if usa_e2e and related and tests_ran else None
+        # So' o resultado da suite de navegador ([e2e]) autoriza dizer "e2e": teste de componente (jsdom) tambem
+        # e' camada frontend, mas nao abriu navegador nenhum.
+        if proprio:
+            evidences.append(Evidence(source="navegador", summary="rodou na suíte de navegador ([e2e])"))
         # Teste que nao rodou nao prova o caso: `coberto` seria afirmar uma execucao que nao houve. Pode ser o
         # runner que pulou o teste (`skipped_cases`) ou o Sentry que decidiu nao roda-lo (`de_proposito`).
         if tests_ran and related and (_normalize(case.name) in skipped_cases or (

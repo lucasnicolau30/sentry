@@ -109,9 +109,19 @@ def _interface(test_cases, no_intent: bool = False) -> dict:
     # cobertura nenhum para nao fingir uma medida que o produto nao faz.
     relevant = [case for case in test_cases
                 if case.layer == Layer.FRONTEND or case.test_type == TestType.E2E]
-    covered = sum(1 for case in relevant if case.status == TestStatus.COVERED)
-    return _from_counts(covered, len(relevant),
-                        f"{covered}/{len(relevant)} casos de interface com evidência de execução e2e",
+    cobertos = [case for case in relevant if case.status == TestStatus.COVERED]
+    covered = len(cobertos)
+    # "e2e" so' para o caso que rodou na suite de navegador; o resto, mesmo de camada frontend, e' teste de componente.
+    no_navegador = sum(1 for case in cobertos if any(item.source in ("navegador", "playwright") for item in case.evidences))
+    sem_navegador = covered - no_navegador
+    if sem_navegador == 0:
+        texto = f"{covered}/{len(relevant)} casos de interface com evidência de execução e2e"
+    elif no_navegador == 0:
+        texto = f"{covered}/{len(relevant)} casos de interface cobertos por teste de componente, sem navegador"
+    else:
+        texto = (f"{covered}/{len(relevant)} casos de interface cobertos: {no_navegador} com evidência de navegador (e2e) "
+                 f"e {sem_navegador} por teste de componente, sem navegador")
+    return _from_counts(covered, len(relevant), texto,
                         "nenhum CASES.md nesta análise" if no_intent else "nenhum caso de camada frontend declarado",
                         no_intent)
 
