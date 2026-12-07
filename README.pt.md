@@ -304,7 +304,7 @@ A **verificação** depende do formato de intercâmbio que sua suíte exporta, n
 | Capacidade                 | Suporte                                                                                                                                       |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Execução da suíte          | qualquer comando que exporte **JUnit XML** — pytest, Jest, Vitest, `go test` (gotestsum), Surefire, `dotnet test`, RSpec, PHPUnit             |
-| Cobertura                  | **lcov** (nyc, c8, Jest, simplecov), **Cobertura XML** (JaCoCo, coverlet), **coverage.py** (JSON) — detectados pelo conteúdo                  |
+| Cobertura                  | **lcov** (nyc, c8, Jest, simplecov), **Cobertura XML** (JaCoCo, coverlet), **coverage.py** (JSON) — detectados pelo conteúdo. No lcov, a linha com um ramo (`BRDA`) nunca percorrido não conta como executada na cobertura alterada, nos caminhos de erro e nas lacunas; os percentuais global e por arquivo continuam por linha |
 | Rastreabilidade caso↔teste | `.py`, `.js`/`.jsx`/`.ts`/`.tsx`, `.go`, `.java`/`.kt`, `.cs`, `.rb`, `.php`, `.rs` — e o marcador `cenario:` funciona em qualquer comentário |
 | Caminhos de erro           | por AST em Python; por padrão sintático (`throw`, `catch`, `panic`, `rescue`, `panic!`) nas demais                                            |
 | Análise de impacto         | 12 extensões de código-fonte                                                                                                                  |

@@ -306,7 +306,7 @@ Specs are never removed: they're declared intent, not generated evidence.
 | Capability             | Support                                                                                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Suite execution        | any command that exports **JUnit XML** — pytest, Jest, Vitest, `go test` (gotestsum), Surefire, `dotnet test`, RSpec, PHPUnit         |
-| Coverage               | **lcov** (nyc, c8, Jest, simplecov), **Cobertura XML** (JaCoCo, coverlet), **coverage.py** (JSON) — detected by content               |
+| Coverage               | **lcov** (nyc, c8, Jest, simplecov), **Cobertura XML** (JaCoCo, coverlet), **coverage.py** (JSON) — detected by content. In lcov, a line with a branch (`BRDA`) that was never taken does not count as executed in the changed coverage, the error paths and the gaps; the global and per-file percentages stay per line |
 | Case↔test traceability | `.py`, `.js`/`.jsx`/`.ts`/`.tsx`, `.go`, `.java`/`.kt`, `.cs`, `.rb`, `.php`, `.rs` — and the `scenario:` marker works in any comment |
 | Error paths            | via AST in Python; via syntactic pattern (`throw`, `catch`, `panic`, `rescue`, `panic!`) in the rest                                  |
 | Impact analysis        | 12 source-code extensions                                                                                                             |

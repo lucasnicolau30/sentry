@@ -587,14 +587,21 @@ def _relative(filename: str, root: Path | None) -> str:
 
 
 def _from_line_hits(instrumented: dict[str, set[int]], hit: dict[str, set[int]],
-                    global_percent: float | None = None) -> CoverageData:
-    """Monta o CoverageData a partir de linha->executou, comum a lcov e cobertura."""
+                    global_percent: float | None = None,
+                    missed_branches: dict[str, set[int]] | None = None) -> CoverageData:
+    """Monta o CoverageData a partir de linha->executou, comum a lcov e cobertura.
+
+    `missed_branches` sao as linhas que tem ramo nunca percorrido (lcov BRDA). A cobertura global e a do arquivo
+    continuam por linha; so' `executed_lines`, que alimenta a cobertura alterada, os caminhos de erro e as lacunas,
+    tira dali a linha com ramo perdido. Num arquivo de linhas enormes (o JSX de um painel inteiro numa linha), a linha
+    roda quando o painel e' desenhado mesmo que o clique do botao nunca rode.
+    """
     files: dict[str, float | None] = {}
     executed: dict[str, tuple[int, ...]] = {}
     measured: dict[str, tuple[int, ...]] = {}
     for filename, lines in instrumented.items():
         covered = hit.get(filename, set())
-        executed[filename] = tuple(sorted(covered))
+        executed[filename] = tuple(sorted(covered - (missed_branches or {}).get(filename, set())))
         # Em lcov e cobertura, linha instrumentada ja e' exatamente "o que a
         # ferramenta mediu": os formatos so descrevem statement.
         measured[filename] = tuple(sorted(lines))
@@ -631,6 +638,7 @@ def _parse_lcov(text: str, root: Path | None) -> CoverageData:
     mesclados repetem o mesmo DA e a contagem sairia inflada."""
     instrumented: dict[str, set[int]] = {}
     hit: dict[str, set[int]] = {}
+    missed_branches: dict[str, set[int]] = {}
     current: str | None = None
     for raw in text.splitlines():
         line = raw.strip()
@@ -639,6 +647,11 @@ def _parse_lcov(text: str, root: Path | None) -> CoverageData:
             instrumented.setdefault(current, set())
         elif line == "end_of_record":
             current = None
+        elif line.startswith("BRDA:") and current is not None:
+            # BRDA:<linha>,<bloco>,<ramo>,<execucoes>; `-` e' ramo que nem chegou a ser avaliado.
+            parts = line[5:].split(",")
+            if len(parts) == 4 and parts[3].strip() in ("0", "-"):
+                missed_branches.setdefault(current, set()).add(int(parts[0]))
         elif line.startswith("DA:") and current is not None:
             parts = line[3:].split(",")
             if len(parts) < 2:
@@ -649,7 +662,7 @@ def _parse_lcov(text: str, root: Path | None) -> CoverageData:
                 hit.setdefault(current, set()).add(number)
     if not instrumented:
         raise ValueError("nenhum registro SF:/DA: encontrado no relatorio lcov")
-    return _from_line_hits(instrumented, hit)
+    return _from_line_hits(instrumented, hit, missed_branches=missed_branches)
 
 
 def _parse_cobertura(text: str, root: Path | None) -> CoverageData:
