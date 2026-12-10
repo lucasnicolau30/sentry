@@ -46,6 +46,7 @@ _PY_DEF = re.compile(r"^[ \t]*(?:async[ \t]+)?def[ \t]+(test\w*)")
 # O `it('titulo', ...)` / `test("titulo", ...)` de Vitest e Jest que o marcador precede.
 _JS_IT = re.compile(r"""^[ \t]*(?:it|test)(?:\.(?:only|skip|concurrent))?\(\s*(['"`])((?:\\.|(?!\1).)*)\1""")
 _JS_SUFFIXES = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+_JAVA_METHOD = re.compile(r"^\s*(?:public\s+|protected\s+|private\s+)?(?:static\s+)?(?:final\s+)?void\s+(\w+)\s*\(")
 
 TEST_DEFINITIONS = {
     ".py": _PY,
@@ -182,6 +183,14 @@ def build_traceability(specs: tuple[SpecScenario, ...], root: Path, behaviors: t
                 if achada:
                     marked_tests.setdefault(_normalize(name), []).append(
                         {"path": relative, "function": achada.group(1), "line": text.count("\n", 0, match.start()) + 1})
+            elif path.suffix.lower() == ".java":
+                # o método de teste que o marcador precede (a anotação @Test fica no meio)
+                depois = text[match.end():].split("\n", 8)[1:8]
+                achada = next((_JAVA_METHOD.match(linha) for linha in depois if _JAVA_METHOD.match(linha)), None)
+                if achada:
+                    marked_tests.setdefault(_normalize(name), []).append(
+                        {"path": relative, "function": achada.group(1), "kind": "java",
+                         "line": text.count("\n", 0, match.start()) + 1})
             elif path.suffix.lower() in _JS_SUFFIXES:
                 depois = text[match.end():].split("\n", 8)[1:8]
                 achada = next((_JS_IT.match(linha) for linha in depois if _JS_IT.match(linha)), None)

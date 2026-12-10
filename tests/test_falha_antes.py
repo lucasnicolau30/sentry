@@ -157,7 +157,15 @@ def test_teste_ilegivel_ou_dentro_de_classe_nao_derruba(tmp_path: Path):
     marcados = {"caso a": [{"path": "tests/test_a.py", "function": "test_m", "line": 1}],
                 "caso b": [{"path": "tests/nao_existe.py", "function": "test_b", "line": 1}]}
     por_caso, inverificaveis = testes_tocados(tmp_path, marcados, {"tests/test_a.py": (1, 2), "tests/nao_existe.py": (1,)}, set())
-    assert por_caso == {} and inverificaveis == {"caso a"}
+    assert por_caso == {"caso a": [{**marcados["caso a"][0], "classe": "T"}]} and inverificaveis == set()
+
+
+def test_funcao_aninhada_continua_sem_como_rodar_so_ela(tmp_path: Path):
+    from sentrytest.application.falha_antes import testes_tocados
+    _escrever(tmp_path, "tests/test_a.py", "def test_fora():\n    def test_dentro():\n        pass\n")
+    marcados = {"caso": [{"path": "tests/test_a.py", "function": "test_dentro", "line": 1}]}
+    por_caso, inverificaveis = testes_tocados(tmp_path, marcados, {"tests/test_a.py": (1, 2, 3)}, set())
+    assert por_caso == {} and inverificaveis == {"caso"}
 
 
 def test_relatorio_da_base_ilegivel_deixa_os_testes_sem_veredito(tmp_path: Path):

@@ -42,17 +42,3 @@ def format_instant(value, fallback: str = "indisponível") -> str:
         return str(value)
     local = moment.astimezone()
     return f"{local:%d/%m/%Y %H:%M:%S} {_offset_label(local)}"
-
-
-def report_slug(value) -> str | None:
-    """ISO armazenado -> `20260922-103045`, o id que nomeia o relatório.
-
-    Mesma conversão para horário local do `format_instant`: o nome do arquivo e o
-    instante impresso dentro dele precisam falar do mesmo relógio.
-    """
-    if not value:
-        return None
-    moment = _parse(value) if isinstance(value, str) else None
-    if moment is None:
-        return None
-    return f"{moment.astimezone():%Y%m%d-%H%M%S}"

@@ -24,8 +24,8 @@ def default_config(project_name: str) -> str:
 # As unicas linhas que o `init` escreve no .gitignore do projeto. Nomeadas aqui
 # porque quem monta o diff precisa delas: uma alteracao composta so por estas
 # linhas e' do Sentry, e nao mudanca do usuario a revisar.
-# reports/* fica fora exceto o relatorio atual (latest-<data>.md), que fica
-# rastreavel para aparecer no diff sem precisar rodar o Sentry. Git nao reinclui
+# reports/* fica fora exceto o relatorio da task (latest-<task>.md), que sobe no push
+# para o time rastrear o resultado de cada task. Git nao reinclui
 # arquivo dentro de diretorio excluido, por isso o padrao e ".../*" (conteudo)
 # em vez de ".../" (o diretorio inteiro) antes da negacao.
 #
@@ -45,10 +45,13 @@ def default_config(project_name: str) -> str:
 # `!.sentry/manual/secoes/` e o init respeita, como com os videos.
 # Cada bloco vai para o .gitignore com o comentario que o explica, separado dos demais por uma
 # linha em branco; um bloco que ja esta la, todo ou em parte, so recebe as linhas que faltam.
+# `latest-*.md` volta ao Git para o relatorio da task; o `latest.md` de run/status/watch/archive nao casa
+# (falta o hifen), e' local e continua ignorado. A ordem importa: a ultima regra que casa vence.
 GITIGNORE_BLOCKS = (
-    ('# Estado local do Sentry: banco, execucoes, relatorios e planos de teste '
-     '(para versionar o relatorio atual, escreva !.sentry/reports/latest-*.md)',
+    ('# Estado local do Sentry: banco, execucoes, relatorio local e planos de teste '
+     '(o relatorio de cada task, .sentry/reports/latest-<task>.md, sobe no push)',
      ('.sentry/sentry.db', '.sentry/reports/*',
+      '!.sentry/reports/latest-*.md',
       '.sentry/runs/', '.sentry/test-plans/')),
     ('# Videos do promo e do training, e a pasta de trabalho do brag',
      ('.sentry/video/', 'brag-output/')),
@@ -135,7 +138,7 @@ def prepare_state(root: Path) -> list[str]:
 
 # Num projeto que nunca rodou o `init`, o estado local se protege sozinho, de dentro de `.sentry/`: a
 # analise nao mexe no .gitignore da raiz. O arquivo ignora a si mesmo, para nao aparecer no diff.
-LOCAL_STATE_GITIGNORE = ('.gitignore', 'sentry.db', 'runs/', 'test-plans/', 'reports/')
+LOCAL_STATE_GITIGNORE = ('.gitignore', 'sentry.db', 'runs/', 'test-plans/', 'reports/*', '!reports/latest-*.md')
 
 def protect_local_state(root: Path) -> None:
     raiz=root/'.gitignore'

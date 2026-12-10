@@ -45,6 +45,13 @@ class LocalGitAdapter:
         clean = status.returncode == 0 and not status.stdout.strip()
         return branch.stdout.strip(), clean
 
+    def branch_name(self) -> str | None:
+        """O nome da branch, ou None em HEAD solto e fora de repositório. Ao contrário de `branch()`, funciona
+        numa branch ainda sem commit, que é onde `sentry review` pode ser rodado pela primeira vez."""
+        result = self._run("symbolic-ref", "--short", "-q", "HEAD")
+        name = result.stdout.strip() if result.returncode == 0 else ""
+        return name or None
+
     def branch(self) -> str | None:
         """O nome da branch trabalhada, para o relatorio ligar a cobertura a uma
         task. Em HEAD destacado (comum em CI) o Git devolve a palavra `HEAD`, que

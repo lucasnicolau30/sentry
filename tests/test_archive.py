@@ -208,7 +208,7 @@ def test_rearquivar_a_mesma_versao_sobrescreve_a_pasta(tmp_path: Path):
 
 # cenario: clear poda execucoes e relatorios e preserva o arquivado e os videos
 def test_clear_poda_execucoes_e_relatorios_e_preserva_o_arquivado_e_os_videos(tmp_path: Path):
-    relatorio = tmp_path / '.sentry' / 'reports' / 'latest-20260101-100000.md'
+    relatorio = tmp_path / '.sentry' / 'reports' / 'latest.md'
     relatorio.parent.mkdir(parents=True, exist_ok=True)
     relatorio.write_text('# relatorio', encoding='utf-8')
     video = tmp_path / '.sentry' / 'video' / 'promo-pt.mp4'

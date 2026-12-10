@@ -133,7 +133,7 @@ def destinos_dos_links(leitor) -> list[int]:
     """A página (1-based) para onde cada link interno do PDF aponta, na ordem do documento."""
     paginas = [pagina.indirect_reference for pagina in leitor.pages]
     return [paginas.index(anotacao.get_object()["/Dest"][0]) + 1
-            for pagina in leitor.pages for anotacao in pagina.get("/Annots", []) if "/Dest" in anotacao.get_object()]
+            for pagina in leitor.pages for anotacao in pagina.get("/Annots", []) if not isinstance(anotacao.get_object().get("/Dest", ""), str)]
 
 
 def manual_do(ambiente, nome="manual-pt.pdf") -> Path:
@@ -141,7 +141,7 @@ def manual_do(ambiente, nome="manual-pt.pdf") -> Path:
 
 
 def secao_do(ambiente, modulo="cadastro") -> Path:
-    return ambiente["projeto"] / ".sentry" / "manual" / "secoes" / f"{modulo}.md"
+    return ambiente["projeto"] / ".sentry" / "manual" / "secoes" / "pt" / f"{modulo}.md"
 
 
 # cenario: manual de roteiro valido e gravado em pdf
@@ -150,7 +150,7 @@ def test_manual_de_roteiro_valido_e_gravado_em_pdf(ambiente, capsys):
     saida = capsys.readouterr().out
     assert codigo == cli.EXIT_OK
     assert manual_do(ambiente).read_bytes().startswith(b"%PDF")
-    assert "seção cadastro criada em .sentry/manual/secoes/cadastro.md" in saida
+    assert "seção cadastro criada em .sentry/manual/secoes/pt/cadastro.md" in saida
     assert ".sentry/manual/manual-pt.pdf" in saida
 
 
@@ -215,7 +215,7 @@ def test_manual_sem_modulo_atualiza_todas_as_secoes(ambiente, capsys):
 # cenario: secao so de texto convive com as secoes de roteiro
 def test_secao_so_de_texto_convive_com_as_secoes_de_roteiro(ambiente, capsys):
     cli.main(["manual", "cadastro"])
-    texto = ambiente["projeto"] / ".sentry" / "manual" / "secoes" / "comandos.md"
+    texto = ambiente["projeto"] / ".sentry" / "manual" / "secoes" / "pt" / "comandos.md"
     texto.write_text("---\nmodulo: comandos\nordem: 2\n---\n# Os comandos\n\nUse **sentry init --install** para começar.\n\n"
                      "> [!INFO] Sem roteiro\n> Esta seção não tem passos.\n", encoding="utf-8")
     antes = texto.read_text(encoding="utf-8")
@@ -264,8 +264,8 @@ def test_secoes_saem_na_ordem_declarada(ambiente):
     assert pdf.index("Título B") < pdf.index("Título A") < pdf.index("Título C")
 
 
-# cenario: sumario lista as secoes com a pagina sem pintar link na linha
-def test_sumario_lista_as_secoes_com_a_pagina_sem_pintar_link_na_linha(tmp_path):
+# cenario: sumario lista as secoes com a pagina e o nome de cada uma e um link
+def test_sumario_lista_as_secoes_com_a_pagina_e_o_nome_de_cada_uma_e_um_link(tmp_path):
     comprido = "Uma seção com um título tão comprido que não cabe numa linha do sumário e precisa ser cortado"
     secoes = [secao(1, "Primeira"), secao(2, "Segunda", [("passos", passos_longos(12))]), secao(3, "Terceira"),
               secao(4, comprido)]
@@ -277,8 +277,12 @@ def test_sumario_lista_as_secoes_com_a_pagina_sem_pintar_link_na_linha(tmp_path)
         assert re.search(rf"\n{n}\. {nome} [. ]+ {paginas[n]}\n", primeira)          # o número impresso é a página real
     assert "Uma seção com um título tão comprido" in primeira and "..." in primeira        # o título longo é cortado
     assert paginas[3] > paginas[2] > paginas[1] > 1 and paginas[3] - paginas[2] >= 1    # cada seção em página nova
-    # o leitor de PDF pinta a área de todo link ao passar o mouse: na capa não há nenhum, e o único de cada
-    # página é o "Voltar ao sumário" do rodapé, que leva à capa
+    # o nome de cada seção na capa é um link para ela; o leitor de PDF pinta só a área do nome, não a linha
+    # toda. Nas outras páginas, o único link é o "Voltar ao sumário" do rodapé, que leva à capa
+    capa = [a.get_object() for a in leitor.pages[0].get("/Annots", [])]
+    assert sorted(a["/Dest"] for a in capa) == ["modulo1", "modulo2", "modulo3", "modulo4"]
+    primeira_secao = next(a for a in capa if a["/Dest"] == "modulo1")
+    assert primeira_secao["/Rect"][2] - primeira_secao["/Rect"][0] < 100           # cobre o título, não a linha
     assert destinos_dos_links(leitor) == [1] * (len(leitor.pages) - 1)
 
 
@@ -330,6 +334,82 @@ def test_introducao_e_negrito_aparecem_na_secao(tmp_path):
     assert "/Helvetica-Bold" in fontes
 
 
+# cenario: link para outra secao leva a pagina dela
+def test_link_para_outra_secao_leva_a_pagina_dela(tmp_path):
+    secoes = [secao(1, "Primeira", [("paragrafo", "Veja a seção [Segunda](#modulo2).")]), secao(2, "Segunda")]
+    leitor = pdf_de(tmp_path, secoes)
+    paginas = manual._montar(manual.conteudo(secoes, "pt", Identidade(nome="Loja")), {})[1]
+    destinos = [anotacao.get_object()["/Dest"] for pagina in leitor.pages[1:] for anotacao in pagina.get("/Annots", [])
+                if isinstance(anotacao.get_object().get("/Dest"), str)]
+    assert destinos == ["modulo2"]
+    assert leitor.get_destination_page_number(leitor.named_destinations["modulo2"]) + 1 == paginas[2]
+    assert "Veja a seção Segunda." in texto_de(leitor).replace("\n", " ")
+
+
+# cenario: link para secao que nao existe e recusado
+def test_link_para_secao_que_nao_existe_e_recusado():
+    secoes = [secao(1, "Primeira", [("paragrafo", "Veja [x](#nao-existe) e [y](#modulo1)."),
+                                   ("aviso", "info", "T", "Outro [z](#sumiu)."), ("cartoes", [("A", "[w](#alvo-w)")])])]
+    assert manual_md.ligacoes_quebradas(secoes) == [
+        ("modulo1", "nao-existe"), ("modulo1", "sumiu"), ("modulo1", "alvo-w")]
+
+
+# cenario: link para secao que nao existe e recusado
+def test_comando_manual_recusa_link_para_secao_que_nao_existe(ambiente, capsys):
+    cli.main(["manual", "cadastro"])
+    arquivo = secao_do(ambiente)
+    arquivo.write_text(arquivo.read_text(encoding="utf-8") + "\nVeja [o login](#login).\n", encoding="utf-8")
+    manual_do(ambiente).unlink()
+    codigo = cli.main(["manual"])
+    saida = capsys.readouterr()
+    erro = saida.out + saida.err
+    assert codigo == cli.EXIT_INFRA
+    assert 'a seção cadastro liga para "#login", que não é uma seção do manual' in erro
+    assert not manual_do(ambiente).exists()
+
+
+# cenario: todo texto sublinhado do manual tem a mesma cor
+def test_todo_texto_sublinhado_do_manual_tem_a_mesma_cor(tmp_path):
+    secoes = [secao(1, "Primeira", [("paragrafo", "Veja [Segunda](#modulo2).")]), secao(2, "Segunda")]
+    dados = manual.conteudo(secoes, "pt", Identidade(nome="Loja", cor=VERDE))
+    pdf = manual._montar(dados, {})[0]
+    verde = manual.cor_legivel(VERDE)
+    assert pdf.MARKDOWN_LINK_UNDERLINE is True and pdf.MARKDOWN_LINK_COLOR == verde    # links do texto
+    capa = manual.montar_pdf(dados, tmp_path / "capa.pdf")
+    from pypdf import PdfReader
+    conteudo = PdfReader(str(capa)).pages[0].get_contents().get_data().decode("latin-1")
+    cor = " ".join(f"{canal / 255:.4f}".rstrip("0").rstrip(".") for canal in verde) + " rg"
+    for titulo in ("Primeira", "Segunda"):                # o nome de cada seção no sumário: a cor dos links
+        antes = re.sub(r"\bq\b.*?\bQ\b", "", conteudo[:conteudo.index(f"({titulo})")], flags=re.S)       # o que está entre q e Q não vale depois
+        assert re.findall(r"([\d. ]+ rg)", antes)[-1].strip() == cor
+
+
+# cenario: manual em outro idioma le as secoes traduzidas e cai no portugues quando falta
+def test_manual_em_outro_idioma_le_as_secoes_traduzidas_e_cai_no_portugues_quando_falta(tmp_path):
+    pasta = tmp_path / ".sentry" / "manual" / "secoes"
+    (pasta / "pt").mkdir(parents=True)
+    (pasta / "en").mkdir()
+    for modulo, ordem, titulo in (("a", 1, "Primeira"), ("b", 2, "Segunda")):
+        (pasta / "pt" / f"{modulo}.md").write_text(f"---\nmodulo: {modulo}\nordem: {ordem}\n---\n# {titulo}\n\nTexto.\n", encoding="utf-8")
+    (pasta / "en" / "a.md").write_text("---\nmodulo: a\n---\n# First\n\nText.\n", encoding="utf-8")
+    (pasta / "en" / "c.md").write_text("---\nmodulo: c\n---\n# Third\n\nText.\n", encoding="utf-8")
+    assert [s.titulo for s in manual_md.listar_secoes(tmp_path)] == ["Primeira", "Segunda"]
+    em_ingles = manual_md.listar_secoes(tmp_path, "en")
+    assert [(s.modulo, s.titulo, s.ordem) for s in em_ingles] == [("a", "First", 1), ("b", "Segunda", 2)]
+
+
+# cenario: secoes deixadas direto em secoes vao para a pasta pt
+def test_secoes_deixadas_direto_em_secoes_vao_para_a_pasta_pt(tmp_path):
+    pasta = tmp_path / ".sentry" / "manual" / "secoes"
+    (pasta / "pt").mkdir(parents=True)
+    (pasta / "a.md").write_text("---\nmodulo: a\n---\n# Antiga\n", encoding="utf-8")
+    (pasta / "b.md").write_text("---\nmodulo: b\n---\n# Antiga b\n", encoding="utf-8")
+    (pasta / "pt" / "b.md").write_text("---\nmodulo: b\n---\n# Nova b\n", encoding="utf-8")
+    assert sorted(s.titulo for s in manual_md.listar_secoes(tmp_path)) == ["Antiga", "Nova b"]
+    assert (pasta / "pt" / "a.md").is_file() and not (pasta / "a.md").exists()
+    assert (pasta / "b.md").is_file()                 # o que já existe em pt/ não é sobrescrito
+
+
 # cenario: aviso tem icone e cor do tipo
 def test_aviso_tem_icone_e_cor_do_tipo(tmp_path):
     for tipo in ("info", "sucesso", "atencao"):
@@ -370,7 +450,7 @@ def test_markdown_invalido_e_recusado_dizendo_o_arquivo_e_a_linha(ambiente, caps
         arquivo.write_text(texto, encoding="utf-8")
         assert cli.main(["manual"]) == cli.EXIT_INFRA, nome
         saida = capsys.readouterr().out
-        assert "secoes/cadastro.md" in saida and all(trecho in saida for trecho in esperado), (nome, saida)
+        assert "secoes/pt/cadastro.md" in saida and all(trecho in saida for trecho in esperado), (nome, saida)
 
 
 # cenario: manual sem secoes pede a primeira
@@ -776,3 +856,21 @@ def test_leitura_com_app_inalcancavel_diz_para_subir_o_app(monkeypatch):
 def test_app_sem_nome_na_pagina_cai_no_host_da_base(monkeypatch):
     playwright_falso(monkeypatch, PaginaFalsa())
     assert manual.ler_identidade(ROTEIRO) == Identidade(nome="127.0.0.1", cor=manual.COR_PADRAO, logo=None)
+
+
+# cenario: texto corrido do manual sai justificado
+def test_texto_corrido_sai_justificado_e_o_titulo_nao(tmp_path):
+    longo = "O Sentry mede as linhas que você alterou e não a média do projeto, e por isso um erro que nenhum teste provocou aparece como lacuna. " * 3
+    blocos = [("paragrafo", longo), ("aviso", "info", "Aviso", longo), ("cartoes", [("Cartão", longo)])]
+    leitor = pdf_de(tmp_path, [secao(1, "Titulo curto", blocos)])
+    conteudo = " ".join(pagina.get_contents().get_data().decode("latin-1") for pagina in leitor.pages)
+    espacos = [float(v) for v in re.findall(r"(-?[\d.]+) Tw", conteudo)]
+    assert sum(1 for v in espacos if v > 0) >= 6          # as linhas cheias do parágrafo, do aviso e do cartão ganham espaço entre as palavras
+
+
+def test_texto_alinhado_a_esquerda_nao_tem_espaco_extra_entre_palavras(tmp_path, monkeypatch):
+    monkeypatch.setattr(manual, "ALINHAMENTO_DO_TEXTO", "L")
+    longo = "O Sentry mede as linhas que você alterou e não a média do projeto, e por isso um erro que nenhum teste provocou aparece como lacuna. " * 3
+    leitor = pdf_de(tmp_path, [secao(1, "Titulo curto", [("paragrafo", longo)])])
+    conteudo = " ".join(pagina.get_contents().get_data().decode("latin-1") for pagina in leitor.pages)
+    assert not [v for v in re.findall(r"(-?[\d.]+) Tw", conteudo) if float(v) > 0]

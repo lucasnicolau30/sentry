@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
+from ..domain.models import TestStatus
 from ..ports.inputs import GitChange, TestExecution
 from .traceability import DEFAULT_TEST_PATHS, collect_test_files
 
@@ -186,9 +187,15 @@ def cached_execution(payload: dict) -> TestExecution:
     vez de depender de um caminho paralelo de avaliação.
     """
     execution = _configuration(payload).get("test_execution") or {}
+    # A regra `test-failing` lê o status, e sem ele o teste quebrado sumia do veredito. Execução guardada antes de o
+    # status ir para o payload: ele sai da contagem, do mesmo jeito que o adapter o define.
+    status = execution.get("status")
+    if status is None:
+        status = (TestStatus.NOT_RUN if execution.get("infrastructure_error")
+                  else TestStatus.FAILED if execution.get("failed", 0) else TestStatus.COVERED)
     return TestExecution(execution.get("command", ""), passed=execution.get("passed", 0),
                          failed=execution.get("failed", 0), skipped=execution.get("skipped", 0),
                          not_run=execution.get("not_run", 0), output=execution.get("output", ""),
                          infrastructure_error=execution.get("infrastructure_error"),
-                         status=execution.get("status"), skipped_names=tuple(execution.get("skipped_names", ())),
+                         status=status, skipped_names=tuple(execution.get("skipped_names", ())),
                          duration_seconds=execution.get("duration_seconds", 0.0))

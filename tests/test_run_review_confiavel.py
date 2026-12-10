@@ -137,7 +137,7 @@ def test_a_suite_roda_sem_as_variaveis_locais_do_git(tmp_path, monkeypatch):
 def test_spec_invalida_que_a_mudanca_nao_tocou_nao_reprova_o_review(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     projeto(tmp_path, {"nova": CASO.format(titulo="nova"), "velha": INVALIDA})
-    assert main(["review", "--spec", "all"]) != EXIT_REJECTED
+    assert main(["review", "--spec", "all", "--task", "t"]) != EXIT_REJECTED
     saida = capsys.readouterr().out
     assert "case-spec-invalid" not in saida
     assert "velha" in saida and "não tocada por esta mudança" in saida
@@ -148,7 +148,7 @@ def test_spec_invalida_que_a_mudanca_tocou_continua_reprovando(tmp_path, monkeyp
     monkeypatch.chdir(tmp_path)
     projeto(tmp_path, {"nova": CASO.format(titulo="nova"), "velha": INVALIDA})
     (tmp_path / ".sentry" / "specs" / "velha" / "CASES.md").write_text(INVALIDA + "\nmexida agora\n", encoding="utf-8")
-    assert main(["review", "--spec", "all"]) == EXIT_REJECTED
+    assert main(["review", "--spec", "all", "--task", "t"]) == EXIT_REJECTED
     assert "case-spec-invalid" in capsys.readouterr().out
 
 
@@ -159,7 +159,7 @@ def test_spec_invalida_fora_do_git_continua_reprovando(tmp_path, monkeypatch, ca
     pasta = tmp_path / ".sentry" / "specs" / "solta"
     pasta.mkdir(parents=True)
     (pasta / "CASES.md").write_text(INVALIDA, encoding="utf-8")
-    assert main(["review", "--spec", "all"]) == EXIT_REJECTED
+    assert main(["review", "--spec", "all", "--task", "t"]) == EXIT_REJECTED
     assert "case-spec-invalid" in capsys.readouterr().out
 
 

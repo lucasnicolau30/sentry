@@ -14,50 +14,164 @@ GUARDADO = "pre-commit.antes-do-sentry"
 
 SCRIPT = f"""#!/bin/sh
 {MARCA}
-# Gate local, nao remoto: o veredito completo do Sentry antes de o commit existir. `review` encadeia check + run
-# (com testes) + relatorio e devolve o codigo de saida do veredito: 0 aprovado, 1 ressalva, 2 reprovado,
-# 3 inconclusivo ou erro de infraestrutura. So' reprovado e inconclusivo (codigo maior que 1) derrubam o commit;
-# "nao consegui medir" e' falha, nao aprovacao silenciosa. Ressalva nao trava quem esta no meio de uma tarefa.
-sentry review --spec all
+# Gate local, não remoto: o veredito completo do Sentry antes de o commit existir. `review` encadeia check + run
+# (com testes) + relatório e devolve o código de saída do veredito: 0 aprovado, 1 ressalva, 2 reprovado,
+# 3 inconclusivo ou erro de infraestrutura. Só reprovado e inconclusivo (código maior que 1) derrubam o commit;
+# "não foi possível medir" é falha, não aprovação silenciosa. Ressalva não trava quem está no meio de uma tarefa.
+# Sem nenhum CASES.md, `--spec all` sairia inconclusivo (código 3) e bloquearia todo commit: sem spec, só a parte que não depende dela.
+spec=""
+if [ -n "$(find .sentry/specs -name CASES.md 2>/dev/null | head -n 1)" ]; then spec="--spec all"; fi
+if [ -z "$spec" ]; then
+    echo "Sem CASES.md: conferindo só testes e cobertura. Crie uma spec com sentry new para conferir casos."
+fi
+# O relatório leva o nome da branch (a barra vira hífen). Sem branch (HEAD solto), não há nome para guardar.
+branch=$(git symbolic-ref --short -q HEAD)
+task=$(printf '%s' "$branch" | tr -cs 'A-Za-z0-9._-' '-')
+if [ -z "$task" ]; then task="sem-branch"; fi
+relatorio=".sentry/reports/latest-$task.md"
+# Relatório que o dev já colocou no stage (por exemplo, só da spec da task) vale mais que o do hook.
+no_stage=""
+if [ -n "$branch" ] && git diff --cached --name-only | grep -qxF "$relatorio"; then no_stage=1; fi
+sentry review $spec --task="$task"
 status=$?
+if [ -n "$no_stage" ]; then git checkout -q -- "$relatorio"; fi
 if [ "$status" -gt 1 ]; then
     echo ""
-    echo "sentry review reprovou ou ficou inconclusivo (codigo $status) -- commit bloqueado."
+    echo "sentry review reprovou ou ficou inconclusivo (código $status) -- commit bloqueado."
     echo "Rode \\`sentry report\\` para ver os achados, ou \\`git commit --no-verify\\` para pular o gate."
     exit 1
 fi
-# O hook so' julga: nao adiciona nada ao commit. O relatorio e' evidencia local e fica no .gitignore.
+# Commit liberado: o relatório da task sobe com ele, se o dev ainda não o colocou no stage.
+if [ -n "$branch" ] && [ -z "$no_stage" ] && [ -f "$relatorio" ]; then git add "$relatorio"; fi
 exit 0
 """
 
-WORKFLOW = """# Gate remoto do Sentry. O hook de commit e' local e nao vai no clone; este fluxo cobre o resto.
-# Antes do passo do Sentry, instale as dependencias do projeto e da suite de testes (npm ci, pip install -r ...).
-name: Sentry
-on:
-  pull_request:
-  push:
-    branches: [main]
-jobs:
-  sentry:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install sentry-test
-      # TODO: instale aqui as dependencias do projeto (npm ci, pip install -r requirements.txt...)
-      - name: Sentry review
-        shell: bash
-        run: |
-          sentry review --spec all && status=0 || status=$?
-          if [ "$status" -gt 1 ]; then
-            echo "sentry review reprovou ou ficou inconclusivo (codigo $status)"
-            exit 1
-          fi
-"""
+_BASE_SH = (
+    "          # Pull request: compara com a branch de destino. Push: compara com o commit anterior.\n"
+    '          if [ -n "$BASE_PR" ]; then base="--base origin/$BASE_PR"\n'
+    "          elif git rev-parse -q --verify HEAD~1 >/dev/null; then base=\"--base HEAD~1\"\n"
+    '          else base=""; fi\n')
+
+_SPEC_SH = (
+    "          # Sem nenhum CASES.md, `--spec all` sairia inconclusivo e bloquearia tudo.\n"
+    '          spec=""\n'
+    '          if [ -n "$(find .sentry/specs -name CASES.md 2>/dev/null | head -n 1)" ]; then spec="--spec all"; fi\n'
+    '          if [ -z "$spec" ]; then echo "Sem CASES.md: conferindo só testes e cobertura. Crie uma spec com sentry new para conferir casos."; fi\n')
+
+
+AVISO_SEM_DEPENDENCIAS = (
+    "      # TODO: o Sentry não achou requirements.txt, pyproject.toml, package.json, pom.xml nem build.gradle na raiz.\n"
+    "      # Escreva aqui o passo que instala as dependências do projeto (por exemplo, npm ci ou pip install -r requirements.txt).\n"
+    "      # Sem este passo, a suíte falha na CI por falta de dependências.\n")
+
+
+def _passos_de_dependencias(root: Path) -> str:
+    """Os passos que instalam o que o projeto declara; sem nenhum arquivo conhecido, só o aviso para preencher."""
+    def tem(*nomes: str) -> bool:
+        return any((root / nome).is_file() for nome in nomes)
+
+    passos = []
+    if tem("package.json"):
+        passos.append('      - uses: actions/setup-node@v4\n        with:\n          node-version: "20"\n')
+        passos.append("      - run: npm ci\n" if tem("package-lock.json") else "      - run: npm install\n")
+    if tem("pom.xml", "build.gradle", "build.gradle.kts"):
+        passos.append('      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n'
+                      '          java-version: "17"\n')
+    if tem("requirements.txt"):
+        passos.append("      - run: pip install -r requirements.txt\n")
+    if tem("pyproject.toml"):
+        passos.append("      - run: pip install -e .\n")
+    if not passos:
+        return AVISO_SEM_DEPENDENCIAS
+    return "".join(passos)
+
+
+def modelo_de_ci(root: Path) -> str:
+    """O workflow do GitHub, escrito conforme os arquivos do projeto."""
+    return (
+        "# Gate remoto do Sentry. O hook de commit é local e não vai no clone; este fluxo cobre o resto.\n"
+        "# Confira o passo de instalação: o Sentry roda a suíte do projeto, e ela precisa das dependências.\n"
+        "name: Sentry\n"
+        "on:\n  pull_request:\n  push:\n    branches: [main]\n"
+        "jobs:\n  sentry:\n    runs-on: ubuntu-latest\n    steps:\n"
+        "      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n"
+        '      - uses: actions/setup-python@v5\n        with:\n          python-version: "3.12"\n'
+        "      - run: pip install sentry-test\n"
+        + _passos_de_dependencias(root)
+        + "      - name: Sentry review\n        shell: bash\n"
+        "        env:\n          BASE_PR: ${{ github.base_ref }}\n          TASK: ${{ github.head_ref || github.ref_name }}\n"
+        "        run: |\n"
+        + _BASE_SH + _SPEC_SH
+        + "          sentry review $spec $base --task=$TASK && status=0 || status=$?\n"
+        '          if [ "$status" -gt 1 ]; then\n'
+        '            echo "sentry review reprovou ou ficou inconclusivo (código $status)"\n'
+        "            exit 1\n          fi\n")
+
+
+SERVICOS_DE_CI = ("github", "azure")
+ARQUIVO_DO_CI = {"github": ".github/workflows/sentry.yml", "azure": "azure-pipelines.yml"}
+
+
+def _menos_dois(texto: str) -> str:
+    """Tira dois espaços do começo de cada linha: o mesmo script, um nível de recuo acima."""
+    return "".join(linha[2:] for linha in texto.splitlines(keepends=True))
+
+
+_AZURE_AVISO = (
+    "  # TODO: o Sentry não achou requirements.txt, pyproject.toml, package.json, pom.xml nem build.gradle na raiz.\n"
+    "  # Escreva aqui o passo que instala as dependências do projeto (por exemplo, npm ci ou pip install -r requirements.txt).\n"
+    "  # Sem este passo, a suíte falha na CI por falta de dependências.\n")
+
+
+def _passos_azure(root: Path) -> str:
+    """Os passos de instalação do Azure Pipelines, pelos mesmos arquivos que o modelo do GitHub lê."""
+    def tem(*nomes: str) -> bool:
+        return any((root / nome).is_file() for nome in nomes)
+
+    passos = []
+    if tem("package.json"):
+        passos.append('  - task: NodeTool@0\n    inputs:\n      versionSpec: "20.x"\n')
+        passos.append("  - script: npm ci\n" if tem("package-lock.json") else "  - script: npm install\n")
+    if tem("pom.xml", "build.gradle", "build.gradle.kts"):
+        passos.append('  - task: JavaToolInstaller@0\n    inputs:\n      versionSpec: "17"\n'
+                      "      jdkArchitectureOption: x64\n      jdkSourceOption: PreInstalled\n")
+    if tem("requirements.txt"):
+        passos.append("  - script: pip install -r requirements.txt\n")
+    if tem("pyproject.toml"):
+        passos.append("  - script: pip install -e .\n")
+    return "".join(passos) if passos else _AZURE_AVISO
+
+
+def tem_dependencias(root: Path) -> bool:
+    """Se o projeto tem algum arquivo de dependências que o modelo de CI sabe instalar."""
+    return any((root / nome).is_file() for nome in
+               ("requirements.txt", "pyproject.toml", "package.json", "pom.xml", "build.gradle", "build.gradle.kts"))
+
+
+def modelo_de_ci_azure(root: Path) -> str:
+    """O pipeline do Azure, escrito conforme os arquivos do projeto."""
+    return (
+        "# Gate remoto do Sentry para o Azure Pipelines. O hook de commit é local e não vai no clone; este pipeline cobre o resto.\n"
+        "# Confira o passo de instalação: o Sentry roda a suíte do projeto, e ela precisa das dependências.\n"
+        "# No Azure Repos, o pull request só dispara este pipeline se houver uma validação de build na branch\n"
+        "# (Repos > Branches > Branch policies > Build validation).\n"
+        "trigger:\n  branches:\n    include: [main]\n"
+        'pr:\n  branches:\n    include: ["*"]\n'
+        "pool:\n  vmImage: ubuntu-latest\n"
+        "steps:\n"
+        "  - checkout: self\n    fetchDepth: 0\n"
+        '  - task: UsePythonVersion@0\n    inputs:\n      versionSpec: "3.12"\n'
+        "  - script: pip install sentry-test\n    displayName: Instalar o Sentry\n"
+        + _passos_azure(root)
+        + "  - script: |\n"
+        '        BASE_PR="${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"\n'
+        '        TASK="${SYSTEM_PULLREQUEST_SOURCEBRANCH:-$BUILD_SOURCEBRANCH}"\n'
+        + _menos_dois(_BASE_SH) + _menos_dois(_SPEC_SH)
+        + "        sentry review $spec $base --task=$TASK && status=0 || status=$?\n"
+        '        if [ "$status" -gt 1 ]; then\n'
+        '          echo "sentry review reprovou ou ficou inconclusivo (código $status)"\n'
+        "          exit 1\n        fi\n"
+        "    displayName: Sentry review\n")
 
 
 @dataclass(frozen=True)
@@ -88,7 +202,10 @@ def _e_do_sentry(arquivo: Path) -> bool:
         return False
 
 
-def instalar(root: Path, *, force: bool = False, ci: bool = False) -> ResultadoHook:
+def instalar(root: Path, *, force: bool = False, ci: bool | str | None = False) -> ResultadoHook:
+    servico = "github" if ci is True else ci
+    if ci and servico not in SERVICOS_DE_CI:
+        return ResultadoHook(3, f"serviço de CI desconhecido: {servico}. Use um destes: {', '.join(SERVICOS_DE_CI)}.")
     pasta = pasta_de_hooks(root)
     if pasta is None:
         return ResultadoHook(3, "esta pasta não é um repositório Git; rode `git init` antes de instalar o hook.")
@@ -106,13 +223,16 @@ def instalar(root: Path, *, force: bool = False, ci: bool = False) -> ResultadoH
         alvo.chmod(0o755)
         mensagem = f"hook de commit instalado em {alvo}."
     if ci:
-        fluxo = root / ".github" / "workflows" / "sentry.yml"
+        fluxo = root / ARQUIVO_DO_CI[servico]
         if fluxo.exists():
             mensagem += f" {fluxo.relative_to(root).as_posix()} já existe e não foi alterado."
         else:
             fluxo.parent.mkdir(parents=True, exist_ok=True)
-            fluxo.write_text(WORKFLOW, encoding="utf-8", newline="\n")
+            fluxo.write_text(modelo_de_ci_azure(root) if servico == "azure" else modelo_de_ci(root), encoding="utf-8", newline="\n")
             mensagem += f" Modelo de CI criado em {fluxo.relative_to(root).as_posix()}."
+            if not tem_dependencias(root):
+                mensagem += (" Atenção: o Sentry não achou requirements.txt, pyproject.toml, package.json, pom.xml nem build.gradle na raiz. "
+                             f"Abra {fluxo.relative_to(root).as_posix()} e escreva o passo que instala as dependências do projeto.")
     return ResultadoHook(0, mensagem, alvo)
 
 

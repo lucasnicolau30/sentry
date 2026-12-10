@@ -17,7 +17,8 @@ from .traceability import DEFAULT_TEST_PATHS, TEST_DEFINITIONS, build_traceabili
 from .frontend_evidence import evidence_by_case, results_by_case
 from .coverage_context import calculate_changed_coverage
 from .impact import SOURCE_EXTENSIONS, select_impacted_tests
-from .falha_antes import classificar_falhas, conferir, conferir_falhas, conferir_vitest, ids_de_falhas, julgar, testes_tocados, usa_vitest
+from .falha_antes_runners import conferir_runner, executor_do_teste
+from .falha_antes import conferir_django, classificar_falhas, conferir, conferir_falhas, ids_de_falhas, julgar, testes_tocados
 from .prova_do_caso import casos_pulados, sem_prova
 from .site_evidence import browser_needed, judge as judge_site, site_files, site_test_files
 from .error_paths import select_error_paths
@@ -176,7 +177,7 @@ def _execution_payload(test)->dict:
     que voltou do cache: o que muda entre as duas e' a procedencia declarada ao lado,
     nunca o formato -- um relatorio que descrevesse a execucao reusada noutro formato
     convidaria quem le a trata-la como outra coisa."""
-    return {'command':test.command,'passed':test.passed,'failed':test.failed,'skipped':test.skipped,'skipped_names':list(test.skipped_names),'not_run':test.not_run,'duration_seconds':test.duration_seconds,'output':test.output,'infrastructure_error':test.infrastructure_error}
+    return {'command':test.command,'passed':test.passed,'failed':test.failed,'skipped':test.skipped,'skipped_names':list(test.skipped_names),'not_run':test.not_run,'duration_seconds':test.duration_seconds,'output':test.output,'infrastructure_error':test.infrastructure_error,'status':test.status}
 
 def _copia_da_cobertura(root: Path, run_id: str, declared: str) -> Path:
     """Onde a execucao guarda a sua copia da cobertura declarada (mesma extensao, para o leitor do formato)."""
@@ -368,31 +369,54 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
         mudados={n.replace('\\','/') for n in (git_change.statuses or {})}
         outro_runner={_normalize_case(item['name']) for item in traceability.get('scenarios',[])
                       if _normalize_case(item['name']) not in preservados and any(p.replace('\\','/') in mudados and not p.endswith('.py') for p in item.get('tests',[]))}
-        # Teste de Vitest tocado e' conferido contra a base; com outro runner, fica nao verificado como antes.
-        por_js={caso:[t for t in testes if t.get('kind')=='js'] for caso,testes in por_caso.items()}
-        por_js={caso:testes for caso,testes in por_js.items() if testes}
-        por_py={caso:[t for t in testes if t.get('kind')!='js'] for caso,testes in por_caso.items()}
+        # Teste de Vitest, Jest, Playwright ou JUnit tocado e' conferido contra a base; com outro runner, fica nao verificado.
+        comandos=[c for c in (test_command,e2e_command) if c]
+        por_executor={}; sem_executor=set()
+        por_py={caso:[t for t in testes if t.get('kind') not in ('js','java')] for caso,testes in por_caso.items()}
         por_py={caso:testes for caso,testes in por_py.items() if testes}
-        js_sem_runner=set()
-        if por_js and not usa_vitest(test_command):
-            js_sem_runner=set(por_js); por_js={}
-        outro_runner=(outro_runner-set(por_js))|js_sem_runner
+        # Com `manage.py test` declarado, o teste de classe (Django TestCase) roda pelo runner do Django, nao pelo pytest.
+        por_django={}
+        if any('manage.py' in c for c in comandos):
+            for caso,testes in list(por_py.items()):
+                de_classe=[t for t in testes if t.get('classe')]
+                if de_classe: por_django[caso]=de_classe
+                resto=[t for t in testes if not t.get('classe')]
+                if resto: por_py[caso]=resto
+                else: del por_py[caso]
+        for caso,testes in por_caso.items():
+            for t in testes:
+                if t.get('kind') in ('js','java'):
+                    executor=executor_do_teste(root,t,comandos)
+                    if executor: por_executor.setdefault(executor,{}).setdefault(caso,[]).append(t)
+                    else: sem_executor.add(caso)
+        por_js={}
+        for por_caso_do_executor in por_executor.values():
+            for caso,testes in por_caso_do_executor.items(): por_js.setdefault(caso,[]).extend(testes)
+        outro_runner=(outro_runner-set(por_js))|(sem_executor-set(por_js))
         if por_caso or inverificaveis or outro_runner:
             nomes={_normalize_case(c.name):c.name for c in document.cases}
-            feito_py=None; feito_js=None
+            feito_py=None; feito_dj=None; feitos_executor={}
             prefixos=tuple(p.rstrip('/')+'/' for p in declared_test_paths)
             if por_py:
                 arquivos=[n for n in (git_change.changed_lines or {}) if n.endswith('.py') and (n.replace('\\','/').startswith(prefixos) or n.endswith('conftest.py'))]
                 feito_py=conferir(root,lambda destino:LocalGitAdapter(root).extrair_base(declared_base,destino),por_py,arquivos)
-            if por_js:
+            if por_django:
+                arquivos_dj=sorted({t['path'] for testes in por_django.values() for t in testes})
+                feito_dj=conferir_django(root,lambda destino:LocalGitAdapter(root).extrair_base(declared_base,destino),por_django,arquivos_dj)
+            for executor,por_caso_do_executor in por_executor.items():
                 # So' os arquivos de teste vao da arvore de trabalho para a base: com `[tests] paths = ["apps"]` o proprio codigo esta sob o mesmo caminho.
-                arquivos_js=sorted({t['path'] for testes in por_js.values() for t in testes}
-                                   | {n for n in (git_change.changed_lines or {}) if re.search(r'\.(test|spec)\.[cm]?[jt]sx?$',n) and n.replace('\\','/').startswith(prefixos)})
-                feito_js=conferir_vitest(root,lambda destino:LocalGitAdapter(root).extrair_base(declared_base,destino),por_js,arquivos_js,test_command)
-            feitos=[f for f in (feito_py,feito_js) if f is not None]
+                padrao=r'(Test|Tests|IT)\.java$' if executor in ('maven','gradle') else r'\.(test|spec)\.[cm]?[jt]sx?$'
+                arquivos_exec=sorted({t['path'] for testes in por_caso_do_executor.values() for t in testes}
+                                     | {n for n in (git_change.changed_lines or {}) if re.search(padrao,n) and n.replace('\\','/').startswith(prefixos)})
+                feitos_executor[executor]=conferir_runner(root,lambda destino:LocalGitAdapter(root).extrair_base(declared_base,destino),por_caso_do_executor,arquivos_exec,executor)
+            feito_js=None if any(f is None for f in feitos_executor.values()) else {}
+            feitos=[f for f in (feito_py,feito_dj,*feitos_executor.values()) if f is not None]
             feito={'base':feitos[0]['base'],'estados':{chave:estado for f in feitos for chave,estado in f['estados'].items()}} if feitos else None
-            if (not por_py or feito_py is not None) and (not por_js or feito_js is not None):
-                provados,ja_passavam,duvida=julgar({**por_py,**por_js},(feito or {}).get('estados',{}),nomes) if (por_py or por_js) else ([],[],[])
+            if (not por_py or feito_py is not None) and (not por_django or feito_dj is not None) and (not por_js or feito_js is not None):
+                todos={}
+                for grupo in (por_py,por_django,por_js):
+                    for caso,testes in grupo.items(): todos.setdefault(caso,[]).extend(testes)
+                provados,ja_passavam,duvida=julgar(todos,(feito or {}).get('estados',{}),nomes) if todos else ([],[],[])
                 duvida+= [nomes.get(c,c) for c in sorted(inverificaveis|outro_runner)]
                 red={'base':(feito or {}).get('base') or declared_base or 'HEAD','provados':provados,'passaram_antes':ja_passavam,'nao_verificados':sorted(set(duvida))}
     # Cada teste que falhou: ja falhava com o codigo de antes da mudanca, ou foi a mudanca que o quebrou (so pytest, por ora).

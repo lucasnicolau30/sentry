@@ -37,7 +37,7 @@ from .application.slides import sincronizar as sincronizar_slides, tokens_ausent
 from .application.slides_render import gerar_slides
 from .application.slides import validar_tipo as validar_tipo_de_slides
 from .application.training import gerar_training, validar_roteiros_declarados, variaveis_ausentes
-from .application.reporting import clear_history, latest_reports, load_runs, staleness, write_reports, compare
+from .application.reporting import clear_history, load_runs, report_file, staleness, task_slug, write_reports, compare
 from .skills import arquivos_de_agente_diferentes, pastas_de_skills_declaradas, validar_pastas_de_skills
 
 _COMMAND_NAMES = ("init", "new", "check", "run", "review", "watch", "status", "context", "report", "history", "clear", "archive", "promo", "training", "manual", "prompts", "slides", "hook")
@@ -316,6 +316,40 @@ class _UmaSpecPorVez(argparse.Action):
         setattr(namespace, self.dest, values)
 
 
+class _SpecsPorVez(argparse.Action):
+    """`--spec` do `review`: uma vez só, com uma spec, `all` ou uma lista separada por vírgula."""
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error("--spec foi escrito mais de uma vez. Para conferir várias specs, escreva uma vez só, "
+                         "separadas por vírgula (--spec a,b), ou use --spec all para conferir todas.")
+        setattr(namespace, self.dest, values)
+
+
+def _separar_specs(valor):
+    """`--spec a,b` vira a lista [a, b]; uma spec só (ou `all`) continua texto."""
+    if valor is None or "," not in valor:
+        return valor
+    nomes = [nome.strip() for nome in valor.split(",") if nome.strip()]
+    if any(is_all_spec(nome) for nome in nomes):
+        raise ValueError("--spec all já confere todas as specs; não misture com outros nomes")
+    return nomes[0] if len(nomes) == 1 else nomes
+
+
+def _nome_da_task(root: Path, valor: str | None) -> str:
+    """O nome do relatório. Sem `--task` o review não roda, e a mensagem sugere o nome da branch."""
+    if valor is None or not valor.strip():
+        dica = ""
+        branch = LocalGitAdapter(root).branch_name()
+        if branch:
+            try:
+                dica = f" Sugestão: --task {task_slug(branch)}"
+            except ValueError:
+                pass
+        raise ValueError("--task é obrigatória: é o nome do relatório, gravado em .sentry/reports/latest-<nome>.md." + dica)
+    task_slug(valor)
+    return valor
+
+
 def build_parser():
     parser = _RootArgumentParser(
         prog="sentry",
@@ -361,7 +395,10 @@ def build_parser():
         "o que numa branch já commitada produz diff vazio"))
 
     review = sub.add_parser("review", help="check + run + relatório num comando só")
-    review.add_argument("--spec", action=_UmaSpecPorVez)
+    review.add_argument("--spec", action=_SpecsPorVez, help="a spec a conferir, uma lista (--spec a,b) ou all")
+    review.add_argument("--task", metavar="NOME", help=(
+        "obrigatória: o nome da task; o relatório vai para .sentry/reports/latest-NOME.md e sobe no push "
+        "(dica: use o nome da branch)"))
     review.add_argument("--base", metavar="REF", help="compara com esta referência Git (ver `run --base`)")
     review.add_argument("--no-tests", action="store_true", help="não executa a suíte; só a conferência estrutural e o diff")
 
@@ -425,7 +462,8 @@ def build_parser():
     hook = sub.add_parser("hook", help="instala ou remove o hook de commit que roda `sentry review` antes de cada commit")
     hook.add_argument("acao", choices=["install", "remove"], help="install: cria o pre-commit; remove: apaga só o que é do Sentry")
     hook.add_argument("--force", action="store_true", help="com install: guarda o pre-commit de outra pessoa em pre-commit.antes-do-sentry e põe o do Sentry no lugar")
-    hook.add_argument("--ci", action="store_true", help="com install: cria também o modelo de workflow do GitHub, .github/workflows/sentry.yml (nunca sobrescreve)")
+    hook.add_argument("--ci", nargs="?", const="github", default=None, metavar="github|azure",
+                      help="com install: cria também o modelo de CI. github (padrão): .github/workflows/sentry.yml; azure: azure-pipelines.yml (nunca sobrescreve)")
     return parser
 
 def instructions_payload():
@@ -677,9 +715,10 @@ def _motivos_do_veredito(payload: dict) -> list[str]:
         linhas.append(f"    e mais {len(falhos) - MOTIVOS_NA_TELA}")
     return [*linhas, "Próximo passo: `sentry report` (relatório completo) ou `sentry context` (as lacunas em JSON)."]
 
-def _run_and_report(root: Path, slug: str | None, run_tests: bool | None,
+def _run_and_report(root: Path, slug: str | list[str] | None, run_tests: bool | None,
                     base: str | None, print_report: bool = False, whole_project: bool = False,
-                    as_json: bool = False, *, parser: argparse.ArgumentParser | None = None) -> int:
+                    as_json: bool = False, *, parser: argparse.ArgumentParser | None = None,
+                    task: str | None = None) -> int:
     """Analisa, grava os relatórios e traduz o veredito em código de saída."""
     try:
         # Um `with` só, em volta de toda a analise: cobre tanto o tempo do
@@ -693,7 +732,7 @@ def _run_and_report(root: Path, slug: str | None, run_tests: bool | None,
         _print_app_error(str(error), parser=parser)
         return EXIT_INFRA
     payload = json.loads(to_json(run))
-    markdown = write_reports(root, payload)
+    markdown = write_reports(root, payload, task)
     _avisar_agente_diferente(root)
     if as_json:
         # Mesmo padrao de `new`/`context`: a saida existe para ser consumida por
@@ -704,8 +743,7 @@ def _run_and_report(root: Path, slug: str | None, run_tests: bool | None,
         # `markdown` ja foi gravado em disco, intocado, na linha de cima.
         status = run.verdict.status.value
         if print_report:
-            ultimo = latest_reports(root / ".sentry" / "reports")
-            _print_pretty(payload, markdown, relatorio=ultimo[-1].relative_to(root).as_posix() if ultimo else None)
+            _print_pretty(payload, markdown, relatorio=report_file(root, payload, task).relative_to(root).as_posix())
         else:
             symbol = VERDICT_SYMBOL.get(status, "?")
             print(f"Análise {run.id}: {paint(symbol, VERDICT_COLOR.get(status, 'gray'))} {status.capitalize()}")
@@ -1178,12 +1216,20 @@ def main(argv=None):
     elif args.command == "review":
         # Seis passos viram um. A fricção é o que decide se a avaliação vira hábito
         # ou cerimônia, e o passo que se repete precisa caber numa linha.
-        _check(root, args.spec, tolerate_missing=True, parser=parser._subcommands.choices["review"], resumido=True)
+        review_parser = parser._subcommands.choices["review"]
+        try:
+            nome = _nome_da_task(root, args.task)
+            specs = _separar_specs(args.spec)
+        except ValueError as error:
+            _print_app_error(str(error), parser=review_parser)
+            return 2
+        for item in (specs if isinstance(specs, list) else [specs]):
+            _check(root, item, tolerate_missing=True, parser=review_parser, resumido=True)
         print()
         # Testes por padrão: sem execução não há cobertura nem contagem, e o que
         # sobra é uma conferência estrutural, não um veredito.
-        return _run_and_report(root, args.spec, not args.no_tests, args.base, print_report=True,
-                               parser=parser._subcommands.choices["review"])
+        return _run_and_report(root, specs, not args.no_tests, args.base, print_report=True,
+                               parser=review_parser, task=nome)
     return 0
 
 if __name__ == "__main__":  # pragma: no cover

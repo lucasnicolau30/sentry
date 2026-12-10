@@ -4,7 +4,7 @@ import re
 import sqlite3
 from pathlib import Path
 
-from .formatting import format_instant, report_slug
+from .formatting import format_instant
 
 def load_runs(root: Path):
     db = root / ".sentry" / "sentry.db"
@@ -214,7 +214,7 @@ def markdown_report(payload):
         conferidos = len(prova.get("provados", [])) + len(prova.get("passaram_antes", []))
         lines.append(f"- Prova de falha prévia: {conferidos} caso(s) conferido(s) contra {prova.get('base')}: "
                      f"{len(prova.get('provados', []))} provaram a mudança, {len(prova.get('passaram_antes', []))} já passavam antes, "
-                     f"{len(prova.get('nao_verificados', []))} não verificados (navegador, outro runner ou método de classe).")
+                     f"{len(prova.get('nao_verificados', []))} não verificados (navegador, outro runner ou falha de ambiente).")
     origem = config.get("failing_origin") or {}
     if origem:
         lines.append(f"- Origem das falhas: {len(origem.get('ja_falhavam', []))} já falhavam antes desta mudança, "
@@ -374,7 +374,7 @@ def staleness(payload, head: str | None) -> str | None:
     """Acusação a emitir antes de exibir um relatório cujo commit não é mais o HEAD.
 
     O relatório é evidência datada, e o único artefato versionado (o relatório
-    atual, `latest-<data>.md`) é justamente o que mais engana quando desatualiza:
+    da task, `latest-<task>.md`) é justamente o que mais engana quando desatualiza:
     exibi-lo sem ressalva afirma um veredito sobre código que já mudou.
 
     None quando não há o que acusar — inclusive fora de repositório Git, onde não há
@@ -388,28 +388,46 @@ def staleness(payload, head: str | None) -> str | None:
             f"{head[:12]}. Não é o veredito do código atual — rode sentry run de novo.")
 
 LATEST_PREFIX = "latest-"
+# O relatório local de `run`, `status`, `watch` e `archive` é `latest.md` e é trocado a cada rodada.
+# O da task (`sentry review --task`) é `latest-<task>.md`, com o nome que o dev deu, e fica: as outras
+# tasks não o apagam. O hífen separa os dois: `latest.md` nunca casa com `latest-*.md`.
+LOCAL_REPORT = "latest.md"
+
+def task_slug(task) -> str:
+    """O nome digitado em `--task` como nome de arquivo: sem barra, sem espaço, sem `..`.
+
+    `feature/login` vira `feature-login` e `refs/heads/fix/x` vira `fix-x`. Nome que sobra vazio é erro,
+    porque um relatório sem nome não se acha de volta."""
+    nome = (task or "").strip()
+    for prefixo in ("refs/heads/", "refs/tags/"):
+        if nome.startswith(prefixo):
+            nome = nome[len(prefixo):]
+    nome = re.sub(r"[^A-Za-z0-9._-]+", "-", nome)
+    nome = re.sub(r"\.{2,}", "-", nome).strip(".-")
+    if not nome:
+        raise ValueError("--task precisa de um nome com letras ou números")
+    return nome
 
 def latest_reports(reports: Path) -> list[Path]:
-    """O(s) relatório(s) atual(is) — nome muda a cada execução, então localizar
-    pelo padrão do prefixo é o que substitui o antigo `latest.md` fixo."""
-    if not reports.exists():
-        return []
-    return sorted(reports.glob(f"{LATEST_PREFIX}*.md"))
+    """O relatório local (`latest.md`), se existir. Os das tasks ficam de fora de propósito: são
+    evidência versionada, e trocar ou limpar o histórico local não pode apagá-los."""
+    local = reports / LOCAL_REPORT
+    return [local] if local.exists() else []
 
-def write_reports(root: Path, payload):
+def report_file(root: Path, payload, task: str | None = None) -> Path:
+    """Onde o relatório desta rodada fica: `latest-<task>.md` com `--task`, `latest.md` sem ela."""
+    reports = root / ".sentry" / "reports"
+    if task is not None:
+        return reports / f"{LATEST_PREFIX}{task_slug(task)}.md"
+    return reports / LOCAL_REPORT
+
+def write_reports(root: Path, payload, task: str | None = None):
     reports = root / ".sentry" / "reports"
     reports.mkdir(parents=True, exist_ok=True)
     run_id = payload["data"]["id"]
     markdown = markdown_report(payload)
-    slug = report_slug(payload["data"].get("timestamp")) or run_id
-    # Nome fixo de versoes anteriores: sai na primeira execucao apos a migracao,
-    # senao ele e o relatorio datado coexistiriam apontando os dois para "atual".
-    legacy = reports / "latest.md"
-    if legacy.exists():
-        legacy.unlink()
-    for old in latest_reports(reports):
-        old.unlink()
-    (reports / f"{LATEST_PREFIX}{slug}.md").write_text(markdown, encoding="utf-8")
+    destino = report_file(root, payload, task)
+    destino.write_text(markdown, encoding="utf-8")
     (reports / f"{run_id}.md").write_text(markdown, encoding="utf-8")
     (reports / f"{run_id}.json").write_text(json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8")
     return markdown

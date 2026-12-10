@@ -52,7 +52,7 @@ def _projeto(root: Path, cases: str | None = CASES) -> None:
 def test_review_encadeia_check_run_e_report(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     _projeto(tmp_path)
-    main(['review'])
+    main(['review', '--task', 't'])
     saida = capsys.readouterr().out
     assert 'Estrutura valida e catalogo de classes coberto.' in saida   # o check
     assert '# Sentry Report' in saida                                    # o report
@@ -64,7 +64,7 @@ def test_review_encadeia_check_run_e_report(tmp_path: Path, monkeypatch, capsys)
 def test_review_devolve_o_codigo_de_saida_do_veredito(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     _projeto(tmp_path)
-    assert main(['review']) in (EXIT_OK, EXIT_WARNING)
+    assert main(['review', '--task', 't']) in (EXIT_OK, EXIT_WARNING)
     assert '- Veredito:' in capsys.readouterr().out
 
 # cenario: review roda em repositorio sem sentry e sem toml
@@ -73,7 +73,7 @@ def test_review_roda_em_repositorio_sem_sentry_e_sem_toml(tmp_path: Path, monkey
     monkeypatch.chdir(tmp_path)
     _projeto(tmp_path, cases=None)
     assert not (tmp_path / 'sentry.toml').exists()
-    codigo = main(['review'])
+    codigo = main(['review', '--task', 't'])
     saida = capsys.readouterr().out
     assert 'Nenhuma spec declarada' in saida
     assert '# Sentry Report' in saida
@@ -84,7 +84,7 @@ def test_review_roda_em_repositorio_sem_sentry_e_sem_toml(tmp_path: Path, monkey
 def test_review_com_cases_invalido_sai_reprovado(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     _projeto(tmp_path, cases="## Caso: sem titulo nem prompt\n")
-    assert main(['review']) == EXIT_REJECTED
+    assert main(['review', '--task', 't']) == EXIT_REJECTED
     saida = capsys.readouterr().out
     assert 'erro:' in saida
     assert 'case-spec-invalid' in saida
@@ -93,5 +93,5 @@ def test_review_sem_testes_nao_executa_a_suite(tmp_path: Path, monkeypatch, caps
     """`--no-tests` existe para o diff e a conferencia estrutural, sem pagar a suite."""
     monkeypatch.chdir(tmp_path)
     _projeto(tmp_path)
-    main(['review', '--no-tests'])
+    main(['review', '--task', 't', '--no-tests'])
     assert '### Execução de testes' not in capsys.readouterr().out

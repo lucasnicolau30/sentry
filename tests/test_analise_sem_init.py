@@ -67,7 +67,7 @@ def test_analise_nao_altera_o_guia_nem_a_skill_editados(repo, comando, capsys):
     criar_spec(repo)
     editados = editar(repo)
     capsys.readouterr()
-    cli.main([comando])
+    cli.main([comando, "--task", "t"] if comando == "review" else [comando])
     assert "Veredito" in capsys.readouterr().out or comando == "run"  # a análise foi até o fim
     for caminho, texto in editados.items():
         assert (repo / caminho).read_text(encoding="utf-8") == texto
@@ -83,8 +83,10 @@ def test_analise_em_projeto_sem_init_nao_cria_arquivos_de_configuracao(repo):
 # cenario: estado local de projeto sem init fica fora do git
 def test_estado_local_de_projeto_sem_init_fica_fora_do_git(repo):
     analyze(repo, run_tests=False)
-    for caminho in (".sentry/sentry.db", ".sentry/runs/x.json", ".sentry/reports/abc.json", ".sentry/reports/latest-20260101-000000.md"):
+    for caminho in (".sentry/sentry.db", ".sentry/runs/x.json", ".sentry/reports/abc.json", ".sentry/reports/latest.md"):
         assert ignorado(repo, caminho), caminho
+    # o relatório de uma task sobe no push, então a proteção do estado local o deixa de fora da regra
+    assert not ignorado(repo, ".sentry/reports/latest-redesign-tela.md")
     assert git(repo, "status", "--porcelain", "--untracked-files=all").stdout.strip() == ""
 
 

@@ -37,7 +37,7 @@ def test_secao_le_cada_bloco_na_ordem():
     assert secao.blocos == [
         ("paragrafo", "Primeira linha continua aqui."),
         ("subtitulo", "Subtítulo"),
-        ("aviso", "sucesso", "Concluído", "Tudo certo. E mais isto."),
+        ("aviso", "sucesso", "Concluído", "Tudo certo.\nE mais isto."),
         ("cartoes", [("A", "texto a continua"), ("B", "texto b")]),
         ("passos", [Passo("Abrir", "Acesse a tela."), Passo("Salvar", "Clique.")]),
         ("paragrafo", "Fim."),
@@ -98,7 +98,7 @@ def test_listar_secoes_diz_qual_arquivo_esta_torto(tmp_path):
     pasta = tmp_path / md.PASTA_DAS_SECOES
     pasta.mkdir(parents=True)
     (pasta / "torta.md").write_text("sem nada", encoding="utf-8")
-    with pytest.raises(ValueError, match=r"\.sentry/manual/secoes/torta\.md:1:"):
+    with pytest.raises(ValueError, match=r"\.sentry/manual/secoes/pt/torta\.md:1:"):
         md.listar_secoes(tmp_path)
 
 

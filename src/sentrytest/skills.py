@@ -151,17 +151,19 @@ não sua.
    `.kt`, `.cs`, `.rb`, `.php` e `.rs`, em `tests/`, `test/`, `spec/` e
    `__tests__/`. Teste ao lado do código exige declarar `[tests] paths`.
 
-6. Rode `sentry review --spec <slug>` — ele encadeia `check`, `run` com testes e o
-   relatório, num comando só. Os passos separados (`sentry check <slug>` →
+6. Rode `sentry review --spec <slug> --task <nome>` — ele encadeia `check`, `run` com testes e o
+   relatório, num comando só. `--task` é obrigatória: é o nome do relatório, gravado em
+   `.sentry/reports/latest-<nome>.md` e versionado (use o nome da task ou da branch). Os passos separados (`sentry check <slug>` →
    `sentry run --spec <slug> --run-tests`) continuam valendo quando você quiser
-   parar entre eles. Para analisar todas as specs de uma vez, use `--spec all`.
+   parar entre eles. Para analisar todas as specs de uma vez, use `--spec all`; para
+   algumas, uma lista: `--spec a,b`.
 
    Sem spec nenhuma, `sentry review` ainda mede o que não depende dela: cobertura
    do alterado, caminhos de erro descobertos, testes falhando e testes impactados.
    As dimensões que dependem de intenção declarada saem `não aplicável` dizendo
    isso — nunca `coberta`. A spec é o teto do produto, não o piso.
 
-7. Leia o relatório atual — `sentry report`, ou o `.sentry/reports/latest-<data>.md`
+7. Leia o relatório atual — `sentry report`, ou o `.sentry/reports/latest-<task>.md`
    gravado pela execução: os achados vêm primeiro, ordenados por severidade;
    evidência bruta (arquivos alterados, saída do pytest) vem depois.
 
@@ -182,7 +184,7 @@ seja o mais barato:
 - **Quando houver lacuna** — rode `sentry context --json` e trabalhe **só sobre o
   que ele devolver**. Reler o código inteiro para descobrir o que falta é gastar
   contexto com o que o Sentry já mediu.
-- **Antes de commitar** — `sentry review`: o veredito completo antes de o commit
+- **Antes de commitar** — `sentry review --task <nome>`: o veredito completo antes de o commit
   existir. É um hook local de desenvolvimento, não um portão remoto.
 - **Periodicamente** — `sentry status`: a aplicação inteira, não só o diff. Todo
   arquivo de código é tratado como alterado, sempre com a suíte completa e nunca
@@ -345,10 +347,10 @@ genérico: roda, mas não mede.
   não precisa de `ffmpeg`); sem `--photo` o PDF sai sem fotos e nenhum navegador é aberto; `sentry manual <modulo> --photo` refaz o roteiro no Playwright e põe a foto
   de cada passo no cartão dele, em `.sentry/manual/fotos/<modulo>/` (o `init` põe `.sentry/manual/fotos/` no `.gitignore`). Fotos salvas só valem enquanto o endereço e as ações do roteiro
   forem os mesmos; o comando avisa quais reaproveitou e quais ficaram de fora. `sentry manual <modulo>` cria a seção do
-  módulo em `.sentry/manual/secoes/<modulo>.md`, com os passos do roteiro do `training`, ou, se ela já
+  módulo em `.sentry/manual/secoes/pt/<modulo>.md`, com os passos do roteiro do `training`, ou, se ela já
   existe, atualiza só os passos; `sentry manual` sem módulo atualiza os passos de todas as seções.
   O Markdown é do dev: o Sentry só reescreve o bloco `:::passos` e nunca toca no resto. O `init` põe `.sentry/manual/secoes/` no `.gitignore`; para versionar as seções, escreva `!.sentry/manual/secoes/`.
-  Para escrever o manual, peça ao agente que edite `.sentry/manual/secoes/<modulo>.md`, que só entende:
+  Para escrever o manual, peça ao agente que edite `.sentry/manual/secoes/pt/<modulo>.md`, que só entende:
   o bloco do topo (`modulo: nome` e `ordem: número`, que define a ordem das seções), `# Título` (um só),
   parágrafos, `## Subtítulo`, `**negrito**` (use nos nomes de botões e campos), avisos (`> [!INFO] Título`
   e o texto nas linhas seguintes, também com `>`; os tipos são `INFO`, `SUCESSO` e `ATENCAO`), cartões
@@ -367,7 +369,7 @@ genérico: roda, mas não mede.
   do primeiro módulo com roteiro: nome (`application-name`, `og:site_name` ou `<title>`), cor (`theme-color` ou o fundo do primeiro botão colorido)
   e logo (o ícone, só PNG ou JPEG), e o app precisa estar no ar. Para com erro claro e código 3 se o nome do módulo for inseguro, o roteiro
   faltar ou for inválido, o Markdown estiver torto (a mensagem traz `arquivo:linha`), o manual não tiver
-  nenhuma seção, o idioma for desconhecido ou, com `--photo`, nenhuma seção tiver roteiro ou o app não responder. `--lang en` traduz só os textos fixos.
+  nenhuma seção, o idioma for desconhecido ou, com `--photo`, nenhuma seção tiver roteiro ou o app não responder. `--lang en` lê as seções de `.sentry/manual/secoes/en/<modulo>.md`; a que não tem tradução fica em português. Traduz também os textos fixos.
 - `sentry prompts eject <tipo>` — copia o template de prompt do `promo` (`promo.pt.md` e `promo.en.md`) ou do `training` (`training.md`) para
   `.sentry/prompts/`, onde o projeto o edita. O Sentry usa o arquivo do projeto se ele existir e o do pacote se não, e nunca sobrescreve um
   arquivo que já existe (apague-o para ejetar de novo). Só `{{nome}}` é variável: no `promo`, `{{brand}}` e `{{insumo}}` (opcionais); no

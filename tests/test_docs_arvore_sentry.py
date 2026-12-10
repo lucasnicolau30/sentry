@@ -73,8 +73,10 @@ def test_cada_item_diz_se_vai_para_o_git():
 
 def _ignoradas() -> list[str]:
     # `pasta/*` sem negacao no init ignora a pasta inteira, como `pasta/`
+    # `reports/*` com uma negacao (`!.sentry/reports/latest-*.md`) e' pasta mista, como `manual/`: nao entra aqui
+    negadas = [e[1:].rsplit("/", 1)[0] + "/*" for e in GITIGNORE_ENTRIES if e.startswith("!")]
     return [e.removeprefix(".sentry/").removesuffix("*") for e in GITIGNORE_ENTRIES
-            if e.startswith(".sentry/") and "*" not in e.removesuffix("/*")]
+            if e.startswith(".sentry/") and "*" not in e.removesuffix("/*") and "[" not in e and e not in negadas]
 
 
 # cenario: o que o init ignora aparece como so na maquina
@@ -87,12 +89,14 @@ def test_o_que_o_init_ignora_aparece_como_so_na_maquina():
 # cenario: o que o init nao ignora aparece como vai para o git
 def test_o_que_o_init_nao_ignora_aparece_como_vai_para_o_git():
     ignoradas = _ignoradas()
+    # o relatório de cada task sobe no push: a pasta reports/ é mista, e a árvore marca esse arquivo como Git
+    assert {l["caminho"]: l["onde"] for l in _linhas()}.get("reports/latest-<tarefa>.md") == "git"
     for linha in _linhas():
         if linha["onde"] == "git":
             assert not any(linha["caminho"].startswith(entrada) for entrada in ignoradas), linha["caminho"]
         else:
             # o que consta como só na máquina por padrão está mesmo no .gitignore do init
-            if linha["nivel"] == 0 and linha["caminho"] not in ("manual/",):
+            if linha["nivel"] == 0 and linha["caminho"] not in ("manual/", "reports/"):
                 assert linha["caminho"] in ignoradas, linha["caminho"]
 
 

@@ -13,8 +13,8 @@ import subprocess
 from pathlib import Path
 
 from sentrytest.adapters.local_tools import SuiteAdapter
-from sentrytest.application.analyze import analyze
-from sentrytest.application.reuse import cached_run, input_fingerprint
+from sentrytest.application.analyze import _execution_payload, analyze
+from sentrytest.application.reuse import cached_execution, cached_run, input_fingerprint
 from sentrytest.domain import models
 from sentrytest.ports import inputs
 from sentrytest.ports.inputs import GitChange
@@ -213,3 +213,49 @@ def test_sem_execucao_anterior_nao_ha_cache_a_reusar(tmp_path: Path, monkeypatch
     assert len(chamadas) == 1  # a suite foi executada
     assert run.configuration['from_cache'] is False
     assert run.configuration['cached_from'] is None
+
+
+def _suite_que_falha(monkeypatch) -> None:
+    """A suíte de mentira, mas com um teste falhando: o status é o que a regra `test-failing` lê."""
+    def executar(self, coverage_file: Path, timeout_seconds: int = 300):
+        coverage_file.parent.mkdir(parents=True, exist_ok=True)
+        coverage_file.write_text(COBERTURA, encoding='utf-8')
+        return inputs.TestExecution('pytest', passed=1, failed=1, output='1 failed, 1 passed',
+                                    status=models.TestStatus.FAILED, duration_seconds=1.0), 87.5
+
+    monkeypatch.setattr(SuiteAdapter, 'run', executar)
+
+
+# cenario: execução com teste falhando volta do cache ainda reprovada
+def test_execucao_com_teste_falhando_volta_do_cache_ainda_reprovada(tmp_path: Path, monkeypatch):
+    _projeto(tmp_path)
+    _suite_que_falha(monkeypatch)
+
+    primeira = analyze(tmp_path, run_tests=True)
+    segunda = analyze(tmp_path, run_tests=True)
+
+    assert segunda.configuration['from_cache'] is True
+    assert 'test-failing' in [f.rule for f in primeira.findings]
+    assert [f.rule for f in segunda.findings] == [f.rule for f in primeira.findings]
+    assert primeira.verdict.status == segunda.verdict.status == models.VerdictStatus.REJECTED
+    assert segunda.configuration['test_execution']['status'] == 'falhou'
+
+
+# cenario: o status da execução vai para o payload guardado
+def test_o_status_da_execucao_vai_para_o_payload_guardado():
+    falhou = inputs.TestExecution('pytest', passed=1, failed=1, status=models.TestStatus.FAILED)
+    assert _execution_payload(falhou)['status'] == 'falhou'
+    assert _execution_payload(inputs.TestExecution('pytest', passed=2))['status'] is None
+
+
+# cenario: execução guardada antes de o status existir no payload
+def test_execucao_guardada_sem_status_o_deriva_da_contagem():
+    def reconstruida(**contagem):
+        guardada = _execucao_completa('h')
+        guardada['data']['configuration']['test_execution'].update(contagem)
+        return cached_execution(guardada)
+
+    assert reconstruida(failed=1).status == models.TestStatus.FAILED
+    assert reconstruida(failed=0).status == models.TestStatus.COVERED
+    assert reconstruida(infrastructure_error='comando nao achado').status == models.TestStatus.NOT_RUN
+    assert reconstruida(failed=1, status='coberto').status == 'coberto'      # o que foi guardado vale

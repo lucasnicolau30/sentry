@@ -1,4 +1,4 @@
-"""O Markdown do manual: uma seção por módulo, em `.sentry/manual/secoes/<modulo>.md`.
+"""O Markdown do manual: uma seção por módulo, em `.sentry/manual/secoes/pt/<modulo>.md`.
 
 É o que faz do manual um documento vivo. Os passos vêm do roteiro do `training` e o Sentry os
 reescreve a cada `sentry manual <modulo>`; o resto (introdução, avisos, cartões) é de quem escreve
@@ -6,7 +6,7 @@ o manual, à mão ou pelo agente, e nunca é tocado. Só entra o que está lista
 qualquer outra coisa vira parágrafo.
 """
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import training
@@ -52,8 +52,22 @@ class Secao:
     blocos: list = field(default_factory=list)
 
 
+def pasta_do_idioma(root: Path, idioma: str = "pt") -> Path:
+    """`secoes/pt/` ou `secoes/en/`. Os arquivos que versões antigas deixavam direto em `secoes/` são
+    movidos para `secoes/pt/` na primeira vez; um que já existe lá não é sobrescrito."""
+    raiz = root / PASTA_DAS_SECOES
+    if idioma == "pt":
+        antigos = sorted(raiz.glob("*.md")) if raiz.is_dir() else []
+        for arquivo in antigos:
+            destino = raiz / "pt" / arquivo.name
+            if not destino.exists():
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                arquivo.rename(destino)
+    return raiz / idioma
+
+
 def caminho_da_secao(root: Path, modulo: str) -> Path:
-    return root / PASTA_DAS_SECOES / f"{training.validar_modulo(modulo)}.md"
+    return pasta_do_idioma(root) / f"{training.validar_modulo(modulo)}.md"
 
 
 def _erro(origem: str, linha: int, mensagem: str) -> ValueError:
@@ -113,7 +127,18 @@ def _ler_aviso(linhas: list[tuple[int, str]], origem: str) -> tuple:
     achado = _AVISO.fullmatch(primeira.strip())
     if not achado or achado.group(1).lower() not in TIPOS_DE_AVISO:
         raise _erro(origem, n, 'o aviso começa com "> [!INFO] Título" (ou SUCESSO, ATENCAO)')
-    texto = " ".join(linha.lstrip(">").strip() for _, linha in linhas[1:] if linha.lstrip(">").strip())
+    # Linhas seguidas viram um parágrafo; uma linha `>` vazia quebra a linha no PDF.
+    trechos, atual = [], []
+    for _, linha in linhas[1:]:
+        corte = linha.lstrip(">").strip()
+        if corte:
+            atual.append(corte)
+        elif atual:
+            trechos.append(" ".join(atual))
+            atual = []
+    if atual:
+        trechos.append(" ".join(atual))
+    texto = "\n".join(trechos)
     return ("aviso", TIPOS_DE_AVISO[achado.group(1).lower()], achado.group(2).strip(), texto)
 
 
@@ -180,11 +205,39 @@ def ler_secao(texto: str, origem: str = "secao.md") -> Secao:
     return secao
 
 
-def listar_secoes(root: Path) -> list[Secao]:
-    """Todas as seções do manual, na ordem: primeiro as com `ordem`, depois as outras pelo nome do módulo."""
-    pasta = root / PASTA_DAS_SECOES
-    secoes = [ler_secao(arquivo.read_text(encoding="utf-8"), arquivo.relative_to(root).as_posix())
-              for arquivo in sorted(pasta.glob("*.md"))] if pasta.is_dir() else []
+_LIGACAO = re.compile(r"\[[^\]]+\]\(#([\w.-]+)\)")
+
+
+def _textos_do_bloco(bloco: tuple):
+    for item in bloco[1:]:
+        if isinstance(item, str):
+            yield item
+        elif isinstance(item, list):
+            for parte in item:
+                if isinstance(parte, tuple):
+                    yield from (t for t in parte if isinstance(t, str))
+
+
+def ligacoes_quebradas(secoes: list[Secao]) -> list[tuple[str, str]]:
+    """Os `[texto](#modulo)` que apontam para um módulo sem seção: (módulo de origem, alvo)."""
+    existentes = {secao.modulo for secao in secoes}
+    return [(secao.modulo, alvo) for secao in secoes for bloco in secao.blocos
+            for texto in _textos_do_bloco(bloco) for alvo in _LIGACAO.findall(texto) if alvo not in existentes]
+
+
+def _ler_pasta(root: Path, pasta: Path) -> list[Secao]:
+    return [ler_secao(arquivo.read_text(encoding="utf-8"), arquivo.relative_to(root).as_posix())
+            for arquivo in sorted(pasta.glob("*.md"))] if pasta.is_dir() else []
+
+
+def listar_secoes(root: Path, idioma: str = "pt") -> list[Secao]:
+    """Todas as seções do manual, na ordem: primeiro as com `ordem`, depois as outras pelo nome do módulo.
+    Em outro idioma, cada seção vem de `secoes/<idioma>/<modulo>.md`, se existir (o português fica em `secoes/pt/`); senão fica a em português.
+    A ordem e o conjunto de seções são sempre os do português."""
+    secoes = _ler_pasta(root, pasta_do_idioma(root))
+    if idioma != "pt":
+        traduzidas = {secao.modulo: secao for secao in _ler_pasta(root, pasta_do_idioma(root, idioma))}
+        secoes = [replace(traduzidas[s.modulo], ordem=s.ordem) if s.modulo in traduzidas else s for s in secoes]
     return sorted(secoes, key=lambda s: (s.ordem is None, s.ordem or 0, s.modulo))
 
 

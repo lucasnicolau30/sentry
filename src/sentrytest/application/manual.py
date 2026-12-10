@@ -76,6 +76,7 @@ AVISOS = {
 CINZA_DO_PONTILHADO = (156, 163, 175)
 VERSAO_PADRAO = "1.0"           # a versão do manual, quando o `sentry.toml` não declara `[manual] versao`
 RODAPE_ESQUERDA = 0.35        # parte do rodapé que o app e "Manual do usuário" ocupam
+ALINHAMENTO_DO_TEXTO = "J"        # texto corrido (parágrafo, aviso, cartão e fala do passo) sempre justificado; títulos, sumário e rodapé têm o alinhamento próprio
 LARGURA_DA_BARRA = 1.0        # a barra colorida na borda esquerda de avisos e cartões
 LINHA_DO_CORPO = 4.8
 LINHA_DO_PASSO = 5.5
@@ -534,7 +535,7 @@ def _passo(pdf: ManualPDF, n: int, titulo: str, fala: str, altura: float, reserv
     pdf.set_font("Helvetica", "", TAMANHO_CORPO)
     pdf.set_text_color(*CINZA_DO_TEXTO)
     pdf.set_xy(recuo, pdf.get_y() + 1)
-    pdf.multi_cell(miolo, LINHA_DO_CORPO, _md(fala), new_x="LEFT", new_y="NEXT", align="L", markdown=True)
+    pdf.multi_cell(miolo, LINHA_DO_CORPO, _md(fala), new_x="LEFT", new_y="NEXT", align=ALINHAMENTO_DO_TEXTO, markdown=True)
     if foto:
         largura_da_foto, altura_da_foto = _tamanho_da_foto(pdf, foto)
         topo = y + altura - RESPIRO_DO_CARTAO - altura_da_foto
@@ -563,10 +564,10 @@ def _fim(pdf: ManualPDF, textos: dict) -> None:
     pdf.set_y(y + ALTURA_DO_FIM)
 
 
-def _linha_do_sumario(pdf: ManualPDF, n: int, titulo: str, pagina: int) -> None:
-    """Uma linha do sumário: o número da seção, o título, o pontilhado e a página. Não é um link: o
-    leitor de PDF pinta a área de todo link ao passar o mouse, e numa linha larga isso pesa; a
-    navegação fica nos marcadores do painel lateral e no "Voltar ao sumário" do rodapé."""
+def _linha_do_sumario(pdf: ManualPDF, n: int, titulo: str, pagina: int, modulo: str) -> None:
+    """Uma linha do sumário: o número da seção, o título, o pontilhado e a página. Só o texto do título é
+    link, para a seção: o leitor de PDF pinta a área de todo link ao passar o mouse, e numa linha larga
+    inteira isso pesaria."""
     largura = pdf.w - pdf.l_margin - pdf.r_margin
     _garantir_espaco(pdf, ALTURA_DA_LINHA_DO_SUMARIO)
     y = pdf.get_y()
@@ -574,11 +575,12 @@ def _linha_do_sumario(pdf: ManualPDF, n: int, titulo: str, pagina: int) -> None:
     pdf.set_font("Helvetica", "B", TAMANHO_TEXTO)
     pdf.set_text_color(*cor_legivel(pdf.identidade.cor))
     pdf.cell(LARGURA_DO_NUMERO_DO_SUMARIO, ALTURA_DA_LINHA_DO_SUMARIO, f"{n}.")
-    pdf.set_font("Helvetica", "", TAMANHO_TEXTO)
-    pdf.set_text_color(*TEXTO_ESCURO)
+    pdf.set_font("Helvetica", "U", TAMANHO_TEXTO)       # sublinhado: mostra que o nome é um link
+    pdf.set_text_color(*cor_legivel(pdf.identidade.cor))        # a mesma cor dos links do texto
     texto = _caber(pdf, _latin1(_sem_negrito(titulo)),
                    largura - LARGURA_DO_NUMERO_DO_SUMARIO - LARGURA_DA_PAGINA_DO_SUMARIO - 8)
-    pdf.cell(pdf.get_string_width(texto) + 3, ALTURA_DA_LINHA_DO_SUMARIO, texto)
+    pdf.cell(pdf.get_string_width(texto) + 3, ALTURA_DA_LINHA_DO_SUMARIO, texto, link=f"#{modulo}")
+    pdf.set_font("Helvetica", "", TAMANHO_TEXTO)
     fim_do_pontilhado = pdf.w - pdf.r_margin - LARGURA_DA_PAGINA_DO_SUMARIO
     pontos = int((fim_do_pontilhado - pdf.get_x()) / pdf.get_string_width(". "))
     pdf.set_text_color(*CINZA_DO_PONTILHADO)
@@ -592,7 +594,7 @@ def _paragrafo(pdf: ManualPDF, texto: str) -> None:
     pdf.set_font("Helvetica", "", TAMANHO_TEXTO)
     pdf.set_text_color(*TEXTO_ESCURO)
     pdf.set_x(pdf.l_margin)
-    pdf.multi_cell(0, LINHA_DO_TEXTO, _md(texto), new_x="LMARGIN", new_y="NEXT", align="L", markdown=True)
+    pdf.multi_cell(0, LINHA_DO_TEXTO, _md(texto), new_x="LMARGIN", new_y="NEXT", align=ALINHAMENTO_DO_TEXTO, markdown=True)
     pdf.ln(ESPACO_ENTRE_BLOCOS)
 
 
@@ -647,7 +649,7 @@ def _aviso(pdf: ManualPDF, tipo: str, titulo: str, texto: str) -> None:
     if texto:
         pdf.set_font("Helvetica", "", TAMANHO_CORPO)
         pdf.set_text_color(*TEXTO_ESCURO)
-        pdf.multi_cell(miolo, LINHA_DO_CORPO, _md(texto), new_x="LEFT", new_y="NEXT", align="L", markdown=True)
+        pdf.multi_cell(miolo, LINHA_DO_CORPO, _md(texto), new_x="LEFT", new_y="NEXT", align=ALINHAMENTO_DO_TEXTO, markdown=True)
     pdf.set_y(y + altura + ESPACO_ENTRE_BLOCOS)
 
 
@@ -681,7 +683,7 @@ def _cartoes(pdf: ManualPDF, itens: list[tuple[str, str]]) -> None:
             pdf.set_xy(x + 4, pdf.get_y() + 1)
             pdf.set_font("Helvetica", "", TAMANHO_CORPO)
             pdf.set_text_color(*CINZA_DO_TEXTO)
-            pdf.multi_cell(miolo, LINHA_DO_CORPO, _md(texto), new_x="LEFT", new_y="NEXT", align="L", markdown=True)
+            pdf.multi_cell(miolo, LINHA_DO_CORPO, _md(texto), new_x="LEFT", new_y="NEXT", align=ALINHAMENTO_DO_TEXTO, markdown=True)
         pdf.set_y(y + altura + ESPACO_ENTRE_BLOCOS)
 
 
@@ -706,6 +708,7 @@ def _secao(pdf: ManualPDF, n: int, secao, textos: dict, nova_pagina: bool) -> in
         _garantir_espaco(pdf, 40)
     pdf.start_section(f"{n}. {_sem_negrito(secao.titulo)}")
     primeira_pagina = pdf.page_no()
+    pdf.set_link(name=secao.modulo, page=primeira_pagina, y=pdf.get_y())      # o destino do `[texto](#modulo)`
     pdf.set_font("Helvetica", "B", TAMANHO_PEQUENO)
     pdf.set_text_color(*cor_legivel(pdf.identidade.cor))
     with pdf.local_context():
@@ -749,6 +752,8 @@ def _montar(dados: dict, paginas: dict[int, int]) -> tuple[ManualPDF, dict[int, 
     identidade, textos, secoes = dados["identidade"], dados["textos"], dados["secoes"]
     pdf = ManualPDF(identidade, textos, dados["versao"])
     pdf.fotos = dados.get("fotos", {})
+    pdf.MARKDOWN_LINK_COLOR = cor_legivel(identidade.cor)
+    pdf.MARKDOWN_LINK_UNDERLINE = True
     pdf.add_page()
     _faixa_do_titulo(pdf, dados)
     _data(pdf, dados)
@@ -758,7 +763,7 @@ def _montar(dados: dict, paginas: dict[int, int]) -> tuple[ManualPDF, dict[int, 
         pdf.rotulo_de_volta = textos["voltar_sumario"]
         _subtitulo(pdf, textos["sumario"], cor_legivel(identidade.cor))
         for n, secao in enumerate(secoes, start=1):
-            _linha_do_sumario(pdf, n, secao.titulo, paginas.get(n, 0))
+            _linha_do_sumario(pdf, n, secao.titulo, paginas.get(n, 0), secao.modulo)
     achadas = {}
     for n, secao in enumerate(secoes, start=1):
         achadas[n] = _secao(pdf, n, secao, textos, nova_pagina=com_sumario)
@@ -804,9 +809,13 @@ def gerar_manual(root: Path, modulo: str | None = None, idioma: str = IDIOMA_PAD
         for secao in manual_md.listar_secoes(root):
             if training.caminho_do_roteiro(root, secao.modulo).is_file():      # sem roteiro a seção é só texto
                 manual_md.sincronizar(root, secao.modulo)
-    secoes = manual_md.listar_secoes(root)
+    secoes = manual_md.listar_secoes(root, idioma)
     if not secoes:
         raise ValueError("o manual ainda não tem seções: crie a primeira com `sentry manual <modulo>`")
+    quebradas = manual_md.ligacoes_quebradas(secoes)
+    if quebradas:
+        raise ValueError("; ".join(f'a seção {origem} liga para "#{alvo}", que não é uma seção do manual'
+                                   for origem, alvo in quebradas))
     com_roteiro = [secao for secao in secoes if training.caminho_do_roteiro(root, secao.modulo).is_file()]
     if tirar_fotos and not com_roteiro:
         raise ValueError("nenhuma seção tem roteiro em .sentry/training/: sem roteiro não há tela para fotografar")

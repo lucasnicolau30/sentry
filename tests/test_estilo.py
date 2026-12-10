@@ -55,7 +55,7 @@ def roteiro(raiz: Path, nome: str, *falas: str) -> Path:
 
 
 def secao(raiz: Path, nome: str, texto: str) -> Path:
-    caminho = raiz / ".sentry" / "manual" / "secoes" / f"{nome}.md"
+    caminho = raiz / ".sentry" / "manual" / "secoes" / "pt" / f"{nome}.md"
     caminho.parent.mkdir(parents=True, exist_ok=True)
     caminho.write_text(texto, encoding="utf-8")
     return caminho
@@ -202,7 +202,7 @@ def test_o_texto_escrito_a_mao_das_secoes_do_manual_e_verificado_com_arquivo_e_l
                                "Um cadastro poderoso para todos.\n")
     achados = avisos(projeto)
     assert len(achados) == 1
-    assert ".sentry/manual/secoes/cadastro.md:9" in achados[0] and "poderoso" in achados[0]
+    assert ".sentry/manual/secoes/pt/cadastro.md:9" in achados[0] and "poderoso" in achados[0]
 
 
 # cenario: a secao ignora o bloco de passos os comentarios e o front matter

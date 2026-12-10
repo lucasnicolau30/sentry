@@ -18,10 +18,10 @@ def test_gitignore_novo_ignora_a_pasta_de_trabalho_do_brag(tmp_path: Path) -> No
     assert "brag-output/" in linhas
     assert ".sentry/video/" in linhas
     assert ".sentry/media/" not in linhas
-    # spec não é ignorada; o relatório é
+    # spec não é ignorada; o latest.md local é, o da task (latest-<task>.md) vai para o Git
     assert ".sentry/specs/" not in linhas
     assert ".sentry/reports/*" in linhas
-    assert "!.sentry/reports/latest-*.md" not in linhas
+    assert "!.sentry/reports/latest-*.md" in linhas
 
 
 # cenario: gitignore existente ganha a linha sem duplicar e sem perder as do usuario

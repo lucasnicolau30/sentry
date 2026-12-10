@@ -39,9 +39,9 @@ def test_o_que_voce_pode_fazer_tem_um_card_dos_videos_que_gastam_tokens():
     pt, en = _plano(pt), _plano(en)
     assert "Gere os vídeos" in pt and "Make the videos" in en
     assert "sentry promo gera o vídeo do projeto e sentry training grava o treinamento de um módulo" in pt
-    assert "Usam o agente e gastam tokens, só quando você pede; o veredito não muda." in pt
+    assert "O promo e o training --agent usam o agente e gastam tokens, só quando você pede; o veredito não muda." in pt
     assert "sentry promo makes the project video and sentry training records a module's training" in en
-    assert "Both use the agent and spend tokens, only when you ask; the verdict doesn't change." in en
+    assert "The promo and training --agent use the agent and spend tokens, only when you ask; the verdict doesn't change." in en
 
 
 # cenario: os cards de o que voce pode fazer fecham o grid de tres colunas

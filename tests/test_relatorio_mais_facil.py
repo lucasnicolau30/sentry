@@ -62,7 +62,7 @@ def test_contexto_conta_os_casos():
 def test_review_mostra_o_resumo_e_o_caminho(tmp_path: Path, monkeypatch, capsys):
     _projeto(tmp_path, monkeypatch)
     capsys.readouterr()
-    cli.main(["review", "--no-tests"])
+    cli.main(["review", "--task", "t", "--no-tests"])
     saida = capsys.readouterr().out
     assert "# Sentry Report" in saida and "Relatório completo:" in saida and "latest-" in saida
     assert "## Matriz de casos" not in saida and "## Classes não aplicáveis" not in saida
@@ -71,7 +71,7 @@ def test_review_mostra_o_resumo_e_o_caminho(tmp_path: Path, monkeypatch, capsys)
 # cenario: sentry report continua mostrando o relatorio inteiro
 def test_report_continua_mostrando_tudo(tmp_path: Path, monkeypatch, capsys):
     _projeto(tmp_path, monkeypatch)
-    cli.main(["review", "--no-tests"])
+    cli.main(["review", "--task", "t", "--no-tests"])
     capsys.readouterr()
     cli.main(["report"])
     assert "## Matriz de casos" in capsys.readouterr().out
@@ -92,7 +92,7 @@ def test_review_resume_as_classes_nao_aplicaveis(tmp_path: Path, monkeypatch, ca
     arquivo = raiz / ".sentry/specs/demo/CASES.md"
     arquivo.write_text(arquivo.read_text(encoding="utf-8") + f"\n## Classes não aplicáveis\n\n{dispensas}", encoding="utf-8")
     capsys.readouterr()
-    cli.main(["review", "--no-tests"])
+    cli.main(["review", "--task", "t", "--no-tests"])
     saida = capsys.readouterr().out
     assert "7 classe(s) não aplicável(is)" in saida
     assert saida.count("[classe nao aplicavel]") == 0

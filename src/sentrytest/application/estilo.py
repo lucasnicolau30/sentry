@@ -2,7 +2,7 @@
 
 Os padrões de texto genérico em português (palavras e frases de enchimento, "não é X, é Y",
 gerundismo) vivem aqui, no pacote, para a validação rodar em qualquer máquina. A fonte onde se
-edita a lista é `no-ai-slop/padroes-pt-br.md` no vault do Lucas; quando ela muda, esta é atualizada
+edita a lista é `escrita-direta/padroes-pt-br.md` no vault do Lucas; quando ela muda, esta é atualizada
 à mão. A lista é de português: com `idioma: en` no `brand.md` o texto não é verificado.
 
 Tudo aqui é aviso, nunca erro: um texto fora do padrão não reprova o `check`. As regras de
@@ -156,7 +156,8 @@ def _linhas_de_quem_escreve(texto: str):
 def _avisos_dos_textos_escritos_a_mao(root: Path, evitar: list[str]) -> list[str]:
     """Das seções do manual e dos slides: o que o Sentry gera (o bloco de passos) fica de fora."""
     avisos = []
-    for pasta in (root / PASTA_DAS_SECOES, root / PASTA_DOS_SLIDES):
+    from .manual_md import pasta_do_idioma
+    for pasta in (pasta_do_idioma(root), root / PASTA_DOS_SLIDES):
         for arquivo in sorted(pasta.glob("*.md")) if pasta.is_dir() else []:
             origem = arquivo.relative_to(root).as_posix()
             for n, linha in _linhas_de_quem_escreve(arquivo.read_bytes().decode("utf-8")):

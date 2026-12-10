@@ -25,7 +25,7 @@ def test_gitignore_novo_nao_exclui_specs_e_ignora_os_relatorios(tmp_path: Path) 
     content=(tmp_path/'.gitignore').read_text(encoding='utf-8')
     assert '.sentry/specs/' not in content
     assert '.sentry/reports/*' in content
-    assert '!.sentry/reports/latest-*.md' not in content.splitlines()  # so' no comentario que ensina a versionar
+    assert '!.sentry/reports/latest-*.md' in content.splitlines()  # o relatorio da task sobe no push
     assert '.sentry/reports/\n' not in content  # padrao antigo bloquearia uma negacao escrita pelo dev
 
 # cenario: specs saem do gitignore na proxima inicializacao
