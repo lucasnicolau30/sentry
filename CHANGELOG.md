@@ -2,6 +2,19 @@
 
 ## Não publicado
 
+### Corrigido: o `sentry archive` por rota fotografa o conteúdo que depende da rolagem já completo
+
+Contador, passos e provas que avançam com a rolagem saíam no estado do começo da página (✗ e 0%, por exemplo), e uma seção presa à tela (`position: sticky` com a altura da janela, dentro de uma faixa mais alta) saía com o título e um bloco preto do tamanho da faixa.
+
+- **Agora:** o Sentry pede ao navegador "reduzir movimento" (o app mostra o estado de repouso e o print sai igual em desktop e mobile, com o personagem da home no topo) e rola até o fim da página antes do print, em desktop e em mobile. Numa seção presa, ele recolhe a faixa para a altura de uma tela, e o print fica mais curto que a página real. O `README.md` do módulo avisa.
+- **Não muda:** menu lateral preso. Página que cabe numa tela não rola.
+
+### Mudou: o `README.md` do módulo arquivado por rota diz de que código saíram os prints
+
+- **Alterações pendentes:** a linha do commit avisa quando os prints saíram com alterações ainda não commitadas (fora de `.sentry/`).
+- **`legendas`:** em `[modules.<nome>]`, `legendas = { "/erro" = "Erro 500" }` diz o que cada rota é, e a tabela ganha a coluna "O que é". Legenda para rota que `rotas` não declara é recusada.
+- **Versão que já existe:** rodar a mesma versão de novo avisa "a versão 1.0.0 do módulo home já existe e será substituída" antes de trocar a pasta. A troca continua igual.
+
 ### Mudou: os modelos de CI dizem o que o serviço precisa dar
 
 Os modelos de `sentry hook install --ci` (GitHub Actions) e `--ci azure` (Azure Pipelines) não mudam no que executam. O topo de cada um agora lista o que qualquer CI precisa dar ao Sentry, e os valores que dependem do serviço vêm marcados.

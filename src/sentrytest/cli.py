@@ -26,7 +26,7 @@ from .adapters.terminal import (
 from .domain.models import to_json
 from .application.archive import (
     PRIMEIRA_VERSAO, is_route_module, module_route_specs, record_module, resolve_specs,
-    write_archive, write_archive_rotas)
+    storage_path, write_archive, write_archive_rotas)
 from .application.formatting import format_instant
 from .application.promo import IDIOMA_PADRAO, IDIOMAS, agente_declarado, gerar_promo, ultimo_arquivo_do_brag
 from .application.brand import ler_identidade_do_app, preencher_arquivo, validar_brand
@@ -796,9 +796,11 @@ def _archive(root: Path, args, *, parser: argparse.ArgumentParser | None = None)
         symbol = VERDICT_SYMBOL.get(status, "?")
         print(f"{paint(symbol, VERDICT_COLOR.get(status, 'gray'))} {status.capitalize()}: nada foi arquivado.")
         return codigo
+    _avisar_versao_existente(root, args)
     destino = write_archive(root, args.module, args.version, payload, specs,
                             incluir_imagem=incluir_imagem, incluir_video=incluir_video,
-                            output_dir=(config.get("e2e") or {}).get("output_dir"))
+                            output_dir=(config.get("e2e") or {}).get("output_dir"),
+                            alteracoes_pendentes=LocalGitAdapter(root).has_pending_changes())
     if pedidas:
         record_module(root, args.module, specs)
     print(f"{paint(VERDICT_SYMBOL['aprovado'], 'green')} {args.module} v{args.version} arquivado em "
@@ -929,6 +931,12 @@ def _manual(root: Path, args, *, parser: argparse.ArgumentParser | None = None) 
               f"{', '.join(resultado.sem_identidade)}, e o PDF usou o padrão (nome do projeto, cor neutra, sem logo)")
     return EXIT_OK
 
+def _avisar_versao_existente(root: Path, args) -> None:
+    """Rearquivar a mesma versão troca a pasta inteira: o aviso sai antes de apagar."""
+    if (storage_path(root) / f"{args.module}-{args.version}").exists():
+        print(f"{paint('⚠', 'yellow')} a versão {args.version} do módulo {args.module} já existe "
+              f"e será substituída")
+
 def _archive_rotas(root: Path, args, config: dict, modulo_config: dict, *,
                    parser: argparse.ArgumentParser | None = None) -> int:
     """Modo por rota de `archive`: fotografa cada rota declarada em
@@ -956,10 +964,13 @@ def _archive_rotas(root: Path, args, config: dict, modulo_config: dict, *,
             symbol = VERDICT_SYMBOL.get(status, "?")
             print(f"{paint(symbol, VERDICT_COLOR.get(status, 'gray'))} {status.capitalize()}: nada foi arquivado.")
             return codigo
+    _avisar_versao_existente(root, args)
+    git = LocalGitAdapter(root)
     try:
         destino, houve_falha = write_archive_rotas(
             root, args.module, args.version, modulo_config, config,
-            gravar_video=args.video, payload=payload, commit=LocalGitAdapter(root).head())
+            gravar_video=args.video, payload=payload, commit=git.head(),
+            alteracoes_pendentes=git.has_pending_changes())
     except (ValueError, FileNotFoundError) as error:
         _print_app_error(str(error), parser=parser)
         return EXIT_INFRA

@@ -94,6 +94,15 @@ def module_routes(modulo_config: dict) -> list[str]:
     return list(modulo_config.get("rotas") or [])
 
 
+def module_legendas(modulo_config: dict) -> dict[str, str]:
+    """`legendas` opcional do módulo: o que cada rota é, em uma frase (ex.: `"/erro" = "Erro 500"`)."""
+    legendas = modulo_config.get("legendas") or {}
+    if not isinstance(legendas, dict) or not all(isinstance(v, str) for v in legendas.values()):
+        raise ValueError("'legendas' do módulo deve ser uma tabela de rota para texto "
+                         '(ex.: legendas = { "/erro" = "Erro 500" })')
+    return {str(rota): texto for rota, texto in legendas.items()}
+
+
 def module_requires_login(modulo_config: dict) -> bool:
     return bool(modulo_config.get("login", False))
 
@@ -185,9 +194,17 @@ def capture_routes(root: Path, routes: list[str], *, login: dict | None, destino
     return manifesto
 
 
+def _linha_do_commit(commit: str | None, alteracoes_pendentes: bool | None) -> str:
+    texto = f"- Commit: {commit[:12] if commit else 'indisponível'}"
+    if alteracoes_pendentes:
+        texto += " — prints tirados com alterações ainda não commitadas (fora de .sentry/)"
+    return texto
+
+
 def render_readme_rotas(module: str, version: str, manifesto: dict, *,
                         certificado: bool, payload: dict | None = None,
-                        commit: str | None = None) -> str:
+                        commit: str | None = None, alteracoes_pendentes: bool | None = None,
+                        legendas: dict[str, str] | None = None) -> str:
     """README do módulo arquivado por rota. Sem specs (`certificado=False`)
     o veredito vira uma frase que deixa claro que não há certificação --
     do contrário um print sem asserção nenhuma passaria por prova de que o
@@ -198,30 +215,39 @@ def render_readme_rotas(module: str, version: str, manifesto: dict, *,
         f"# Módulo {module} — v{version}",
         "",
         f"- Arquivado em: {format_instant(timestamp)}",
-        f"- Commit: {commit[:12] if commit else 'indisponível'}",
+        _linha_do_commit(commit, alteracoes_pendentes),
     ]
     if certificado and payload:
         verdict = (payload.get("data", {}).get("verdict") or {}).get("status", "inconclusivo")
         linhas.append(f"- Veredito: {verdict.capitalize()}")
     else:
         linhas.append("- Veredito: sem certificação — registro visual")
-    linhas += ["", "## Rotas fotografadas", "", "| Rota | Desktop | Mobile |", "|---|---|---|"]
+    legendas = legendas or {}
+    cabecalho = "| Rota | O que é | Desktop | Mobile |" if legendas else "| Rota | Desktop | Mobile |"
+    linhas += ["", "## Rotas fotografadas", "", cabecalho, "|---|---|---|---|" if legendas else "|---|---|---|"]
     for item in manifesto.get("rotas", []):
         rota = item["rota"]
         slug = item["slug"]
+        legenda = f" {legendas.get(rota) or '—'} |" if legendas else ""
         if item.get("erro"):
-            linhas.append(f"| {rota} | falhou: {item['erro']} | — |")
+            linhas.append(f"| {rota} |{legenda} falhou: {item['erro']} | — |")
             continue
         arquivos = item.get("arquivos", [])
         desktop = f"[print]({slug}/desktop.png)" if "desktop.png" in arquivos else "—"
         mobile = f"[print]({slug}/mobile.png)" if "mobile.png" in arquivos else "—"
-        linhas.append(f"| {rota} | {desktop} | {mobile} |")
+        linhas.append(f"| {rota} |{legenda} {desktop} | {mobile} |")
     linhas += ["", "## Limitações", ""]
     if not certificado:
         linhas.append("- Módulo sem specs associadas: os prints e vídeos aqui são registro do "
                       "estado visual, não certificação de que o módulo funciona.")
     linhas.append("- Animações de entrada por rolagem: o Sentry as dispara todas antes do print, então a "
                   "página aparece já revelada, como para quem rolou até o fim.")
+    linhas.append("- Movimento reduzido: o Sentry pede ao navegador \"reduzir movimento\", então o app mostra o "
+                  "estado de repouso (um personagem que seguiria a rolagem fica parado onde começa). App que "
+                  "ignora essa preferência sai como é.")
+    linhas.append("- Conteúdo que depende da rolagem (contador, passos, seção presa à tela): o Sentry rola até o "
+                  "fim antes do print, então aparece completo. Numa seção presa, ele recolhe a faixa para a "
+                  "altura de uma tela, e o print fica mais curto que a página real.")
     linhas.append("- Estado que a URL não alcança sozinha (dado específico já salvo no banco, "
                   "modal aberto por interação) não é capturado nesta versão.")
     return "\n".join(linhas) + "\n"
@@ -229,7 +255,8 @@ def render_readme_rotas(module: str, version: str, manifesto: dict, *,
 
 def write_archive_rotas(root: Path, module: str, version: str, modulo_config: dict, config: dict, *,
                         gravar_video: bool = False, node_bin: str = "node",
-                        payload: dict | None = None, commit: str | None = None) -> tuple[Path, bool]:
+                        payload: dict | None = None, commit: str | None = None,
+                        alteracoes_pendentes: bool | None = None) -> tuple[Path, bool]:
     """Escreve `.sentry/storage/<modulo>-<versao>/` no modo por rotas: uma
     subpasta por rota fotografada, mais o README. Sobrescreve a pasta quando
     a versão já existe, igual ao modo por specs.
@@ -244,6 +271,10 @@ def write_archive_rotas(root: Path, module: str, version: str, modulo_config: di
     if not routes:
         raise ValueError(
             f"módulo {module} declara 'rotas' vazia; adicione ao menos uma rota em [modules.{module}]")
+    legendas = module_legendas(modulo_config)
+    sobrando = [rota for rota in legendas if rota not in routes]
+    if sobrando:
+        raise ValueError(f"módulo {module}: 'legendas' tem rota que 'rotas' não declara: {', '.join(sobrando)}")
     login = None
     if module_requires_login(modulo_config):
         login = resolve_login(config)
@@ -257,7 +288,8 @@ def write_archive_rotas(root: Path, module: str, version: str, modulo_config: di
                                gravar_video=gravar_video, node_bin=node_bin)
     specs = module_route_specs(modulo_config)
     readme = render_readme_rotas(module, version, manifesto, certificado=bool(specs),
-                                 payload=payload if specs else None, commit=commit)
+                                 payload=payload if specs else None, commit=commit,
+                                 alteracoes_pendentes=alteracoes_pendentes, legendas=legendas)
     (destino / "README.md").write_text(readme, encoding="utf-8")
     houve_falha = any(item.get("erro") for item in manifesto.get("rotas", []))
     return destino, houve_falha
@@ -323,7 +355,8 @@ def _media_evidences(case: dict, *, incluir_imagem: bool = True, incluir_video: 
 
 def render_readme(module: str, version: str, payload: dict, specs: list[str],
                   linhas_de_media: list[tuple[str, str]], *,
-                  incluir_imagem: bool = True, incluir_video: bool = True) -> str:
+                  incluir_imagem: bool = True, incluir_video: bool = True,
+                  alteracoes_pendentes: bool | None = None) -> str:
     data = payload.get("data") or {}
     configuration = data.get("configuration") or {}
     coverage = configuration.get("coverage") or {}
@@ -338,7 +371,7 @@ def render_readme(module: str, version: str, payload: dict, specs: list[str],
         f"# Módulo {module} — v{version}",
         "",
         f"- Arquivado em: {format_instant(data.get('timestamp'))}",
-        f"- Commit: {commit[:12] if commit else 'indisponível'}",
+        _linha_do_commit(commit, alteracoes_pendentes),
         f"- Veredito: {verdict.capitalize()}",
         f"- Specs: {', '.join(specs)}",
         f"- Cobertura global: {cobertura}",
@@ -381,7 +414,7 @@ def render_readme(module: str, version: str, payload: dict, specs: list[str],
 
 def write_archive(root: Path, module: str, version: str, payload: dict, specs: list[str], *,
                   incluir_imagem: bool = True, incluir_video: bool = True,
-                  output_dir: str | None = None) -> Path:
+                  output_dir: str | None = None, alteracoes_pendentes: bool | None = None) -> Path:
     """Escreve `.sentry/storage/<modulo>-<versao>/` com a mídia e o README.
 
     Sobrescreve a pasta quando a versão já existe: rearquivar é dizer que a
@@ -419,6 +452,7 @@ def write_archive(root: Path, module: str, version: str, payload: dict, specs: l
             linhas_de_media.append((nome_unico, caminho))
     (destino / "README.md").write_text(
         render_readme(module, version, payload, specs, linhas_de_media,
-                      incluir_imagem=incluir_imagem, incluir_video=incluir_video),
+                      incluir_imagem=incluir_imagem, incluir_video=incluir_video,
+                      alteracoes_pendentes=alteracoes_pendentes),
         encoding="utf-8")
     return destino

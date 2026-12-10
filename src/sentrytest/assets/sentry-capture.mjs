@@ -90,8 +90,11 @@ const OBSERVADOR_SEMPRE_VISIVEL = () => {
 // (um cursor piscando) não mexe no DOM e não atrapalha.
 const DOM_QUIETO_MS = 800;
 const LIMITE_DA_ESPERA_MS = 10000;
+// Depois de rolar até o fim a página já assentou: só falta o que a rolagem mexe, e isso vem logo.
+const LIMITE_DEPOIS_DA_ROLAGEM_MS = 3000;
+const ESPERA_DE_ANIMACAO_DEPOIS_DA_ROLAGEM_MS = 1500;
 
-async function aguardarDomQuieto(page) {
+async function aguardarDomQuieto(page, limiteMs = LIMITE_DA_ESPERA_MS) {
   await page.evaluate(({ quieto, limite }) => new Promise((resolve) => {
     let temporizador;
     const observador = new MutationObserver(() => {
@@ -108,7 +111,7 @@ async function aguardarDomQuieto(page) {
       subtree: true, childList: true, attributes: true, characterData: true,
     });
     temporizador = setTimeout(terminar, quieto);
-  }), { quieto: DOM_QUIETO_MS, limite: LIMITE_DA_ESPERA_MS });
+  }), { quieto: DOM_QUIETO_MS, limite: limiteMs });
 }
 
 async function revelarPagina(page) {
@@ -121,6 +124,55 @@ async function revelarPagina(page) {
   await waitForAnimationsToSettle(page);
 }
 
+// Muita página mostra o conteúdo conforme a rolagem avança: um contador que sobe, um passo a
+// passo que se completa, uma seção presa à tela (`position: sticky` com a altura da janela,
+// dentro de uma faixa muito mais alta). Um print de página inteira sem rolar pega tudo no
+// começo: contador em zero, passos por fazer, faixa vazia com a altura toda da rolagem.
+// Aqui a seção presa é recolhida para a altura de uma tela e a página vai ao fim: o que está
+// acima da janela fica com a rolagem já cumprida e aparece completo. Sticky menor que a
+// janela (índice lateral) volta ao lugar dele no fluxo. Página que cabe numa tela não rola.
+async function levarAoFimDaPagina(page) {
+  const { recolheu, rolou } = await page.evaluate(() => {
+    let recolheu = false;
+    for (const elemento of document.querySelectorAll("*")) {
+      if (getComputedStyle(elemento).position !== "sticky") continue;
+      const faixa = elemento.parentElement;
+      const altura = elemento.getBoundingClientRect().height;
+      const ehFaixaDeRolagem = faixa && faixa !== document.body && faixa !== document.documentElement
+        && altura >= window.innerHeight * 0.9
+        && faixa.getBoundingClientRect().height > altura + 50;
+      if (ehFaixaDeRolagem) {
+        faixa.style.height = `${altura}px`;
+        faixa.style.minHeight = "0";
+        recolheu = true;
+      }
+      // Preso à janela, o elemento (um índice lateral, por exemplo) ficaria no fim da página,
+      // onde a rolagem para: volta para o lugar dele no fluxo, onde está ao abrir a página.
+      elemento.style.position = "relative";
+      elemento.style.top = "auto";
+    }
+    const maisAltaQueATela = document.documentElement.scrollHeight > window.innerHeight + 1;
+    if (maisAltaQueATela) window.scrollTo(0, document.documentElement.scrollHeight);
+    return { recolheu, rolou: maisAltaQueATela };
+  });
+  if (rolou) {
+    await aguardarDomQuieto(page, LIMITE_DEPOIS_DA_ROLAGEM_MS);
+    await waitForAnimationsToSettle(page, ESPERA_DE_ANIMACAO_DEPOIS_DA_ROLAGEM_MS);
+  }
+  return recolheu;
+}
+
+// Devolve se a recolha mexeu no estilo da página: nesse caso o próximo tamanho de tela começa de
+// uma página recarregada (`recarregar`). Sem recolha, só a rolagem mudou, e a próxima a refaz.
+async function fotografar(page, url, viewport, arquivo, recarregar) {
+  await page.setViewportSize(viewport);
+  if (recarregar) await page.goto(url);
+  await revelarPagina(page);
+  const recolheu = await levarAoFimDaPagina(page);
+  await page.screenshot({ path: arquivo, fullPage: true });
+  return recolheu;
+}
+
 async function main() {
   const configPath = process.argv[2];
   const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
@@ -130,8 +182,11 @@ async function main() {
   const browser = await chromium.launch();
   try {
     const videoDir = path.join(outDir, "_video_tmp");
+    // "Reduzir movimento": o app mostra o estado de repouso, sem o que viaja com a rolagem (um
+    // personagem que segue a página, uma prova que avança), e o print sai igual em desktop e mobile.
     const context = await browser.newContext({
       viewport: VIEWPORTS.desktop,
+      reducedMotion: "reduce",
       recordVideo: video ? { dir: videoDir } : undefined,
     });
     await context.addInitScript(OBSERVADOR_SEMPRE_VISIVEL);
@@ -155,15 +210,10 @@ async function main() {
       fs.mkdirSync(pasta, { recursive: true });
       const item = { rota, slug, arquivos: [] };
       try {
-        await page.setViewportSize(VIEWPORTS.desktop);
-        await page.goto(new URL(rota, baseURL).toString());
-        await revelarPagina(page);
-        await page.screenshot({ path: path.join(pasta, "desktop.png"), fullPage: true });
+        const url = new URL(rota, baseURL).toString();
+        const recolheu = await fotografar(page, url, VIEWPORTS.desktop, path.join(pasta, "desktop.png"), true);
         item.arquivos.push("desktop.png");
-
-        await page.setViewportSize(VIEWPORTS.mobile);
-        await revelarPagina(page);
-        await page.screenshot({ path: path.join(pasta, "mobile.png"), fullPage: true });
+        await fotografar(page, url, VIEWPORTS.mobile, path.join(pasta, "mobile.png"), recolheu);
         item.arquivos.push("mobile.png");
       } catch (erroRota) {
         item.erro = mensagemAmigavel(erroRota, baseURL);

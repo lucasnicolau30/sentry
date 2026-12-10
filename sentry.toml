@@ -51,3 +51,21 @@ rotas = [
   "/docs?tab=commands",
   "/docs?tab=papers",
 ]
+
+[modules.home]
+rotas = ["/"]
+
+[modules.docs]
+rotas = [
+  "/docs?tab=start",
+  "/docs?tab=setup",
+  "/docs?tab=workflow",
+  "/docs?tab=videos",
+  "/docs?tab=commands",
+  "/docs?tab=papers",
+]
+legendas = { "/docs?tab=start" = "Comece aqui", "/docs?tab=setup" = "Setup e configuração", "/docs?tab=workflow" = "O fluxo de trabalho", "/docs?tab=videos" = "Vídeos", "/docs?tab=commands" = "Comandos e Habilidades", "/docs?tab=papers" = "Papers" }
+
+[modules.erro]
+rotas = ["/erro", "/rota-que-nao-existe"]
+legendas = { "/erro" = "Erro 500: algo deu errado no servidor", "/rota-que-nao-existe" = "404: página não encontrada" }

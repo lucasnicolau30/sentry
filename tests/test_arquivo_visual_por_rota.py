@@ -340,3 +340,6 @@ def test_readme_do_modulo_avisa_que_as_animacoes_de_entrada_foram_disparadas(com
     limitacoes = readme[readme.index("## Limitações"):]
     assert "Animações de entrada por rolagem" in limitacoes
     assert "já revelada" in limitacoes
+    assert "reduzir movimento" in limitacoes
+    assert "Conteúdo que depende da rolagem" in limitacoes
+    assert "mais curto que a página real" in limitacoes

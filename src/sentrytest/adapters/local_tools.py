@@ -39,6 +39,13 @@ class LocalGitAdapter:
         result = self._run("rev-parse", "HEAD")
         return result.stdout.strip() if result.returncode == 0 else None
 
+    def has_pending_changes(self) -> bool | None:
+        """Há alteração não commitada (arquivo mudado ou novo) fora de `.sentry/`? `.sentry/`
+        fica de fora porque é onde o próprio Sentry grava: os prints, os relatórios e o manual
+        não são o código que o print mostra. None fora de repositório Git."""
+        result = self._run("status", "--porcelain", "--", ".", ":(exclude).sentry")
+        return bool(result.stdout.strip()) if result.returncode == 0 else None
+
     def status_summary(self) -> tuple[str | None, bool | None]:
         """(branch atual, arvore limpa) para a linha `git repo` do `init` --
         so' o que da' para saber sem montar diff nenhum. `(None, None)` fora
