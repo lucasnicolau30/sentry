@@ -68,7 +68,7 @@ function Rodadas({ tick }: { tick: number }) {
     <div className="space-y-1">
       <p className={apagado}>Achados novos: nenhum</p>
       <p>
-        Cobertura global: <span className={`inline-block transition-transform duration-300 ${depois ? `${verde} scale-110` : "text-white"}`}>+0.22</span>
+        Variação da cobertura global: <span className={`inline-block transition-transform duration-300 ${depois ? `${verde} scale-110` : "text-white"}`}>+0.22</span>
       </p>
     </div>
   );

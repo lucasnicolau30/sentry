@@ -459,7 +459,7 @@ const principlesByLang: Record<"pt" | "en", Card[]> = {
       title: "Determinístico e auditável",
       description: (
         <>
-          Dez regras com severidade configurável. O{" "}
+          Treze regras com severidade configurável. O{" "}
           <span className="text-[var(--text-h)]">Sentry</span> nunca chama um
           modelo para chegar ao veredito, então cada veredito é reproduzível. Os vídeos
           opcionais gastam tokens, só quando você pede, e ficam fora disso.
@@ -486,7 +486,7 @@ const principlesByLang: Record<"pt" | "en", Card[]> = {
       title: "Deterministic and auditable",
       description: (
         <>
-          Ten rules with configurable severity.{" "}
+          Thirteen rules with configurable severity.{" "}
           <span className="text-[var(--text-h)]">Sentry</span> never calls a
           model to reach a verdict, so every verdict is reproducible. The optional
           videos spend tokens, only when you ask, and sit outside that.
@@ -587,8 +587,9 @@ const actionsByLang: Record<"pt" | "en", Card[]> = {
       description: (
         <>
           <Cmd>sentry promo</Cmd> gera o vídeo do projeto e{" "}
-          <Cmd>sentry training</Cmd> grava o treinamento de um módulo. Usam o
-          agente e gastam tokens, só quando você pede; o veredito não muda. Detalhes na
+          <Cmd>sentry training</Cmd> grava o treinamento de um módulo. O{" "}
+          <Cmd>promo</Cmd> e o <Cmd>training --agent</Cmd> usam o agente e
+          gastam tokens, só quando você pede; o veredito não muda. Detalhes na
           aba Vídeos.
         </>
       ),
@@ -685,9 +686,10 @@ const actionsByLang: Record<"pt" | "en", Card[]> = {
       description: (
         <>
           <Cmd>sentry promo</Cmd> makes the project video and{" "}
-          <Cmd>sentry training</Cmd> records a module's training. Both use the
-          agent and spend tokens, only when you ask; the verdict doesn't change.
-          Details in the Videos tab.
+          <Cmd>sentry training</Cmd> records a module's training. The{" "}
+          <Cmd>promo</Cmd> and <Cmd>training --agent</Cmd> use the agent and
+          spend tokens, only when you ask; the verdict doesn't change. Details
+          in the Videos tab.
         </>
       ),
     },
@@ -878,20 +880,21 @@ function GetStartedContent({ onNextClick }: { onNextClick: () => void }) {
         <p className="mt-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
           {lang === "pt" ? (
             <>
-              O <span className="text-[var(--text-h)]">Sentry</span> é uma CLI
-              de qualidade de teste orientada a mudança. O agente de IA declara
-              a intenção em markdown; o{" "}
-              <span className="text-[var(--text-h)]">Sentry</span> mede a
-              realidade: roda a suíte, lê o diff e a cobertura, e emite um
-              veredito auditável.
+              Seu agente de IA diz que testou. O{" "}
+              <span className="text-[var(--text-h)]">Sentry</span> confere se é
+              verdade: roda os testes, mede o que a mudança cobriu e dá um
+              veredito que você pode auditar. Cada caso declarado precisa de um
+              teste que rodou, o teste de um caso novo tem de falhar sem o
+              código novo, e o commit que reprova não sai.
             </>
           ) : (
             <>
-              <span className="text-[var(--text-h)]">Sentry</span> is a
-              change-oriented test quality CLI. The AI agent declares intent in
-              markdown; <span className="text-[var(--text-h)]">Sentry</span>{" "}
-              measures reality: it runs the suite, reads the diff and coverage,
-              and issues an auditable verdict.
+              Your AI agent says it tested it.{" "}
+              <span className="text-[var(--text-h)]">Sentry</span> checks
+              whether that's true: it runs the tests, measures what the change
+              covered and gives a verdict you can audit. Each declared case
+              needs a test that ran, the test of a new case has to fail without
+              the new code, and a commit that fails doesn't go out.
             </>
           )}
         </p>
@@ -988,8 +991,9 @@ function arvoreSentry(t: (pt: string, en: string) => string): LinhaArvore[] {
     { nome: t("cadastro-de-cliente", "customer-registration") + "/", nivel: 1 },
     { nome: "PROMPT.md", nivel: 2 },
     { nome: "CASES.md", nivel: 2 },
-    { nome: "reports/", nivel: 0, onde: "local" },
-    { nome: "latest-<data>.md", nivel: 1 },
+    { nome: "reports/", nivel: 0 },
+    { nome: t("latest-<tarefa>.md", "latest-<task>.md"), nivel: 1, onde: "git", nota: t("o relatório de cada task, sobe no push", "each task's report, goes up with the push") },
+    { nome: "latest.md", nivel: 1, onde: "local", nota: t("o de run, status, watch e archive", "from run, status, watch and archive") },
     { nome: "slides/", nivel: 0, onde: "git" },
     { nome: t("cadastro-de-cliente", "customer-registration") + ".md", nivel: 1 },
     { nome: "prompts/", nivel: 0, onde: "git", nota: t("só depois do sentry prompts eject", "only after sentry prompts eject") },
@@ -1191,7 +1195,7 @@ function SetupContent({
             <CodeBlock lines={["python --version", "Python 3.11.0"]} />
             <p className="mb-3 mt-4 text-left text-lg leading-relaxed text-[var(--text)]/80">
               {t(
-                "Se a versão for menor que 3.11 ou o comando não existir, instale uma versão atual antes de continuar. Recomendamos usar uma venv (ambiente virtual) em cada projeto: ela isola as dependências do Sentry das do resto da máquina e evita conflito entre projetos. Crie e ative a sua:",
+                "Se a versão for menor que 3.11 ou o comando não existir, instale uma versão atual antes de continuar. Use uma venv (ambiente virtual) em cada projeto: ela isola as dependências do Sentry das do resto da máquina e evita conflito entre projetos. Crie e ative a sua:",
                 "If the version is below 3.11 or the command doesn't exist, install a current version before continuing. We recommend using a venv (virtual environment) for each project: it keeps Sentry's dependencies apart from the rest of your machine and avoids conflicts between projects. Create and activate yours:",
               )}
             </p>
@@ -1631,8 +1635,17 @@ function SetupContent({
             <p className="text-left text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
-                  A evidência gerada (execuções, banco e relatórios) fica fora
-                  do Git, com uma exceção deliberada:{" "}
+                  O relatório de cada task sobe no push, em{" "}
+                  <span className="text-[var(--text-h)]">.sentry/reports/latest-&lt;task&gt;.md</span>.
+                  Assim o time vê no próprio repositório o que foi testado em
+                  cada mudança e o resultado. O nome vem do{" "}
+                  <span className="text-[var(--text-h)]">--task</span> do{" "}
+                  <span className="text-[var(--text-h)]">sentry review</span>: rodar a mesma
+                  task de novo troca o arquivo dela, e o git log guarda as
+                  versões antigas. Ficam fora do Git as execuções, o banco e o
+                  relatório local. O histórico fica local, e o{" "}
+                  <span className="text-[var(--text-h)]">sentry history</span>{" "}
+                  compara as execuções. Também vai para o Git:{" "}
                   <span className="text-[var(--text-h)]">.sentry/storage/</span>{" "}
                   é versionado, porque é ali que{" "}
                   <span className="text-[var(--text-h)]">sentry archive</span>{" "}
@@ -1656,8 +1669,17 @@ function SetupContent({
                 </>
               ) : (
                 <>
-                  Generated evidence (runs, database and reports) stays out of
-                  Git, with one deliberate exception:{" "}
+                  The report of each task goes up with the push, in{" "}
+                  <span className="text-[var(--text-h)]">.sentry/reports/latest-&lt;task&gt;.md</span>.
+                  That way the team sees, in the repository itself, what was tested in
+                  each change and the result. The name comes from the{" "}
+                  <span className="text-[var(--text-h)]">--task</span> of{" "}
+                  <span className="text-[var(--text-h)]">sentry review</span>: running the same
+                  task again replaces its file, and git log keeps the old
+                  versions. Runs, the database and the local report stay out of
+                  Git. The history stays local, and{" "}
+                  <span className="text-[var(--text-h)]">sentry history</span>{" "}
+                  compares the runs. Also versioned:{" "}
                   <span className="text-[var(--text-h)]">.sentry/storage/</span>{" "}
                   is versioned, since that's where{" "}
                   <span className="text-[var(--text-h)]">sentry archive</span>{" "}
@@ -2068,7 +2090,7 @@ function WorkflowContent({
             </h2>
             {lang === "pt" ? (
               <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
-                Roda a suíte, lê diff e cobertura, aplica as dez regras
+                Roda a suíte, lê diff e cobertura, aplica as treze regras
                 determinísticas e persiste o resultado. Sem{" "}
                 <span className="text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> --run-tests
@@ -2077,7 +2099,7 @@ function WorkflowContent({
               </p>
             ) : (
               <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
-                Runs the suite, reads diff and coverage, applies the ten
+                Runs the suite, reads diff and coverage, applies the thirteen
                 deterministic rules and persists the result. Without{" "}
                 <span className="text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> --run-tests
@@ -2209,16 +2231,16 @@ function VideosContent({
             <p className={paragraph}>
               {lang === "pt" ? (
                 <>
-                  Os dois comandos rodam o agente, então gastam tokens, só
-                  quando você pede. O veredito continua sem nenhuma chamada de
+                  O promo roda o agente, e o training também, quando você
+                  usa --agent. Por isso gastam tokens, só quando você pede. O veredito continua sem nenhuma chamada de
                   IA: a afirmação de zero IA vale só para ele. O{" "}
                   <W>training</W> não certifica nada, só grava e não dá
                   veredito; só o veredito certifica.
                 </>
               ) : (
                 <>
-                  Both commands run the agent, so they spend tokens, only when
-                  you ask. The verdict still makes no AI call at all: the
+                  promo runs the agent, and so does training when you use
+                  --agent. That is why they spend tokens, only when you ask. The verdict still makes no AI call at all: the
                   zero-AI claim holds for it alone. <W>training</W> certifies
                   nothing, it only records and issues no verdict; only the
                   verdict certifies.
@@ -2366,7 +2388,7 @@ function VideosContent({
                   uma seção do manual do usuário com <W>sentry manual</W>:
                   sem imagem, sem agente e sem gastar token. O manual é um PDF
                   só, com uma seção por módulo, e a seção é um Markdown em{" "}
-                  <W>.sentry/manual/secoes/&lt;módulo&gt;.md</W> que o dev vai
+                  <W>.sentry/manual/secoes/pt/&lt;módulo&gt;.md</W> que o dev vai
                   atualizando: o Sentry só reescreve os passos, e a introdução,
                   os avisos e os cartões ficam como foram escritos. O nome, a
                   cor e a logo do app vêm do <W>.sentry/brand.md</W>. Com{" "}
@@ -2381,7 +2403,7 @@ function VideosContent({
                   <W>sentry manual</W>: no images, no agent and no tokens
                   spent. The manual is a single PDF with one section per
                   module, and the section is a Markdown file in{" "}
-                  <W>.sentry/manual/secoes/&lt;module&gt;.md</W> that the dev
+                  <W>.sentry/manual/secoes/pt/&lt;module&gt;.md</W> that the dev
                   keeps updating: the Sentry only rewrites the steps, and the
                   introduction, notices and cards stay as written. The app's
                   name, color and logo come from <W>.sentry/brand.md</W>. With{" "}
@@ -2684,8 +2706,10 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       command: 'sentry new <nome> [--prompt "..."] [--json]',
       description: (
         <>
-          Cria a pasta da spec com slug derivado do nome. <W>--json</W> emite
-          template e vocabulário para o agente consumir.
+          Cria a pasta da spec com slug derivado do nome. Se o pedido mudar,
+          repita com o mesmo nome e o pedido novo: o <W>PROMPT.md</W> ganha uma
+          seção <W>Mudança de pedido</W>. <W>--json</W> emite template e
+          vocabulário para o agente consumir.
         </>
       ),
     },
@@ -2704,18 +2728,27 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       command: "sentry run [--spec <slug>|all] [--run-tests]",
       description: (
         <>
-          Executa a análise e persiste. Sem <W>--run-tests</W> não há cobertura,
-          e o veredito tende a inconclusivo.
+          Executa a análise e guarda o resultado. Sem <W>--run-tests</W>{" "}
+          nenhuma suíte roda e a cobertura é a da última execução completa,
+          carimbada como tal. Com <W>--run-tests</W> a execução é completa.{" "}
+          <W>--spec</W> escolhe quais casos conferir e não muda quais testes
+          rodam: a suíte roda inteira. Sem <W>--spec</W>, usa a única spec do
+          projeto; com mais de uma, pede para escolher; sem nenhuma, segue sem
+          spec.
         </>
       ),
     },
     {
       icon: <FlowIcon />,
-      command: "sentry review [--spec <slug>] [--base REF] [--no-tests]",
+      command: "sentry review --task <nome> [--spec <slug>|a,b|all] [--base REF] [--no-tests]",
       description: (
         <>
           <W>check</W> + <W>run</W> + relatório num comando só, com testes por
-          padrão. Ideal como hook de pre-commit local.
+          padrão. <W>--task</W> é obrigatória: dá o nome ao relatório, gravado em{" "}
+          <W>.sentry/reports/latest-&lt;nome&gt;.md</W>, que sobe no push. Sem ela,
+          o review não roda e sugere o nome da branch. <W>--spec</W> aceita uma
+          lista (<W>--spec a,b</W>). Para um relatório só com os casos da task,
+          rode <W>--spec nome --task nome</W> e dê <W>git add</W>.
         </>
       ),
     },
@@ -2751,8 +2784,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       command: "sentry report",
       description: (
         <>
-          Exibe o último relatório (
-          <W>.sentry/reports/latest-&lt;data&gt;.md</W>).
+          Exibe o relatório da última execução (o do review fica em{" "}
+          <W>.sentry/reports/latest-&lt;task&gt;.md</W>). Ele abre com o
+          veredito e o motivo; a matriz de casos fica no fim. Para cada teste
+          que falha, diz se já falhava antes da mudança ou se ela o quebrou.
+          Mudança sem nada a medir sai aprovada, com o motivo "nada a medir".
         </>
       ),
     },
@@ -2824,7 +2860,9 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           módulo. Com o módulo, cria a seção a partir do roteiro do{" "}
           <W>training</W> ou atualiza só os passos dela; sem ele, atualiza todas
           as seções e refaz o PDF. Por padrão é só texto: sem vídeo, sem agente e sem gastar token; com{" "}
-          <W>--photo</W>, cada passo leva a foto da tela. Detalhes na aba Vídeos.
+          <W>--photo</W>, cada passo leva a foto da tela. Uma seção cita outra
+          com <W>[texto](#modulo)</W>, que vira um link no PDF; se o módulo não
+          existe, o comando para com erro. Detalhes na aba Vídeos.
         </>
       ),
     },
@@ -2843,17 +2881,27 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry hook install|remove [--force] [--ci]",
+      command: "sentry hook install|remove [--force] [--ci [github|azure]]",
       description: (
         <>
           Instala o hook de commit: um <W>pre-commit</W> que roda{" "}
-          <W>sentry review --spec all</W> antes de cada commit e o bloqueia
+          <W>sentry review --spec all --task nome-da-branch</W> antes de cada commit e o bloqueia
           quando o veredito é reprovado ou inconclusivo. A ressalva deixa
           passar. Respeita <W>core.hooksPath</W>. Nunca apaga o hook de outra
           pessoa: sem <W>--force</W> o comando para e explica; com{" "}
           <W>--force</W> guarda o antigo em <W>pre-commit.antes-do-sentry</W>.
-          <W>--ci</W> cria também o modelo <W>.github/workflows/sentry.yml</W>,
-          sem sobrescrever. <W>remove</W> apaga só o hook que é do Sentry.
+          O hook fica em <W>.git/hooks/pre-commit</W>, que o Git não versiona,
+          e por isso não vai no clone. Sem nenhum <W>CASES.md</W>, roda sem <W>--spec</W>, para não bloquear
+          por falta de spec. <W>--ci</W> cria também o modelo{" "}
+          <W>.github/workflows/sentry.yml</W> (GitHub Actions) ou, com{" "}
+          <W>--ci azure</W>, o <W>azure-pipelines.yml</W> (Azure Pipelines), que
+          compara o pull request com a branch de destino e instala as dependências do projeto, sem
+          sobrescrever. Esse arquivo é comum no projeto: faça commit dele, e
+          ele roda depois do push, no serviço onde o repositório fica hospedado
+          (GitHub Actions ou Azure Pipelines). Hook e CI rodam o mesmo{" "}
+          <W>sentry review</W>, e a CI passa o nome da branch em <W>--task</W>. Com o
+          review liberado, o hook adiciona o relatório da task ao commit, a menos que
+          você já o tenha colocado no stage. <W>remove</W> apaga só o hook que é do Sentry.
         </>
       ),
     },
@@ -2896,7 +2944,9 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       command: 'sentry new <name> [--prompt "..."] [--json]',
       description: (
         <>
-          Creates the spec folder with a slug derived from the name.{" "}
+          Creates the spec folder with a slug derived from the name. If the
+          request changes, repeat it with the same name and the new request:{" "}
+          <W>PROMPT.md</W> gets a <W>Mudança de pedido</W> section.{" "}
           <W>--json</W> emits a template and vocabulary for the agent to
           consume.
         </>
@@ -2917,18 +2967,27 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       command: "sentry run [--spec <slug>|all] [--run-tests]",
       description: (
         <>
-          Runs the analysis and persists it. Without <W>--run-tests</W> there's
-          no coverage, and the verdict tends toward inconclusive.
+          Runs the analysis and saves the result. Without{" "}
+          <W>--run-tests</W> no suite runs and the coverage is the one from the
+          last complete run, stamped as such. With <W>--run-tests</W> the run is
+          complete. <W>--spec</W> chooses which cases to check and does not
+          change which tests run: the whole suite runs. Without{" "}
+          <W>--spec</W>, it uses the project's only spec; with more than one,
+          it asks you to choose; with none, it goes on without a spec.
         </>
       ),
     },
     {
       icon: <FlowIcon />,
-      command: "sentry review [--spec <slug>] [--base REF] [--no-tests]",
+      command: "sentry review --task <name> [--spec <slug>|a,b|all] [--base REF] [--no-tests]",
       description: (
         <>
           <W>check</W> + <W>run</W> + report in one command, with tests on by
-          default. Ideal as a local pre-commit hook.
+          default. <W>--task</W> is required: it names the report, written to{" "}
+          <W>.sentry/reports/latest-&lt;name&gt;.md</W>, which goes up with the push.
+          Without it the review does not run and suggests the branch name. <W>--spec</W>{" "}
+          takes a list (<W>--spec a,b</W>). For a report with only the task's cases,
+          run <W>--spec name --task name</W> and <W>git add</W> it.
         </>
       ),
     },
@@ -2964,8 +3023,12 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       command: "sentry report",
       description: (
         <>
-          Shows the latest report (<W>.sentry/reports/latest-&lt;date&gt;.md</W>
-          ).
+          Shows the latest run's report (the review's is{" "}
+          <W>.sentry/reports/latest-&lt;task&gt;.md</W>). It opens with the verdict and the reason; the case matrix comes
+          last. For each failing test, it says whether it already failed before
+          the change or the change broke it. A change with nothing to measure
+          comes out approved, with the reason "nada a medir" (nothing to
+          measure).
         </>
       ),
     },
@@ -3037,7 +3100,10 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           module. With a module, it creates the section from the{" "}
           <W>training</W> script or updates only its steps; without one, it
           updates every section and rebuilds the PDF. Text only by default: no video, no agent and no
-          tokens spent; with <W>--photo</W>, each step gets a photo of the screen. Details in the Videos tab.
+          tokens spent; with <W>--photo</W>, each step gets a photo of the
+          screen. A section cites another with <W>[text](#module)</W>, which
+          becomes a link in the PDF; if the module does not exist, the command
+          stops with an error. Details in the Videos tab.
         </>
       ),
     },
@@ -3056,18 +3122,22 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry hook install|remove [--force] [--ci]",
+      command: "sentry hook install|remove [--force] [--ci [github|azure]]",
       description: (
         <>
           Installs the commit hook: a <W>pre-commit</W> that runs{" "}
-          <W>sentry review --spec all</W> before every commit and blocks it
+          <W>sentry review --spec all --task branch-name</W> before every commit and blocks it
           when the verdict is rejected or inconclusive. A caveat lets it pass.
           It honors <W>core.hooksPath</W>. It never deletes someone else's
           hook: without <W>--force</W> the command stops and explains; with{" "}
           <W>--force</W> it keeps the old one as{" "}
           <W>pre-commit.antes-do-sentry</W>. <W>--ci</W> also creates the{" "}
-          <W>.github/workflows/sentry.yml</W> template, without overwriting.{" "}
-          <W>remove</W> deletes only the hook that belongs to Sentry.
+          <W>.github/workflows/sentry.yml</W> template (GitHub Actions) or, with{" "}
+          <W>--ci azure</W>, the <W>azure-pipelines.yml</W> (Azure Pipelines),
+          without overwriting. Hook and CI run the same <W>sentry review</W>, and the CI
+          passes the branch name in <W>--task</W>. With the review cleared, the hook adds the
+          task's report to the commit, unless you already staged it. <W>remove</W> deletes
+          only the hook that belongs to Sentry.
         </>
       ),
     },
@@ -3172,7 +3242,7 @@ const deterministicRulesByLang = {
       rule: "test-passed-before",
       severity: "crítica",
       tone: "text-[#f87171]",
-      when: "o teste de um caso novo ou alterado já passava com o código de antes da mudança",
+      when: "o teste de um caso novo ou alterado já passava com o código de antes da mudança (a base). O Sentry roda o teste contra a base; só falha de regra vale como prova, e falha de ambiente fica \"não verificado\"",
     },
     {
       rule: "error-path-without-test",
@@ -3197,6 +3267,12 @@ const deterministicRulesByLang = {
       severity: "média",
       tone: "text-[#facc15]",
       when: "requisito sem cenário correspondente",
+    },
+    {
+      rule: "orphan-scenario-marker",
+      severity: "média",
+      tone: "text-[#facc15]",
+      when: "marcador de cenário sem caso correspondente",
     },
     {
       rule: "coverage-missing",
@@ -3275,6 +3351,12 @@ const deterministicRulesByLang = {
       severity: "medium",
       tone: "text-[#facc15]",
       when: "requirement without a matching scenario",
+    },
+    {
+      rule: "orphan-scenario-marker",
+      severity: "medium",
+      tone: "text-[#facc15]",
+      when: "scenario marker without a matching case",
     },
     {
       rule: "coverage-missing",
@@ -3414,6 +3496,36 @@ function CommandsContent({
 
           <Reveal>
             <h2
+              id="sem-spec"
+              className="mt-14 text-xl font-semibold text-[var(--text-h)]"
+            >
+              {t("Sem spec", "Without a spec")}
+            </h2>
+            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              {t(
+                'Sem nenhum CASES.md, o Sentry não tem casos para conferir. Ele avisa "Nenhuma spec declarada: medindo só o que não depende dela" e mede os testes que falham (um teste falhando reprova o veredito), a cobertura do que você mudou, os caminhos de erro (raise, throw) que nenhum teste executou e a cobertura global.',
+                'With no CASES.md, Sentry has no cases to check. It says "No spec declared: measuring only what does not depend on it" and measures the failing tests (a failing test rejects the verdict), the coverage of what you changed, the error paths (raise, throw) that no test ran, and the global coverage.',
+              )}
+            </p>
+            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              {t(
+                "A cobertura do que você mudou só vira achado quando é 0% ou quando o projeto declara um mínimo em [policy.thresholds]. Sem mínimo, a porcentagem aparece no relatório e a mudança passa. Ficam de fora os casos sem teste, o teste que não rodou, a prova de falha prévia e as classes de equivalência. Para conferir isso, crie uma spec com sentry new. Exemplo: você mudou 10 linhas e a suíte executou 7, então a cobertura da mudança é 70%: o número aparece no relatório e a mudança passa. Se uma das 10 linhas é um raise que nenhum teste executou, aparece um achado de severidade alta. Se um teste falhou, o veredito é reprovado.",
+                "The coverage of what you changed only becomes a finding when it is 0% or when the project declares a minimum in [policy.thresholds]. With no minimum, the percentage shows in the report and the change passes. Cases without a test, a test that did not run, the prior-failure proof and the equivalence classes are left out. To check them, create a spec with sentry new. Example: you changed 10 lines and the suite ran 7 of them, so the coverage of the change is 70%: the number shows in the report and the change passes. If one of the 10 lines is a raise that no test ran, a high-severity finding appears. If a test failed, the verdict is rejected.",
+              )}
+            </p>
+            <h3 className="mt-8 text-lg font-semibold text-[var(--text-h)]">
+              {t("Mudança sem nada a medir", "A change with nothing to measure")}
+            </h3>
+            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              {t(
+                'Quando a mudança não tem linha de código para medir (só comentário, só texto ou só configuração), o Sentry não cobra cobertura. Com os testes rodando e passando, o veredito é aprovado, com o motivo "nada a medir"; teste falhando reprova, como sempre, e um caso da spec sem teste continua sendo achado. Sem rodar os testes (run sem --run-tests, ou review --no-tests), o veredito é inconclusivo, porque sem cobertura lida não há como aprovar. Sem mudança nenhuma (diff vazio), também é inconclusivo, com o motivo "não há nenhuma mudança a analisar". Quem decide o que é linha de código a medir é a cobertura: lida, ela faz um .py só com comentário sair como "nada a medir". Sem ela, o Sentry usa a extensão do arquivo: .py, .js, .jsx, .ts, .tsx, .java, .kt, .kts, .cs, .go, .rs e .php contam como código; .md, .json e as demais, não.',
+                'When the change has no line of code to measure (only a comment, only text or only configuration), Sentry does not ask for coverage. With the tests running and passing, the verdict is approved, with the reason "nada a medir" (nothing to measure); a failing test rejects, as always, and a spec case without a test is still a finding. Without running the tests (run without --run-tests, or review --no-tests), the verdict is inconclusive, because with no coverage read there is no way to approve. With no change at all (empty diff), it is also inconclusive, with the reason "não há nenhuma mudança a analisar" (there is no change to analyze). Coverage decides what counts as a line of code to measure: once read, it makes a .py file with only comments come out as "nada a medir". Without it, Sentry uses the file extension: .py, .js, .jsx, .ts, .tsx, .java, .kt, .kts, .cs, .go, .rs and .php count as code; .md, .json and the others do not.',
+              )}
+            </p>
+          </Reveal>
+
+          <Reveal>
+            <h2
               id="codigos-de-saida"
               className="mt-14 text-xl font-semibold text-[var(--text-h)]"
             >
@@ -3421,7 +3533,7 @@ function CommandsContent({
             </h2>
             <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
               {t(
-                'Quatro estados distinguíveis, para separar "código mal testado" de "meu ambiente quebrou". Erro de infraestrutura nunca produz veredito aprovado.',
+                'Quatro estados distinguíveis, para separar "código mal testado" de "ambiente quebrado". Erro de infraestrutura nunca produz veredito aprovado.',
                 'Four distinguishable states, to separate "poorly tested code" from "my environment broke". An infrastructure error never produces a passing verdict.',
               )}
             </p>
@@ -3457,8 +3569,8 @@ function CommandsContent({
             </h2>
             <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
               {t(
-                "Dez regras, com severidade configurável por projeto em [policy.severities].",
-                "Ten rules, with severity configurable per project in [policy.severities].",
+                "Treze regras, com severidade configurável por projeto em [policy.severities].",
+                "Thirteen rules, with severity configurable per project in [policy.severities].",
               )}
             </p>
             <div className="overflow-hidden rounded-xl border border-[var(--border)] transition-transform duration-300 hover:-translate-y-1">
@@ -3856,8 +3968,13 @@ const papersByLang: Record<"pt" | "en", Paper[]> = {
         </>,
         <>
           <W>test-passed-before</W> — dispara quando o teste de um caso novo ou
-          alterado já passava com o código de antes da mudança; em refatoração,
-          declare <W>Comportamento: preservado</W> no caso
+          alterado já passava com o código de antes da mudança (a base). O
+          Sentry volta o código para a base, mantém o teste novo e roda: falha
+          de regra (esperava 10, recebeu 6) vale como prova; falha de ambiente
+          (biblioteca ausente, app fora do ar, projeto que não compila) fica
+          "não verificado". Funciona com pytest, Django (manage.py test),
+          Vitest, Jest, Playwright e JUnit 4 e 5 (Maven e Gradle). Em
+          refatoração, declare <W>Comportamento: preservado</W> no caso
         </>,
         <>
           <W>orphan-scenario-marker</W> — dispara quando o marcador aponta pra
