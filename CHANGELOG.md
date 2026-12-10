@@ -2,6 +2,15 @@
 
 ## Não publicado
 
+### Corrigido: o primeiro commit do repositório é medido
+
+No primeiro commit não há commit anterior, e o Sentry dizia "não há nenhuma mudança a analisar" (veredito inconclusivo, código 3). O hook bloqueava o primeiro commit e a CI ficava vermelha no primeiro push.
+
+- **O primeiro commit é comparado com a árvore vazia do Git.** Todo arquivo conta como novo. Vale num repositório sem nenhum commit (o hook) e num commit raiz com a árvore limpa (a CI), quando não há `--base`.
+- **O diff, a prova de falha prévia e os arquivos intocados usam a mesma base.** Antes, cada um calculava a sua.
+- **Repositório sem commit não vira mais "não é um repositório Git".** O erro falso saiu, e uma `--base` que não existe mostra o erro certo.
+- **Do segundo commit em diante, nada muda.** A árvore limpa, sem `--base`, continua sem mudança a analisar.
+
 ### Mudou: `sentry review` exige `--task`, e o relatório de cada task sobe no push
 
 Quem roda `sentry review` em script ou CI precisa passar `--task <nome>`.

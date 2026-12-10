@@ -61,6 +61,8 @@ def test_sem_testes_continua_inconclusivo_e_diz_por_que(tmp_path: Path, monkeypa
 # cenario: diff vazio continua inconclusivo
 def test_diff_vazio_continua_inconclusivo(tmp_path: Path, monkeypatch):
     raiz = _projeto(tmp_path, monkeypatch)
+    # No primeiro commit tudo e' novo e e' medido; a arvore limpa so' fica sem mudanca do segundo em diante.
+    _git(raiz, "commit", "-q", "--allow-empty", "-m", "segundo")
     veredito = analyze(raiz, "all", True).verdict
     assert veredito.status.value == "inconclusivo"
     assert "nenhuma mudança" in veredito.justification

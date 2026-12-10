@@ -20,6 +20,11 @@ from ..skills import generated_artifacts, is_sentry_skill_file
 # ferramenta externa e UTF-8; `replace` degrada em vez de derrubar a analise.
 DECODING = {"text": True, "encoding": "utf-8", "errors": "replace"}
 
+# A arvore vazia do Git: o mesmo hash em todo repositorio, e o Git o conhece mesmo sem o objeto no banco.
+# E' a base do primeiro commit, que nao tem commit anterior: tudo o que existe conta como novo.
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+ARVORE_VAZIA = "a árvore vazia"
+
 class LocalGitAdapter:
     def __init__(self, root: Path):
         self.root = root
@@ -79,14 +84,33 @@ class LocalGitAdapter:
             return result.stdout.strip()
         return reference if self._run("rev-parse", "--verify", f"{reference}^{{commit}}").returncode == 0 else None
 
+    def _tem_commit(self) -> bool:
+        return self._run("rev-parse", "--verify", "-q", "HEAD^{commit}").returncode == 0
+
+    def _base_da_mudanca(self, reference: str | None) -> str | None:
+        """Com o que a mudanca e' comparada. Com `--base`, a divergencia da referencia (None se ela nao existe).
+        Sem `--base`, o commit atual -- exceto no primeiro commit do repositorio, que nao tem commit anterior:
+        sem nenhum commit, ou num commit raiz com a arvore limpa (o checkout da CI no primeiro push), a base e'
+        a arvore vazia, e todo arquivo conta como novo. Compara-lo com `HEAD` diria "nenhuma mudanca" justo
+        quando tudo e' mudanca. Os tres usos da base (o diff, a prova de falha previa e os arquivos intocados)
+        passam por aqui, para concordarem: um so' deles na base errada reprovaria o primeiro commit sem motivo."""
+        if reference:
+            return self._merge_base(reference)
+        if not self._tem_commit():
+            return EMPTY_TREE
+        raiz = self._run("rev-parse", "--verify", "-q", "HEAD^").returncode != 0
+        if raiz and not self._run("status", "--porcelain").stdout.strip():
+            return EMPTY_TREE
+        return "HEAD"
+
     def extrair_base(self, reference: str | None, destino: Path) -> str | None:
         """Grava em `destino` os arquivos do projeto como eram na base da mudanca (o commit atual, ou a divergencia
         da referencia). Sem tocar no repositorio: `git archive` em fluxo, ignorando o que for grande demais."""
-        base = self._merge_base(reference) if reference else "HEAD"
+        base = self._base_da_mudanca(reference)
         if base is None:
             return None
         prefixo = self._run("rev-parse", "--show-prefix")
-        arvore = f"{base}:{prefixo.stdout.strip()}" if prefixo.returncode == 0 and prefixo.stdout.strip() else base
+        arvore = f"{base}:{prefixo.stdout.strip()}" if base != EMPTY_TREE and prefixo.returncode == 0 and prefixo.stdout.strip() else base
         processo = subprocess.Popen(["git", "archive", "--format=tar", arvore], cwd=self.root, stdout=subprocess.PIPE,
                                     stderr=subprocess.DEVNULL, env=_suite_env())
         try:
@@ -106,13 +130,13 @@ class LocalGitAdapter:
         finally:
             processo.stdout.close()
             processo.wait()
-        return reference or "HEAD"
+        return reference or (ARVORE_VAZIA if base == EMPTY_TREE else "HEAD")
 
     def intocados(self, reference: str | None, pasta: str) -> set[str]:
         """Os arquivos de `pasta` que estao no Git e comprovadamente nao mudaram desde a base. Pergunta direto ao
         Git porque o diff da analise deixa de fora os arquivos do proprio Sentry. Na duvida (sem Git, base
         invalida, arquivo novo ou ignorado), o arquivo nao entra: quem usa isto trata o resto como alterado."""
-        base = self._merge_base(reference) if reference else "HEAD"
+        base = self._base_da_mudanca(reference)
         if base is None:
             return set()
         rastreados = self._run("-c", "core.quotepath=false", "ls-files", "--", pasta)
@@ -123,10 +147,11 @@ class LocalGitAdapter:
 
     def change(self, reference: str | None = None) -> GitChange:
         revision = self._run("rev-parse", "HEAD")
-        if revision.returncode != 0:
+        if revision.returncode != 0 and self._run("rev-parse", "--git-dir").returncode != 0:
             return GitChange(None, reference, (), error="diretorio nao e um repositorio Git")
-        current = revision.stdout.strip()
-        base = self._merge_base(reference) if reference else "HEAD"
+        # Repositorio ainda sem commit: ha' arvore de trabalho, so' nao ha' SHA para guardar.
+        current = revision.stdout.strip() if revision.returncode == 0 else None
+        base = self._base_da_mudanca(reference)
         if base is None:
             return GitChange(current, reference, (), error=f"referencia Git invalida: {reference}")
         # `--relative` limita o diff ao diretorio atual e emite caminhos relativos a
@@ -192,7 +217,7 @@ class LocalGitAdapter:
                 except (OSError, UnicodeDecodeError):
                     continue
                 changed_lines[name] = tuple(range(1, line_count + 1))
-        return GitChange(current, reference or "HEAD", tuple(statuses), diff=diff.stdout, statuses=statuses, changed_lines=changed_lines, branch=self.branch())
+        return GitChange(current, reference or (ARVORE_VAZIA if base == EMPTY_TREE else "HEAD"), tuple(statuses), diff=diff.stdout, statuses=statuses, changed_lines=changed_lines, branch=self.branch())
 
     def whole_tree(self, source_extensions: frozenset[str]) -> GitChange:
         """O projeto inteiro tratado como alterado, para `sentry status`: cada arquivo

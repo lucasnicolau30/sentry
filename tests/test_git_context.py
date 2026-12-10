@@ -26,7 +26,8 @@ def test_git_adapter_reports_repo_without_previous_revision(tmp_path: Path):
     git(tmp_path, "add", "module.py")
     git(tmp_path, "commit", "-m", "initial")
     change = LocalGitAdapter(tmp_path).change()
-    assert change.files == ()
+    # Um so' commit e a arvore limpa e' o primeiro commit: nao ha' commit anterior, entao tudo e' novo.
+    assert change.files == ("module.py",)
     assert change.error is None
 
 # cenario: arquivos gerados pelo proprio Sentry ficam fora do diff
