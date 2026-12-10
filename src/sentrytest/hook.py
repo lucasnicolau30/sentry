@@ -46,6 +46,13 @@ if [ -n "$branch" ] && [ -z "$no_stage" ] && [ -f "$relatorio" ]; then git add "
 exit 0
 """
 
+_O_QUE_A_CI_DA = (
+    "# O que o Sentry precisa da CI. Em outro serviço, monte a pipeline com estes quatro itens:\n"
+    "#   1. o histórico completo do Git, para comparar com a base (fetch-depth: 0);\n"
+    "#   2. a base: a branch de destino no pull request, ou o commit anterior no push (--base);\n"
+    "#   3. o nome da branch, que dá o nome ao relatório da task (--task);\n"
+    "#   4. as dependências do projeto, porque o Sentry roda a suíte (passo de instalação abaixo).\n")
+
 _BASE_SH = (
     "          # Pull request: compara com a branch de destino. Push: compara com o commit anterior.\n"
     '          if [ -n "$BASE_PR" ]; then base="--base origin/$BASE_PR"\n'
@@ -90,7 +97,7 @@ def modelo_de_ci(root: Path) -> str:
     """O workflow do GitHub, escrito conforme os arquivos do projeto."""
     return (
         "# Gate remoto do Sentry. O hook de commit é local e não vai no clone; este fluxo cobre o resto.\n"
-        "# Confira o passo de instalação: o Sentry roda a suíte do projeto, e ela precisa das dependências.\n"
+        + _O_QUE_A_CI_DA +
         "name: Sentry\n"
         "on:\n  pull_request:\n  push:\n    branches: [main]\n"
         "jobs:\n  sentry:\n    runs-on: ubuntu-latest\n    steps:\n"
@@ -99,7 +106,8 @@ def modelo_de_ci(root: Path) -> str:
         "      - run: pip install sentry-test\n"
         + _passos_de_dependencias(root)
         + "      - name: Sentry review\n        shell: bash\n"
-        "        env:\n          BASE_PR: ${{ github.base_ref }}\n          TASK: ${{ github.head_ref || github.ref_name }}\n"
+        "        env:\n          # Valores do GitHub. Em outro serviço, troque pelas variáveis dele.\n"
+        "          BASE_PR: ${{ github.base_ref }}\n          TASK: ${{ github.head_ref || github.ref_name }}\n"
         "        run: |\n"
         + _BASE_SH + _SPEC_SH
         + "          sentry review $spec $base --task=$TASK && status=0 || status=$?\n"
@@ -152,7 +160,7 @@ def modelo_de_ci_azure(root: Path) -> str:
     """O pipeline do Azure, escrito conforme os arquivos do projeto."""
     return (
         "# Gate remoto do Sentry para o Azure Pipelines. O hook de commit é local e não vai no clone; este pipeline cobre o resto.\n"
-        "# Confira o passo de instalação: o Sentry roda a suíte do projeto, e ela precisa das dependências.\n"
+        + _O_QUE_A_CI_DA +
         "# No Azure Repos, o pull request só dispara este pipeline se houver uma validação de build na branch\n"
         "# (Repos > Branches > Branch policies > Build validation).\n"
         "trigger:\n  branches:\n    include: [main]\n"
@@ -164,6 +172,8 @@ def modelo_de_ci_azure(root: Path) -> str:
         "  - script: pip install sentry-test\n    displayName: Instalar o Sentry\n"
         + _passos_azure(root)
         + "  - script: |\n"
+        "        # Valores do Azure Pipelines (System.PullRequest.TargetBranch e SourceBranch).\n"
+        "        # Só existem no pull request; confira o nome das variáveis no seu serviço.\n"
         '        BASE_PR="${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"\n'
         '        TASK="${SYSTEM_PULLREQUEST_SOURCEBRANCH:-$BUILD_SOURCEBRANCH}"\n'
         + _menos_dois(_BASE_SH) + _menos_dois(_SPEC_SH)

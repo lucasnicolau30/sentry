@@ -543,3 +543,40 @@ def test_o_pipeline_do_azure_passa_a_task_e_nao_guarda_o_relatorio(tmp_path):
     assert "--task=$TASK" in review["script"]
     assert "publish" not in texto and "uploadsummary" not in texto
     assert passos[-1]["displayName"] == "Sentry review"
+
+
+def _os_dois_modelos(tmp_path):
+    from sentrytest.hook import modelo_de_ci, modelo_de_ci_azure
+    (tmp_path / "requirements.txt").write_text("pytest\n", encoding="utf-8")
+    return modelo_de_ci(tmp_path), modelo_de_ci_azure(tmp_path)
+
+
+# cenario: o modelo do GitHub lista o que a CI precisa dar
+# cenario: o modelo do Azure lista o que a CI precisa dar
+def test_os_modelos_listam_no_topo_o_que_a_ci_precisa_dar(tmp_path):
+    for texto in _os_dois_modelos(tmp_path):
+        topo = texto.split("name:")[0].split("trigger:")[0]
+        assert "monte a pipeline com estes quatro itens" in topo
+        assert "o histórico completo do Git" in topo
+        assert "(--base)" in topo and "(--task)" in topo
+        assert "as dependências do projeto" in topo
+
+
+# cenario: os valores do serviço vêm marcados
+def test_os_valores_do_servico_vem_marcados(tmp_path):
+    github, azure = _os_dois_modelos(tmp_path)
+    assert "# Valores do GitHub. Em outro serviço, troque pelas variáveis dele." in github
+    assert "# Valores do Azure Pipelines" in azure
+    assert "confira o nome das variáveis no seu serviço" in azure
+
+
+# cenario: os modelos continuam comparando com a base e passando a task
+def test_os_modelos_com_o_aviso_continuam_validos_e_com_base_e_task(tmp_path):
+    import yaml
+    github, azure = _os_dois_modelos(tmp_path)
+    yaml.safe_load(github)
+    yaml.safe_load(azure)
+    for texto in (github, azure):
+        assert 'base="--base origin/$BASE_PR"' in texto and 'base="--base HEAD~1"' in texto
+        assert "--task=$TASK" in texto
+

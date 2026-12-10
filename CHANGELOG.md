@@ -2,6 +2,14 @@
 
 ## Não publicado
 
+### Mudou: os modelos de CI dizem o que o serviço precisa dar
+
+Os modelos de `sentry hook install --ci` (GitHub Actions) e `--ci azure` (Azure Pipelines) não mudam no que executam. O topo de cada um agora lista o que qualquer CI precisa dar ao Sentry, e os valores que dependem do serviço vêm marcados.
+
+- **Quatro itens no topo:** o histórico completo do Git, a base (`--base`), o nome da branch (`--task`) e as dependências do projeto.
+- **Valores do serviço marcados:** `BASE_PR` e `TASK` vêm como "Valores do GitHub", e as variáveis do Azure como "confira o nome das variáveis no seu serviço".
+- **Outro serviço:** o Sentry não gera o modelo, mas o comando é o mesmo: `sentry review --spec all --base <base> --task <branch>`.
+
 ### Corrigido: o primeiro commit do repositório é medido
 
 No primeiro commit não há commit anterior, e o Sentry dizia "não há nenhuma mudança a analisar" (veredito inconclusivo, código 3). O hook bloqueava o primeiro commit e a CI ficava vermelha no primeiro push.
