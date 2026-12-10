@@ -2,6 +2,48 @@
 
 ## Não publicado
 
+### Mudou: `sentry review` exige `--task`, e o relatório de cada task sobe no push
+
+Quem roda `sentry review` em script ou CI precisa passar `--task <nome>`.
+
+- **`--task` é obrigatória no `sentry review`.** Ela dá o nome ao relatório. Sem ela, o comando termina com código 2, não grava nada e sugere o nome da branch (a barra vira hífen). `run`, `status`, `watch` e `archive` não mudam.
+- **O relatório de cada task sobe no push.** O `review` grava `.sentry/reports/latest-<task>.md`, e o `sentry init` deixa esse arquivo no Git. Rodar a mesma task de novo troca o arquivo dela, o `git log` guarda as versões antigas, e o review de uma task não apaga o das outras. O relatório local (`latest.md`, de `run`, `status`, `watch` e `archive`), os `.json` e o banco continuam só na máquina. Projetos que já tinham o `init` ganham as linhas novas do `.gitignore` na próxima vez que rodarem o `sentry init`.
+- **`--spec a,b` no review.** Uma task pode ter várias specs. A lista não muda o nome do relatório, que vem de `--task`.
+- **O hook de commit usa o nome da branch em `--task` e adiciona o relatório da task ao commit.** Se o relatório já está no stage, o hook não mexe nele. Se o review reprova, o commit é bloqueado e nada é adicionado. Sem branch (HEAD solto), nada é adicionado.
+- **A CI passa o nome da branch em `--task` e não guarda o relatório.** Vale para o modelo do GitHub e para o do Azure. Os nomes das variáveis do Azure (`SYSTEM_PULLREQUEST_SOURCEBRANCH`, `BUILD_SOURCEBRANCH`) vêm de documentação lembrada, e não de uma execução.
+
+### Mudou: o Sentry reprova mais, e diz o motivo
+
+Estas regras agora barram o commit. Quem já usa o Sentry pode ver um veredito que antes passava.
+
+- **O teste de cada caso é achado pelo nome exato.** O marcador `# cenario:` (ou `// cenario:` em JS e TS) precisa trazer o nome do caso, igual ao do `CASES.md`.
+- **`test-passed-before` (crítica).** O teste de um caso novo precisa falhar contra o código de antes da mudança. A prova roda numa pasta temporária, contra a base. Falha de ambiente fica "não verificado". Para um teste que cobre código que já existia, escreva `Comportamento: preservado` no caso.
+- **Cobertura do que mudou.** Num relatório lcov, a linha com um ramo que nenhum teste percorreu conta como não executada.
+- **Prova de falha prévia para mais executores.** Além do pytest e do Vitest, o Sentry confere Jest, Playwright e JUnit 4 e 5 (Maven e Gradle) contra a base.
+- **Prova de falha prévia no Django e no Python com classe.** O teste de classe (`unittest`, `TestCase`) agora é conferido; antes ficava "não verificado". Com `manage.py test` como comando de teste, ele roda por esse comando e só falha de asserção (`FAIL`) vale. O pytest roda cada arquivo de teste sozinho e usa o `.venv` ou o `venv` do projeto. Biblioteca que falta no Python que roda o Sentry deixou de contar como prova: antes, um teste que falhava só porque o Django não estava instalado aparecia como "falhou na base". Um arquivo que não carregava marcava os testes de outros arquivos como prova; isso acabou.
+- **JUnit parametrizado.** O JUnit 4 (`@RunWith(Parameterized.class)`) chama o teste de `metodo[0]`; o filtro do Maven e do Gradle agora usa `metodo*`, e antes rodava zero testes. O Playwright só conta como prova a falha de um `expect(...)`: app fora do ar ou navegador ausente ficam "não verificado". No JUnit, um projeto que não compila na base também fica "não verificado". Outros executores continuam "não verificado".
+- **`sentry hook install --ci azure`:** gera o `azure-pipelines.yml`, com a mesma base do pull request, a mesma instalação das dependências e o mesmo `--spec all` só quando existe `CASES.md`. `--ci` sem valor continua gerando o do GitHub. Não foi testado no Azure de verdade, só o texto do pipeline e o script dele. No Azure Repos, o pull request só dispara o pipeline com uma validação de build na branch.
+- **O modelo de CI do `sentry hook install --ci` ficou completo.** No pull request ele compara com a branch de destino (`--base origin/<branch>`); num push, com o commit anterior. Antes, sem `--base`, o Sentry via 0 arquivos alterados. Também instala as dependências conforme os arquivos do projeto (`requirements.txt`, `pyproject.toml`, `package.json`, `pom.xml`, `build.gradle`). O hook de commit e o modelo só usam `--spec all` quando existe um `CASES.md`; sem ele, `--spec all` saía com código 3 e bloqueava todo commit.
+- **O cache não esquece mais o teste que falha.** Rodar o `sentry review` de novo sem mudar nada voltava do cache sem o achado `test-failing`: Reprovado virava Aprovado com ressalvas, e o hook de commit (que só bloqueia com código maior que 1) deixava o commit passar. O cache não guardava o status da execução. Agora guarda, e a execução guardada antes da correção tem o status refeito pela contagem de testes.
+- **Rótulo de interface.** O Sentry só escreve "e2e" quando o caso rodou na suíte de navegador. Teste de componente (jsdom) aparece como "sem navegador".
+- **Origem das falhas.** Para cada teste que falha, o relatório diz se já falhava antes da mudança ou se ela o quebrou.
+- **Mudança sem nada a medir** (só texto, por exemplo) sai aprovada, com o motivo "nada a medir".
+
+### Novo
+
+- **`sentry hook install [--force] [--ci]`:** instala um `pre-commit` que roda `sentry review --spec all --task <branch>` e bloqueia o commit quando o veredito é reprovado ou inconclusivo. `--ci` grava também um modelo de workflow do GitHub. `sentry hook remove` desfaz. Um hook que não é do Sentry nunca é sobrescrito sem `--force`.
+- **`sentry manual`:** uma seção cita outra com `[texto](#modulo)`, que vira um link no PDF. Link para um módulo que não existe para o comando com erro.
+- **Manual em dois idiomas.** As seções ficam em `.sentry/manual/secoes/pt/` e as traduções em `.sentry/manual/secoes/en/`. `sentry manual --lang en` usa a tradução de cada seção e, se faltar uma, a em português. Quem já tinha seções direto em `secoes/` não precisa fazer nada: o Sentry as move para `secoes/pt/` na primeira vez que roda.
+- **`sentry new` repetido com o mesmo nome** e um pedido novo acrescenta `Mudança de pedido` ao `PROMPT.md`, sem apagar o primeiro.
+- **Relatório mais curto.** Abre com o veredito e o motivo, e a matriz de casos vai para o fim. O relatório de cada task, `.sentry/reports/latest-<task>.md`, sobe no push; o `latest.md` local fica fora do Git.
+- **Cobertura ausente.** O Sentry diz a causa e o que fazer quando falta o arquivo de cobertura.
+- **`sentry check`** sai com código `1` quando falta uma classe de equivalência.
+
+### Corrigido
+
+- O cache da cobertura perdia a cópia da cobertura declarada guardada com a execução.
+- Teste parametrizado só conta como pulado se todas as rodadas foram puladas.
+
 ### Mudou: as análises não rodam mais o `sentry init`
 
 Antes, `run`, `review`, `status` e `watch` rodavam o `sentry init` por dentro. Uma análise podia alterar o `.gitignore`
@@ -10,7 +52,7 @@ e **apagar sem aviso o que você tinha escrito** na skill ou no `AGENT-SENTRY.md
 - **Análises:** criam só o banco e as pastas de resultado. Se a skill ou o guia estiverem diferentes da versão
   instalada, elas avisam e não alteram nada.
 - **`sentry init`:** mantém a skill e o guia que você editou. Ele anota o que gravou em `.sentry/generated.json`.
-  Recomendamos versionar esse arquivo junto com o guia.
+  Versione esse arquivo junto com o guia.
 - **`sentry manual --photo`:** a pasta das fotos fica fora do Git mesmo sem o `init`, salvo se o `.gitignore` tiver
   `!.sentry/manual/fotos/`.
 
