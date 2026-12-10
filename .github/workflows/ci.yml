@@ -119,13 +119,6 @@ jobs:
           echo "veredito (exit ${codigo:-0})"
           exit $(( ${codigo:-0} > 1 ? 1 : 0 ))
 
-      - name: Publicar o relatório
-        if: always() && steps.diff.outputs.has_python == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: sentry-report
-          path: .sentry/reports/latest-*.md
-
   pacote:
     # Constroi e instala num ambiente limpo: garante que o wheel sai valido e
     # que o comando `sentry` existe depois de instalado.
