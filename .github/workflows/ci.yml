@@ -57,18 +57,24 @@ jobs:
       - name: Determinar a base de comparação e se há código Python no diff
         # Sem --base, o LocalGitAdapter compara contra HEAD -- e um checkout
         # limpo ja esta em HEAD, entao o diff sai sempre vazio (0 arquivos),
-        # nao importa o que o commit tenha mudado. base e' o commit anterior
-        # ao push (ou a base declarada da PR), para haver diff de verdade.
+        # nao importa o que o commit tenha mudado. Pull request: a base e' a
+        # branch de destino. Push: o commit anterior (`HEAD~1`; `event.before`
+        # e' zeros na primeira vez que uma branch sobe). Sem commit anterior
+        # (primeiro commit), nao ha' base: o Sentry compara com a arvore vazia.
         #
         # has_python decide se ha' algo que a suite pytest/coverage consiga
         # medir: um push que so muda markdown ou frontend nao tem cobertura
         # de linha pra checar, e cairia sempre em Inconclusivo -- nao por
         # estar errado, so por nao ter o que este job mede.
         id: diff
+        env:
+          BASE_PR: ${{ github.base_ref }}
         run: |
-          BASE="${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}"
+          if [ -n "$BASE_PR" ]; then BASE="origin/$BASE_PR"
+          elif git rev-parse -q --verify HEAD~1 >/dev/null; then BASE="HEAD~1"
+          else BASE=""; fi
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
-          if git diff --name-only "$BASE" HEAD -- '*.py' | grep -q .; then
+          if [ -z "$BASE" ] || git diff --name-only "$BASE" HEAD -- '*.py' | grep -q .; then
             echo "has_python=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_python=false" >> "$GITHUB_OUTPUT"
@@ -114,8 +120,16 @@ jobs:
         # sucesso -- e o passo seguinte publicava um latest.md de commits atras.
         # Para o job que existe para provar que o produto funciona, "nao consegui
         # medir" e' falha, nao aprovacao silenciosa.
+        #
+        # `review` (e nao `run`) para gravar o relatorio da task, como o hook faz;
+        # aqui ele nao e' guardado: o relatorio que vale e' o que subiu no commit.
+        env:
+          BASE: ${{ steps.diff.outputs.base }}
+          TASK: ${{ github.head_ref || github.ref_name }}
         run: |
-          sentry run --spec all --run-tests --base "${{ steps.diff.outputs.base }}" || codigo=$?
+          base=""
+          if [ -n "$BASE" ]; then base="--base $BASE"; fi
+          sentry review --spec all $base --task="$TASK" || codigo=$?
           echo "veredito (exit ${codigo:-0})"
           exit $(( ${codigo:-0} > 1 ? 1 : 0 ))
 
