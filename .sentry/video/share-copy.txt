@@ -1,1 +1,2 @@
-Sentry é uma CLI que cobra os casos de teste de cada mudança, roda a suíte e emite um veredito auditável. O Sentry nunca chama um modelo para chegar ao veredito. pip install sentry-test
+﻿Sentry checks what your agent says it tested.
+pip install sentry-test
