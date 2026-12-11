@@ -25,7 +25,7 @@ def test_run_recusa_spec_repetida(tmp_path, monkeypatch, capsys):
 @pytest.mark.parametrize("comando", ["review", "watch"])
 def test_review_e_watch_recusam(comando, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    esperado = "--spec a,b" if comando == "review" else "só pode uma spec por vez"
+    esperado = "--spec NOME,NOME" if comando == "review" else "só pode uma spec por vez"
     assert esperado in _recusa([comando, "--spec", "a", "--spec=b"], capsys)
 
 

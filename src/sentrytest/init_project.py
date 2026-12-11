@@ -49,7 +49,7 @@ def default_config(project_name: str) -> str:
 # (falta o hifen), e' local e continua ignorado. A ordem importa: a ultima regra que casa vence.
 GITIGNORE_BLOCKS = (
     ('# Estado local do Sentry: banco, execucoes, relatorio local e planos de teste '
-     '(o relatorio de cada task, .sentry/reports/latest-<task>.md, sobe no push)',
+     '(o relatorio de cada task, .sentry/reports/latest-NOME.md, sobe no push)',
      ('.sentry/sentry.db', '.sentry/reports/*',
       '!.sentry/reports/latest-*.md',
       '.sentry/runs/', '.sentry/test-plans/')),

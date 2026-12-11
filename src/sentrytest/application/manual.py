@@ -811,7 +811,7 @@ def gerar_manual(root: Path, modulo: str | None = None, idioma: str = IDIOMA_PAD
                 manual_md.sincronizar(root, secao.modulo)
     secoes = manual_md.listar_secoes(root, idioma)
     if not secoes:
-        raise ValueError("o manual ainda não tem seções: crie a primeira com `sentry manual <modulo>`")
+        raise ValueError("o manual ainda não tem seções: crie a primeira com `sentry manual MODULO`")
     quebradas = manual_md.ligacoes_quebradas(secoes)
     if quebradas:
         raise ValueError("; ".join(f'a seção {origem} liga para "#{alvo}", que não é uma seção do manual'

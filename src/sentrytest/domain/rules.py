@@ -54,7 +54,7 @@ def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)-
     limit=context.thresholds.global_coverage
     if limit is not None and context.global_coverage is not None and context.global_coverage < limit:
         add('global-coverage-below-threshold',f'Cobertura global em {context.global_coverage:.2f}%, abaixo do mínimo de {limit:.2f}%.',f'Elevar a cobertura global até {limit:.2f}%.')
-    for item in context.requirements_without_scenarios: add('requirement-without-scenario',f'Requisito sem cenário: {item}',f'Peça ao agente de IA para gerar o cenário "{item}" na spec com a estrutura: "### Cenário: <nome>" seguido de "- Dado: <pré-condição>", "- Quando: <ação>", "- Então: <resultado esperado>" e, se necessário, "- E: <condição ou resultado complementar>".')
+    for item in context.requirements_without_scenarios: add('requirement-without-scenario',f'Requisito sem cenário: {item}',f'Peça ao agente de IA para gerar o cenário "{item}" na spec com a estrutura: "### Cenário: NOME" seguido de "- Dado: <pré-condição>", "- Quando: <ação>", "- Então: <resultado esperado>" e, se necessário, "- E: <condição ou resultado complementar>".')
     for item in context.scenarios_without_tests:
         hint='Adicionar ou associar um teste ao cenário.'
         similar=context.similar_tests.get(item)
@@ -64,7 +64,7 @@ def evaluate(context:EvaluationContext,severities:dict[str,Severity]|None=None)-
     for item in context.tests_passed_before: add('test-passed-before',f'O teste do cenário já passava antes da mudança: {item}','Faça o teste falhar sem a mudança. Se o comportamento não muda (refatoração), declare "- **Comportamento:** preservado" no caso.')
     for item in context.error_paths_without_tests: add('error-path-without-test',f'Caminho de erro sem teste: {item}','Adicionar teste para validação, exceção ou autorização.')
     for item in context.missing_equivalence_classes: add('missing-equivalence-class',f'Classe de equivalência não coberta: {item["field"]}/{item["class"]} (tipo {item["type"]}).',f'Declarar em CASES.md um caso com "- **Classe:** {item["field"]}/{item["class"]}" cobrindo essa entrada.')
-    for item in context.case_spec_errors: add('case-spec-invalid',f'CASES.md inválido: {item}','Corrigir a estrutura do CASES.md e rodar `sentry check <slug>` novamente.')
+    for item in context.case_spec_errors: add('case-spec-invalid',f'CASES.md inválido: {item}','Corrigir a estrutura do CASES.md e rodar `sentry check NOME` novamente.')
     # Severidade media de proposito: o vinculo quebrado ja faz o caso cair para 'nao coberto',
     # e `scenario-without-test` (alta) dispara junto. Este achado e' a explicacao daquele --
     # sem ele, o autor procura um teste que existe e esta so com o nome errado no marcador.

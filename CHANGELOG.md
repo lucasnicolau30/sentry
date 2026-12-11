@@ -2,6 +2,14 @@
 
 ## Não publicado
 
+### Mudou: a ajuda, as mensagens e os modelos usam o mesmo placeholder, em MAIÚSCULA
+
+A ajuda do comando, as mensagens de erro, os modelos que o `init` grava (a skill `sentry-cases` e o `AGENT-SENTRY.md`), o `README.md` e a página de docs do site misturavam `<slug>`, `<nome>`, `<task>`, `nome` e `A,B,C` para dizer "aqui vai um valor seu".
+
+- **Agora:** o valor que o usuário informa vem em maiúscula, sem `<>`: `sentry new NOME`, `--spec NOME`, `--specs NOME,NOME`, `sentry archive MODULO`, `sentry prompts eject TIPO`, `latest-NOME.md`. Em inglês, `NAME`, `MODULE`, `TYPE`, `LANGUAGE`.
+- **Exemplos:** os nomes de exemplo ficam num conjunto só (specs `cadastro` e `login`, task `redesign-tela`, módulo `pagamento`, branch `feature/login`).
+- **Quem já usa:** nada muda no comportamento. Um projeto que já tem `AGENT-SENTRY.md` ou a skill `sentry-cases` instalados ganha o texto novo no próximo `sentry init`, se não tiver editado os arquivos.
+
 ### Corrigido: o `sentry archive` por rota fotografa o conteúdo que depende da rolagem já completo
 
 Contador, passos e provas que avançam com a rolagem saíam no estado do começo da página (✗ e 0%, por exemplo), e uma seção presa à tela (`position: sticky` com a altura da janela, dentro de uma faixa mais alta) saía com o título e um bloco preto do tamanho da faixa.

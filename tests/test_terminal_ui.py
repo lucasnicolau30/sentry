@@ -312,8 +312,8 @@ def test_argumentos_e_uso_de_subcomando_tem_a_mesma_indentacao(capsys):
     with pytest.raises(SystemExit):
         cli.main(["check", "-h"])
     saida = capsys.readouterr().out
-    linha_slug = next(l for l in saida.splitlines() if l.strip() == "slug")
-    linha_uso = next(l for l in saida.splitlines() if l.strip() == "sentry check [slug]")
+    linha_slug = next(l for l in saida.splitlines() if l.strip() == "NOME")
+    linha_uso = next(l for l in saida.splitlines() if l.strip() == "sentry check [NOME]")
     assert recuo(linha_slug) == recuo(linha_uso)
 
 
@@ -324,7 +324,7 @@ def test_bloco_uso_e_linha_de_erro_tem_a_mesma_margem(capsys):
     with pytest.raises(SystemExit):
         cli.main(["check", "-h"])
     saida = capsys.readouterr().out
-    linha_uso = next(l for l in saida.splitlines() if l.strip() == "sentry check [slug]")
+    linha_uso = next(l for l in saida.splitlines() if l.strip() == "sentry check [NOME]")
     linha_flag_uso = next(l for l in saida.splitlines() if l.strip().startswith("[-h, --help]"))
     assert recuo(linha_flag_uso) > recuo(linha_uso)
 
@@ -332,7 +332,7 @@ def test_bloco_uso_e_linha_de_erro_tem_a_mesma_margem(capsys):
         cli.main(["new"])
     saida = capsys.readouterr().err
     linha_erro = next(l for l in saida.splitlines() if "erro:" in l)
-    linha_uso_new = next(l for l in saida.splitlines() if l.strip() == "sentry new name")
+    linha_uso_new = next(l for l in saida.splitlines() if l.strip() == "sentry new NOME")
     assert recuo(linha_erro) == recuo(linha_uso_new)
 
 
@@ -410,7 +410,7 @@ def test_bloco_uso_mostra_um_token_por_linha(capsys):
     linha_nome = next(l for l in linhas if l.strip().startswith("sentry run"))
     assert linha_nome.strip().startswith("sentry run [-h, --help]")
     indice = linhas.index(linha_nome)
-    assert linhas[indice + 1].strip() == "[--spec SPEC]"
+    assert linhas[indice + 1].strip() == "[--spec NOME]"
     assert linhas[indice + 2].strip() == "[--run-tests]"
     assert linhas[indice + 3].strip().startswith("[--base REF]")
 
@@ -421,7 +421,7 @@ def test_posicional_vem_primeiro_no_uso_depois_h_depois_o_resto(capsys):
         cli.main(["new", "-h"])
 
     saida = capsys.readouterr().out
-    assert saida.index("sentry new name") < saida.index("[-h, --help]") < saida.index("[--prompt PROMPT]") < saida.index("[--json]")
+    assert saida.index("sentry new NOME") < saida.index("[-h, --help]") < saida.index("[--prompt PROMPT]") < saida.index("[--json]")
 
 
 # cenario: sentry new -h tambem mostra o wordmark
@@ -552,7 +552,7 @@ def test_argumento_sobrando_usa_o_usage_do_proprio_subcomando(tmp_path: Path, mo
         cli.main(["new", "nome da feature", "--json", "name"])
 
     saida = capsys.readouterr().err
-    assert "sentry new name" in saida
+    assert "sentry new NOME" in saida
     assert "{init,new,check" not in saida
     assert "█" in saida
 

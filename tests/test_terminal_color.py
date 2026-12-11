@@ -236,7 +236,7 @@ def test_argumento_obrigatorio_ausente_vira_mensagem_em_portugues(capsys):
 
     assert info.value.code == 2
     saida = capsys.readouterr().err
-    assert 'argumento(s) obrigatório(s) ausente(s): name' in saida
+    assert 'argumento(s) obrigatório(s) ausente(s): NOME' in saida
     assert 'the following arguments are required' not in saida
 
 

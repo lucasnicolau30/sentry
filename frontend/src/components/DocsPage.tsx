@@ -988,17 +988,17 @@ type LinhaArvore = { nome: string; nivel: number; onde?: "git" | "local"; nota?:
 function arvoreSentry(t: (pt: string, en: string) => string): LinhaArvore[] {
   return [
     { nome: "specs/", nivel: 0, onde: "git" },
-    { nome: t("cadastro-de-cliente", "customer-registration") + "/", nivel: 1 },
+    { nome: t("cadastro", "signup") + "/", nivel: 1 },
     { nome: "PROMPT.md", nivel: 2 },
     { nome: "CASES.md", nivel: 2 },
     { nome: "reports/", nivel: 0 },
-    { nome: t("latest-<tarefa>.md", "latest-<task>.md"), nivel: 1, onde: "git", nota: t("o relatório de cada task, sobe no push", "each task's report, goes up with the push") },
+    { nome: t("latest-NOME.md", "latest-NAME.md"), nivel: 1, onde: "git", nota: t("o relatório de cada task, sobe no push", "each task's report, goes up with the push") },
     { nome: "latest.md", nivel: 1, onde: "local", nota: t("o de run, status, watch e archive", "from run, status, watch and archive") },
     { nome: "slides/", nivel: 0, onde: "git" },
-    { nome: t("cadastro-de-cliente", "customer-registration") + ".md", nivel: 1 },
+    { nome: t("pagamento", "payment") + ".md", nivel: 1 },
     { nome: "prompts/", nivel: 0, onde: "git", nota: t("só depois do sentry prompts eject", "only after sentry prompts eject") },
     { nome: "storage/", nivel: 0, onde: "git" },
-    { nome: t("cadastro-de-cliente", "customer-registration") + "-1.0.0/", nivel: 1 },
+    { nome: t("pagamento", "payment") + "-1.0.0/", nivel: 1 },
     { nome: "README.md", nivel: 2 },
     { nome: "media/", nivel: 2 },
     { nome: "manual/", nivel: 0 },
@@ -1011,7 +1011,7 @@ function arvoreSentry(t: (pt: string, en: string) => string): LinhaArvore[] {
     { nome: t("promo-pt.mp4", "promo-en.mp4"), nivel: 1, nota: t("pode ser versionado", "can be versioned") },
     { nome: "composition/", nivel: 1, nota: t("o roteiro e a composição que geram o promo", "the script and composition that make the promo") },
     { nome: "share-copy.txt", nivel: 1 },
-    { nome: t("training-cadastro-de-cliente-pt.mp4", "training-customer-registration-en.mp4"), nivel: 1, nota: t("pode ser versionado", "can be versioned") },
+    { nome: t("training-pagamento-pt.mp4", "training-payment-en.mp4"), nivel: 1, nota: t("pode ser versionado", "can be versioned") },
     { nome: "brand.md", nivel: 0, onde: "local", nota: t("a identidade do projeto", "the project identity") },
     { nome: "brand/", nivel: 0, onde: "local" },
     { nome: "sentry.db", nivel: 0, onde: "local", nota: t("o banco local", "the local database") },
@@ -1521,9 +1521,9 @@ function SetupContent({
                 </span>
               </p>
               <p className="pl-2">
-                cadastro-de-cliente ={" "}
+                pagamento ={" "}
                 <span className="text-[var(--accent)]">
-                  ["cadastro-de-cliente"]
+                  ["cadastro", "login"]
                 </span>
               </p>
               <p className="mt-2 text-[var(--text-h)]">
@@ -1636,7 +1636,7 @@ function SetupContent({
               {lang === "pt" ? (
                 <>
                   O relatório de cada task sobe no push, em{" "}
-                  <span className="text-[var(--text-h)]">.sentry/reports/latest-&lt;task&gt;.md</span>.
+                  <span className="text-[var(--text-h)]">.sentry/reports/latest-NOME.md</span>.
                   Assim o time vê no próprio repositório o que foi testado em
                   cada mudança e o resultado. O nome vem do{" "}
                   <span className="text-[var(--text-h)]">--task</span> do{" "}
@@ -1670,7 +1670,7 @@ function SetupContent({
               ) : (
                 <>
                   The report of each task goes up with the push, in{" "}
-                  <span className="text-[var(--text-h)]">.sentry/reports/latest-&lt;task&gt;.md</span>.
+                  <span className="text-[var(--text-h)]">.sentry/reports/latest-NAME.md</span>.
                   That way the team sees, in the repository itself, what was tested in
                   each change and the result. The name comes from the{" "}
                   <span className="text-[var(--text-h)]">--task</span> of{" "}
@@ -1826,7 +1826,7 @@ function WorkflowContent({
               <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
                 Cria{" "}
                 <span className="text-[var(--text-h)]">
-                  .sentry/specs/&lt;slug&gt;/
+                  .sentry/specs/NOME/
                 </span>{" "}
                 com o <span className="text-[var(--text-h)]">PROMPT.md</span>{" "}
                 (pedido preservado) e o{" "}
@@ -1837,7 +1837,7 @@ function WorkflowContent({
               <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
                 Creates{" "}
                 <span className="text-[var(--text-h)]">
-                  .sentry/specs/&lt;slug&gt;/
+                  .sentry/specs/NAME/
                 </span>{" "}
                 with <span className="text-[var(--text-h)]">PROMPT.md</span>{" "}
                 (the request preserved) and a blank{" "}
@@ -1937,8 +1937,8 @@ function WorkflowContent({
             <CodeBlock
               lines={[
                 t(
-                  "sentry check cadastro-de-cliente",
-                  "sentry check customer-registration",
+                  "sentry check cadastro",
+                  "sentry check signup",
                 ),
               ]}
             />
@@ -2110,8 +2110,8 @@ function WorkflowContent({
             <CodeBlock
               lines={[
                 t(
-                  "sentry run --spec cadastro-de-cliente --run-tests",
-                  "sentry run --spec customer-registration --run-tests",
+                  "sentry run --spec cadastro --run-tests",
+                  "sentry run --spec signup --run-tests",
                 ),
               ]}
             />
@@ -2333,7 +2333,7 @@ function VideosContent({
                 <>
                   Gera o vídeo promocional do projeto com a skill brag, direto
                   do repositório, em{" "}
-                  <W>.sentry/video/promo-&lt;idioma&gt;.mp4</W>. O padrão é
+                  <W>.sentry/video/promo-IDIOMA.mp4</W>. O padrão é
                   português; com <W>--lang en</W> o brag roda de novo, em
                   inglês.
                 </>
@@ -2341,7 +2341,7 @@ function VideosContent({
                 <>
                   Builds the project's promo video with the brag skill, straight
                   from the repository, at{" "}
-                  <W>.sentry/video/promo-&lt;lang&gt;.mp4</W>. The default is
+                  <W>.sentry/video/promo-LANGUAGE.mp4</W>. The default is
                   Portuguese; with <W>--lang en</W> brag runs again, in
                   English.
                 </>
@@ -2362,7 +2362,7 @@ function VideosContent({
                 <>
                   Grava o vídeo de treinamento de um módulo a partir de um
                   roteiro declarativo em{" "}
-                  <W>.sentry/training/&lt;módulo&gt;.json</W>. O roteiro é dado,
+                  <W>.sentry/training/MODULO.json</W>. O roteiro é dado,
                   nunca código: o Sentry o executa com o Playwright, cronometra
                   cada passo e desenha o vídeo com uma legenda por passo,
                   com o ffmpeg, sem agente e sem gastar tokens. O{" "}
@@ -2372,7 +2372,7 @@ function VideosContent({
               ) : (
                 <>
                   Records a module's training video from a declarative script
-                  at <W>.sentry/training/&lt;module&gt;.json</W>. The script is
+                  at <W>.sentry/training/MODULE.json</W>. The script is
                   data, never code: Sentry runs it with Playwright, times every
                   step, and draws the video with one caption per step using
                   ffmpeg, with no agent and no tokens.{" "}
@@ -2388,13 +2388,13 @@ function VideosContent({
                   uma seção do manual do usuário com <W>sentry manual</W>:
                   sem imagem, sem agente e sem gastar token. O manual é um PDF
                   só, com uma seção por módulo, e a seção é um Markdown em{" "}
-                  <W>.sentry/manual/secoes/pt/&lt;módulo&gt;.md</W> que o dev vai
+                  <W>.sentry/manual/secoes/pt/MODULO.md</W> que o dev vai
                   atualizando: o Sentry só reescreve os passos, e a introdução,
                   os avisos e os cartões ficam como foram escritos. O nome, a
                   cor e a logo do app vêm do <W>.sentry/brand.md</W>. Com{" "}
                   <W>--photo</W>, cada passo leva a foto da tela, o que faltar
                   no arquivo é lido da página e o app precisa estar no ar. Sai em{" "}
-                  <W>.sentry/manual/manual-&lt;idioma&gt;.pdf</W>.
+                  <W>.sentry/manual/manual-IDIOMA.pdf</W>.
                 </>
               ) : (
                 <>
@@ -2403,14 +2403,14 @@ function VideosContent({
                   <W>sentry manual</W>: no images, no agent and no tokens
                   spent. The manual is a single PDF with one section per
                   module, and the section is a Markdown file in{" "}
-                  <W>.sentry/manual/secoes/pt/&lt;module&gt;.md</W> that the dev
+                  <W>.sentry/manual/secoes/pt/MODULE.md</W> that the dev
                   keeps updating: the Sentry only rewrites the steps, and the
                   introduction, notices and cards stay as written. The app's
                   name, color and logo come from <W>.sentry/brand.md</W>. With{" "}
                   <W>--photo</W>, each step gets a photo of the screen, whatever
                   the file lacks is read from the page and the app must be
                   running. Saved to{" "}
-                  <W>.sentry/manual/manual-&lt;lang&gt;.pdf</W>.
+                  <W>.sentry/manual/manual-LANGUAGE.pdf</W>.
                 </>
               )}
             </p>
@@ -2418,16 +2418,16 @@ function VideosContent({
               <CodeBlock
                 lines={[
                   t(
-                    "sentry training cadastro-de-cliente",
-                    "sentry training customer-registration",
+                    "sentry training pagamento",
+                    "sentry training payment",
                   ),
                 ]}
               />
             </div>
             <TerminalWindow
               title={t(
-                "training/cadastro-de-cliente.json",
-                "training/customer-registration.json",
+                "training/pagamento.json",
+                "training/payment.json",
               )}
             >
               <p className={linha}>{"{"}</p>
@@ -2625,7 +2625,7 @@ function VideosContent({
                   mudar o script até chegar no resultado que você quer: no{" "}
                   <W>promo</W>, o projeto do brag em <W>.sentry/video/</W>; no{" "}
                   <W>training</W>, o roteiro em{" "}
-                  <W>.sentry/training/&lt;módulo&gt;.json</W>.
+                  <W>.sentry/training/MODULO.json</W>.
                 </>
               ) : (
                 <>
@@ -2633,7 +2633,7 @@ function VideosContent({
                   change the script until you get the result you want: for{" "}
                   <W>promo</W>, the brag project in <W>.sentry/video/</W>; for{" "}
                   <W>training</W>, the script at{" "}
-                  <W>.sentry/training/&lt;module&gt;.json</W>.
+                  <W>.sentry/training/MODULE.json</W>.
                 </>
               )}
             </p>
@@ -2703,7 +2703,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <ScanIcon />,
-      command: 'sentry new <nome> [--prompt "..."] [--json]',
+      command: 'sentry new NOME [--prompt "..."] [--json]',
       description: (
         <>
           Cria a pasta da spec com slug derivado do nome. Se o pedido mudar,
@@ -2715,7 +2715,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <FlowIcon />,
-      command: "sentry check [<slug>|all]",
+      command: "sentry check [NOME|all]",
       description: (
         <>
           Valida <W>CASES.md</W>: estrutura, vocabulário e cobrança de classes
@@ -2725,7 +2725,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <RunIcon />,
-      command: "sentry run [--spec <slug>|all] [--run-tests]",
+      command: "sentry run [--spec NOME|all] [--run-tests]",
       description: (
         <>
           Executa a análise e guarda o resultado. Sem <W>--run-tests</W>{" "}
@@ -2740,15 +2740,15 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <FlowIcon />,
-      command: "sentry review --task <nome> [--spec <slug>|a,b|all] [--base REF] [--no-tests]",
+      command: "sentry review --task NOME [--spec NOME|NOME,NOME|all] [--base REF] [--no-tests]",
       description: (
         <>
           <W>check</W> + <W>run</W> + relatório num comando só, com testes por
           padrão. <W>--task</W> é obrigatória: dá o nome ao relatório, gravado em{" "}
-          <W>.sentry/reports/latest-&lt;nome&gt;.md</W>, que sobe no push. Sem ela,
+          <W>.sentry/reports/latest-NOME.md</W>, que sobe no push. Sem ela,
           o review não roda e sugere o nome da branch. <W>--spec</W> aceita uma
-          lista (<W>--spec a,b</W>). Para um relatório só com os casos da task,
-          rode <W>--spec nome --task nome</W> e dê <W>git add</W>.
+          lista (<W>--spec NOME,NOME</W>). Para um relatório só com os casos da task,
+          rode <W>--spec NOME --task NOME</W> e dê <W>git add</W>.
         </>
       ),
     },
@@ -2785,7 +2785,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       description: (
         <>
           Exibe o relatório da última execução (o do review fica em{" "}
-          <W>.sentry/reports/latest-&lt;task&gt;.md</W>). Ele abre com o
+          <W>.sentry/reports/latest-NOME.md</W>). Ele abre com o
           veredito e o motivo; a matriz de casos fica no fim. Para cada teste
           que falha, diz se já falhava antes da mudança ou se ela o quebrou.
           Mudança sem nada a medir sai aprovada, com o motivo "nada a medir".
@@ -2811,11 +2811,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     {
       icon: <ArchiveIcon />,
       command:
-        "sentry archive <modulo> --version X.Y.Z [--specs A,B,C] [--image] [--video]",
+        "sentry archive MODULO --version X.Y.Z [--specs NOME,NOME] [--image] [--video]",
       description: (
         <>
           Executa a suíte e2e do módulo e, aprovada, arquiva a mídia em{" "}
-          <W>.sentry/storage/&lt;modulo&gt;-&lt;versao&gt;/</W> com um{" "}
+          <W>.sentry/storage/MODULO-VERSAO/</W> com um{" "}
           <W>README.md</W> autossuficiente. Recusa veredito reprovado. A
           composição é declarada uma vez, com <W>--specs</W>, na versão 1.0.0.
           Sem <W>--image</W>/<W>--video</W>, tudo que for produzido é arquivado;
@@ -2830,19 +2830,19 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       description: (
         <>
           Gera o vídeo promocional do projeto com a skill brag, em{" "}
-          <W>.sentry/video/promo-&lt;idioma&gt;.mp4</W>. Roda o agente, então
+          <W>.sentry/video/promo-IDIOMA.mp4</W>. Roda o agente, então
           gasta tokens, só quando você pede. Detalhes na aba Vídeos.
         </>
       ),
     },
     {
       icon: <FlowIcon />,
-      command: "sentry training <modulo> [--lang pt|en] [--agent]",
+      command: "sentry training MODULO [--lang pt|en] [--agent]",
       description: (
         <>
           Grava o vídeo de treinamento de um módulo a partir do roteiro{" "}
-          <W>.sentry/training/&lt;modulo&gt;.json</W>, em{" "}
-          <W>.sentry/video/training-&lt;modulo&gt;-&lt;idioma&gt;.mp4</W>. O
+          <W>.sentry/training/MODULO.json</W>, em{" "}
+          <W>.sentry/video/training-MODULO-IDIOMA.mp4</W>. O
           Sentry desenha uma legenda por passo, sem agente e sem gastar tokens;
           com --agent, o brag monta o vídeo e gasta tokens, só quando você
           pede. Não certifica nada:
@@ -2852,11 +2852,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry manual [<modulo>] [--lang pt|en]",
+      command: "sentry manual [MODULO] [--lang pt|en]",
       description: (
         <>
           Mantém o manual do usuário do projeto: um PDF só, em{" "}
-          <W>.sentry/manual/manual-&lt;idioma&gt;.pdf</W>, com uma seção por
+          <W>.sentry/manual/manual-IDIOMA.pdf</W>, com uma seção por
           módulo. Com o módulo, cria a seção a partir do roteiro do{" "}
           <W>training</W> ou atualiza só os passos dela; sem ele, atualiza todas
           as seções e refaz o PDF. Por padrão é só texto: sem vídeo, sem agente e sem gastar token; com{" "}
@@ -2868,7 +2868,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry prompts eject <tipo>",
+      command: "sentry prompts eject TIPO",
       description: (
         <>
           Copia o template de prompt do <W>promo</W> ou do <W>training</W> para{" "}
@@ -2885,7 +2885,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       description: (
         <>
           Instala o hook de commit: um <W>pre-commit</W> que roda{" "}
-          <W>sentry review --spec all --task nome-da-branch</W> antes de cada commit e o bloqueia
+          <W>sentry review --spec all --task NOME-DA-BRANCH</W> antes de cada commit e o bloqueia
           quando o veredito é reprovado ou inconclusivo. A ressalva deixa
           passar. Respeita <W>core.hooksPath</W>. Nunca apaga o hook de outra
           pessoa: sem <W>--force</W> o comando para e explica; com{" "}
@@ -2907,11 +2907,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry slides <modulo> [--render] [--lang pt|en]",
+      command: "sentry slides MODULO [--render] [--lang pt|en]",
       description: (
         <>
           Monta os slides de um módulo. Sem <W>--render</W> só monta o esqueleto
-          em <W>.sentry/slides/&lt;modulo&gt;.md</W>, a partir do mesmo roteiro
+          em <W>.sentry/slides/MODULO.md</W>, a partir do mesmo roteiro
           do <W>training</W> e do <W>manual</W>: a capa, um slide por passo e o
           fechamento, sem agente e sem gastar token. Com <W>--render</W> o
           agente monta o HTML com a identidade do <W>brand.md</W> e o Sentry
@@ -2941,7 +2941,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <ScanIcon />,
-      command: 'sentry new <name> [--prompt "..."] [--json]',
+      command: 'sentry new NAME [--prompt "..."] [--json]',
       description: (
         <>
           Creates the spec folder with a slug derived from the name. If the
@@ -2954,7 +2954,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <FlowIcon />,
-      command: "sentry check [<slug>|all]",
+      command: "sentry check [NAME|all]",
       description: (
         <>
           Validates <W>CASES.md</W>: structure, vocabulary and required
@@ -2964,7 +2964,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <RunIcon />,
-      command: "sentry run [--spec <slug>|all] [--run-tests]",
+      command: "sentry run [--spec NAME|all] [--run-tests]",
       description: (
         <>
           Runs the analysis and saves the result. Without{" "}
@@ -2979,15 +2979,15 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <FlowIcon />,
-      command: "sentry review --task <name> [--spec <slug>|a,b|all] [--base REF] [--no-tests]",
+      command: "sentry review --task NAME [--spec NAME|NAME,NAME|all] [--base REF] [--no-tests]",
       description: (
         <>
           <W>check</W> + <W>run</W> + report in one command, with tests on by
           default. <W>--task</W> is required: it names the report, written to{" "}
-          <W>.sentry/reports/latest-&lt;name&gt;.md</W>, which goes up with the push.
+          <W>.sentry/reports/latest-NAME.md</W>, which goes up with the push.
           Without it the review does not run and suggests the branch name. <W>--spec</W>{" "}
-          takes a list (<W>--spec a,b</W>). For a report with only the task's cases,
-          run <W>--spec name --task name</W> and <W>git add</W> it.
+          takes a list (<W>--spec NAME,NAME</W>). For a report with only the task's cases,
+          run <W>--spec NAME --task NAME</W> and <W>git add</W> it.
         </>
       ),
     },
@@ -3024,7 +3024,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       description: (
         <>
           Shows the latest run's report (the review's is{" "}
-          <W>.sentry/reports/latest-&lt;task&gt;.md</W>). It opens with the verdict and the reason; the case matrix comes
+          <W>.sentry/reports/latest-NAME.md</W>). It opens with the verdict and the reason; the case matrix comes
           last. For each failing test, it says whether it already failed before
           the change or the change broke it. A change with nothing to measure
           comes out approved, with the reason "nada a medir" (nothing to
@@ -3051,11 +3051,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     {
       icon: <ArchiveIcon />,
       command:
-        "sentry archive <module> --version X.Y.Z [--specs A,B,C] [--image] [--video]",
+        "sentry archive MODULE --version X.Y.Z [--specs NAME,NAME] [--image] [--video]",
       description: (
         <>
           Runs the module's e2e suite and, once approved, archives its media
-          under <W>.sentry/storage/&lt;module&gt;-&lt;version&gt;/</W> with a
+          under <W>.sentry/storage/MODULE-VERSION/</W> with a
           self-contained <W>README.md</W>. Refuses a rejected verdict. The
           composition is declared once, with <W>--specs</W>, on version 1.0.0.
           Without <W>--image</W>/<W>--video</W>, everything produced is
@@ -3070,19 +3070,19 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       description: (
         <>
           Generates the project's promo video with the brag skill, at{" "}
-          <W>.sentry/video/promo-&lt;lang&gt;.mp4</W>. It runs the agent, so it
+          <W>.sentry/video/promo-LANGUAGE.mp4</W>. It runs the agent, so it
           spends tokens, only when you ask. Details in the Videos tab.
         </>
       ),
     },
     {
       icon: <FlowIcon />,
-      command: "sentry training <module> [--lang pt|en] [--agent]",
+      command: "sentry training MODULE [--lang pt|en] [--agent]",
       description: (
         <>
           Records a module's training video from the script{" "}
-          <W>.sentry/training/&lt;module&gt;.json</W>, at{" "}
-          <W>.sentry/video/training-&lt;module&gt;-&lt;lang&gt;.mp4</W>. Sentry
+          <W>.sentry/training/MODULE.json</W>, at{" "}
+          <W>.sentry/video/training-MODULE-LANGUAGE.mp4</W>. Sentry
           draws one caption per step, with no agent and no tokens; with
           --agent, brag assembles the video and spends tokens, only when you
           ask. It certifies
@@ -3092,11 +3092,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry manual [<module>] [--lang pt|en]",
+      command: "sentry manual [MODULE] [--lang pt|en]",
       description: (
         <>
           Keeps the project's user manual: a single PDF, at{" "}
-          <W>.sentry/manual/manual-&lt;lang&gt;.pdf</W>, with one section per
+          <W>.sentry/manual/manual-LANGUAGE.pdf</W>, with one section per
           module. With a module, it creates the section from the{" "}
           <W>training</W> script or updates only its steps; without one, it
           updates every section and rebuilds the PDF. Text only by default: no video, no agent and no
@@ -3109,7 +3109,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry prompts eject <type>",
+      command: "sentry prompts eject TYPE",
       description: (
         <>
           Copies the prompt template of <W>promo</W> or <W>training</W> to{" "}
@@ -3126,7 +3126,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       description: (
         <>
           Installs the commit hook: a <W>pre-commit</W> that runs{" "}
-          <W>sentry review --spec all --task branch-name</W> before every commit and blocks it
+          <W>sentry review --spec all --task BRANCH-NAME</W> before every commit and blocks it
           when the verdict is rejected or inconclusive. A caveat lets it pass.
           It honors <W>core.hooksPath</W>. It never deletes someone else's
           hook: without <W>--force</W> the command stops and explains; with{" "}
@@ -3143,11 +3143,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry slides <module> [--render] [--lang pt|en]",
+      command: "sentry slides MODULE [--render] [--lang pt|en]",
       description: (
         <>
           Builds a module's slides. Without <W>--render</W> it only builds the
-          skeleton at <W>.sentry/slides/&lt;module&gt;.md</W>, from the same
+          skeleton at <W>.sentry/slides/MODULE.md</W>, from the same
           script as <W>training</W> and <W>manual</W>: the cover, one slide per
           step and the closing, with no agent and no tokens spent. With{" "}
           <W>--render</W> the agent builds the HTML with the identity in{" "}

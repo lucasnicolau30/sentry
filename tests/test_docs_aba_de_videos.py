@@ -77,7 +77,7 @@ def test_a_aba_mostra_o_formato_do_roteiro_do_training():
     for acao in ("ir", "digitar", "clicar", "apontar"):
         assert acao in pt and acao in en
     assert "A ação é uma só" in pt and "The action is exactly one of" in en
-    assert ".sentry/training/&lt;módulo&gt;.json" in secao and ".sentry/training/&lt;module&gt;.json" in secao
+    assert ".sentry/training/MODULO.json" in secao and ".sentry/training/MODULE.json" in secao
 
 
 # cenario: a aba diz onde ficam os videos como versionar e como altera-los

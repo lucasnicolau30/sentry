@@ -127,7 +127,7 @@ def test_o_spec_repetido_continua_recusado(tmp_path, monkeypatch, capsys):
         cli.main(["review", "--spec", "a", "--spec", "b", "--task", "t"])
     assert saida.value.code != 0
     texto = capsys.readouterr()
-    assert "--spec a,b" in texto.out + texto.err
+    assert "--spec NOME,NOME" in texto.out + texto.err
 
 
 # cenario: o init versiona o relatório da task e ignora o resto

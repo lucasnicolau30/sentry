@@ -189,7 +189,7 @@ def validate_document(document: CaseDocument) -> list[str]:
     if not document.prompt or document.prompt.startswith("<"):
         errors.append("seção '## Prompt' ausente ou não preenchida")
     if not document.cases:
-        errors.append("nenhum caso declarado: use '## Caso: <nome>' para cada caso de teste")
+        errors.append("nenhum caso declarado: use '## Caso: NOME' para cada caso de teste")
 
     seen: set[str] = set()
     declared_fields = {field.name for field in document.fields}

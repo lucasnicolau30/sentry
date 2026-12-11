@@ -41,7 +41,7 @@ def _select(root:Path,slug:str|None,specs_path:str,filename:str)->Path|None:
     if not candidates: return None
     if len(candidates)>1:
         slugs=', '.join(sorted(p.parent.name for p in candidates))
-        raise ValueError(f"múltiplas specs encontradas ({slugs}); informe --spec <slug> para escolher qual analisar")
+        raise ValueError(f"múltiplas specs encontradas ({slugs}); informe --spec NOME para escolher qual analisar")
     return candidates[0]
 
 def is_all_spec(slug:str|None)->bool:
@@ -90,7 +90,7 @@ def select_spec(root:Path,slug:str|None,specs_path:str=CASES_PATH)->Path:
     if cases: return cases
     if slug:
         raise FileNotFoundError(f"spec não encontrada: {slug}; esperado {specs_path}/{slug}/CASES.md")
-    raise ValueError(f"nenhuma matriz de casos encontrada em {root/specs_path}; crie uma com `sentry new <nome>` e preencha o CASES.md")
+    raise ValueError(f"nenhuma matriz de casos encontrada em {root/specs_path}; crie uma com `sentry new NOME` e preencha o CASES.md")
 
 def _severity_policy(config:dict)->dict:
     """Severidades declaradas em [policy.severities] do sentry.toml."""
@@ -225,13 +225,13 @@ def analyze(root:Path,slug:str|None=None,run_tests:bool|None=None,base:str|None=
         # senao o veredito de um modulo dependeria de spec que nao e' dele.
         available=dict(spec_documents(root,cases_path))
         faltando=[name for name in slug if name not in available]
-        if faltando: raise FileNotFoundError(f"spec não encontrada: {', '.join(faltando)}; esperado {cases_path}/<slug>/CASES.md")
+        if faltando: raise FileNotFoundError(f"spec não encontrada: {', '.join(faltando)}; esperado {cases_path}/NOME/CASES.md")
         entries=[(name,available[name]) for name in slug]
         document=merge_documents([(name,CaseSpecAdapter(path).document()) for name,path in entries])
         spec_label=', '.join(name for name,_ in entries)
     elif is_all_spec(slug):
         entries=spec_documents(root,cases_path)
-        if not entries: raise ValueError(f"nenhuma matriz de casos encontrada em {root/cases_path}; crie uma com `sentry new <nome>` e preencha o CASES.md")
+        if not entries: raise ValueError(f"nenhuma matriz de casos encontrada em {root/cases_path}; crie uma com `sentry new NOME` e preencha o CASES.md")
         document=merge_documents([(name,CaseSpecAdapter(path).document()) for name,path in entries])
         spec_label='all ('+', '.join(name for name,_ in entries)+')'
     else:

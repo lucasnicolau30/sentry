@@ -58,7 +58,7 @@ def test_aba_de_videos_tem_o_aviso_em_pt_e_em_en():
     assert "Ask the agent to change the script" in secao
     # o que se altera em cada comando: o projeto do brag (promo) e o roteiro (training)
     assert "o projeto do brag em" in secao and "the brag project in" in secao
-    assert ".sentry/training/&lt;módulo&gt;.json" in secao and ".sentry/training/&lt;module&gt;.json" in secao
+    assert ".sentry/training/MODULO.json" in secao and ".sentry/training/MODULE.json" in secao
 
 
 def test_guia_do_skills_py_e_o_agent_sentry_md_nao_divergem():

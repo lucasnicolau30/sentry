@@ -321,7 +321,7 @@ class _SpecsPorVez(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         if getattr(namespace, self.dest, None) is not None:
             parser.error("--spec foi escrito mais de uma vez. Para conferir várias specs, escreva uma vez só, "
-                         "separadas por vírgula (--spec a,b), ou use --spec all para conferir todas.")
+                         "separadas por vírgula (--spec NOME,NOME), ou use --spec all para conferir todas.")
         setattr(namespace, self.dest, values)
 
 
@@ -345,7 +345,7 @@ def _nome_da_task(root: Path, valor: str | None) -> str:
                 dica = f" Sugestão: --task {task_slug(branch)}"
             except ValueError:
                 pass
-        raise ValueError("--task é obrigatória: é o nome do relatório, gravado em .sentry/reports/latest-<nome>.md." + dica)
+        raise ValueError("--task é obrigatória: é o nome do relatório, gravado em .sentry/reports/latest-NOME.md." + dica)
     task_slug(valor)
     return valor
 
@@ -379,15 +379,15 @@ def build_parser():
                       help="lê o nome, as cores, as fontes e o logo do app no ar e preenche os tokens vazios de .sentry/brand.md; nunca sobrescreve um valor já escrito")
 
     new = sub.add_parser("new", help="guarda o pedido e cria o CASES.md a preencher")
-    new.add_argument("name", help="nome da funcionalidade; vira o slug da spec")
+    new.add_argument("name", metavar="NOME", help="nome da funcionalidade; vira o slug da spec")
     new.add_argument("--prompt", default="", help="o pedido em texto livre; se omitido, usa o nome")
     new.add_argument("--json", action="store_true", dest="as_json", help="emite as instruções em JSON, para o agente")
 
     check = sub.add_parser("check", help="a matriz de casos está completa?")
-    check.add_argument("slug", nargs="?")
+    check.add_argument("slug", nargs="?", metavar="NOME")
 
     run = sub.add_parser("run", help="a implementação corresponde à matriz?")
-    run.add_argument("--spec", action=_UmaSpecPorVez)
+    run.add_argument("--spec", action=_UmaSpecPorVez, metavar="NOME")
     run.add_argument("--run-tests", action="store_true", default=None)
     run.add_argument("--base", metavar="REF", help=(
         "compara com esta referência Git a partir do ponto em que a branch divergiu "
@@ -395,7 +395,7 @@ def build_parser():
         "o que numa branch já commitada produz diff vazio"))
 
     review = sub.add_parser("review", help="check + run + relatório num comando só")
-    review.add_argument("--spec", action=_SpecsPorVez, help="a spec a conferir, uma lista (--spec a,b) ou all")
+    review.add_argument("--spec", action=_SpecsPorVez, metavar="NOME", help="a spec a conferir, uma lista (--spec NOME,NOME) ou all")
     review.add_argument("--task", metavar="NOME", help=(
         "obrigatória: o nome da task; o relatório vai para .sentry/reports/latest-NOME.md e sobe no push "
         "(dica: use o nome da branch)"))
@@ -403,7 +403,7 @@ def build_parser():
     review.add_argument("--no-tests", action="store_true", help="não executa a suíte; só a conferência estrutural e o diff")
 
     watch_cmd = sub.add_parser("watch", help="reavalia ao salvar; escala para a suíte quando o salvo é um teste")
-    watch_cmd.add_argument("--spec", action=_UmaSpecPorVez)
+    watch_cmd.add_argument("--spec", action=_UmaSpecPorVez, metavar="NOME")
     watch_cmd.add_argument("--interval", type=float, default=0.4, metavar="SEGUNDOS",
                            help="de quanto em quanto tempo olhar o disco (padrão: 0,4 s)")
 
@@ -422,9 +422,9 @@ def build_parser():
     clear.add_argument("--yes", action="store_true", help="confirma a remoção; sem isto, apenas mostra o que sairia")
 
     archive = sub.add_parser("archive", help="arquiva a mídia de um módulo numa versão")
-    archive.add_argument("module", help="nome do módulo a arquivar")
+    archive.add_argument("module", metavar="MODULO", help="nome do módulo a arquivar")
     archive.add_argument("--version", required=True, metavar="X.Y.Z", help=f"versão a arquivar; a primeira é sempre {PRIMEIRA_VERSAO}")
-    archive.add_argument("--specs", metavar="A,B,C", help=f"specs que compõem o módulo; declaradas uma única vez, na {PRIMEIRA_VERSAO}")
+    archive.add_argument("--specs", metavar="NOME,NOME", help=f"specs que compõem o módulo; declaradas uma única vez, na {PRIMEIRA_VERSAO}")
     archive.add_argument("--image", action="store_true", help="inclui prints na mídia arquivada")
     archive.add_argument("--video", action="store_true", help="grava e inclui vídeo (.webm) na mídia arquivada")
 
@@ -433,21 +433,21 @@ def build_parser():
                        help=f"idioma do vídeo: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); en roda o brag de novo em inglês")
 
     training = sub.add_parser("training", help="grava o roteiro de um módulo no Playwright e monta o vídeo de treinamento, com uma legenda por passo desenhada pelo Sentry (ffmpeg), sem agente")
-    training.add_argument("module", help="nome do módulo; o roteiro é .sentry/training/<modulo>.json")
+    training.add_argument("module", metavar="MODULO", help="nome do módulo; o roteiro é .sentry/training/MODULO.json")
     training.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                           help=f"idioma do vídeo: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as legendas usam o texto do roteiro, e com --agent en roda o brag de novo em inglês")
     training.add_argument("--agent", action="store_true", dest="com_agente",
                           help="monta o vídeo com o brag, pelo agente de [video] agente (gasta tokens), em vez de o Sentry desenhar as legendas")
 
     manual = sub.add_parser("manual", help="mantém o manual do usuário (um PDF só, uma seção por módulo) a partir dos roteiros, só texto, sem vídeo e sem agente")
-    manual.add_argument("module", nargs="?", help="nome do módulo a criar ou atualizar no manual (roteiro .sentry/training/<modulo>.json); sem ele, atualiza os passos de todas as seções e refaz o PDF")
+    manual.add_argument("module", nargs="?", metavar="MODULO", help="nome do módulo a criar ou atualizar no manual (roteiro .sentry/training/MODULO.json); sem ele, atualiza os passos de todas as seções e refaz o PDF")
     manual.add_argument("--photo", action="store_true",
-                        help="refaz o roteiro no Playwright e fotografa a tela de cada passo em .sentry/manual/fotos/<modulo>/; o PDF mostra a foto no cartão do passo; sem a flag o PDF sai sem fotos e nenhum navegador é aberto")
+                        help="refaz o roteiro no Playwright e fotografa a tela de cada passo em .sentry/manual/fotos/MODULO/; o PDF mostra a foto no cartão do passo; sem a flag o PDF sai sem fotos e nenhum navegador é aberto")
     manual.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                         help=f"idioma dos títulos do manual: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as falas saem como no roteiro")
 
     slides = sub.add_parser("slides", help="monta o esqueleto dos slides de um módulo em .sentry/slides/ a partir do roteiro, só texto, sem agente")
-    slides.add_argument("module", help="nome do módulo; o roteiro é .sentry/training/<modulo>.json e os slides ficam em .sentry/slides/<modulo>.md")
+    slides.add_argument("module", metavar="MODULO", help="nome do módulo; o roteiro é .sentry/training/MODULO.json e os slides ficam em .sentry/slides/MODULO.md")
     slides.add_argument("--lang", default=IDIOMA_PADRAO, metavar="IDIOMA",
                         help=f"idioma dos rótulos do esqueleto: {', '.join(IDIOMAS)} (padrão: {IDIOMA_PADRAO}); as falas saem como no roteiro")
     slides.add_argument("--type", default="ensino", metavar="TIPO",
@@ -457,7 +457,7 @@ def build_parser():
 
     prompts = sub.add_parser("prompts", help="copia o template de prompt do promo ou do training para .sentry/prompts/, para você sobrescrever")
     prompts.add_argument("acao", choices=["eject"], help="eject: copia o template padrão do tipo; nunca sobrescreve um arquivo que já existe")
-    prompts.add_argument("tipo", help=f"o tipo de template: {', '.join(TIPOS_DE_PROMPT)}")
+    prompts.add_argument("tipo", metavar="TIPO", help=f"o tipo de template: {', '.join(TIPOS_DE_PROMPT)}")
 
     hook = sub.add_parser("hook", help="instala ou remove o hook de commit que roda `sentry review` antes de cada commit")
     hook.add_argument("acao", choices=["install", "remove"], help="install: cria o pre-commit; remove: apaga só o que é do Sentry")
@@ -475,7 +475,7 @@ def instructions_payload():
     referencia (o que pode ser usado ali), do menor bloco pro maior."""
     return {
         "artifact": "cases",
-        "relOutputPath": ".sentry/specs/<slug>/CASES.md",
+        "relOutputPath": ".sentry/specs/NOME/CASES.md",
         "template": TEMPLATE,
         "layers": list(LAYERS),
         "test_types": list(TEST_TYPES),

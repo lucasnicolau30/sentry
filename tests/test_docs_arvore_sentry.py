@@ -49,8 +49,8 @@ def test_arvore_lista_tudo_o_que_o_sentry_cria():
                 "video/", "brand.md", "brand/", "sentry.db", "runs/", "test-plans/"}
     assert esperado <= set(_topo()), esperado - set(_topo())
     caminhos = {linha["caminho"] for linha in _linhas()}
-    assert {"specs/customer-registration/CASES.md", "manual/secoes/", "manual/fotos/"} <= {
-        c.replace("cadastro-de-cliente", "customer-registration") for c in caminhos}
+    assert {"specs/signup/CASES.md", "manual/secoes/", "manual/fotos/"} <= {
+        c.replace("cadastro", "signup") for c in caminhos}
     # a ordem do que já existia: specs antes do manual, e o manual antes do storage ou do video
     topo = _topo()
     assert topo.index("specs/") < topo.index("manual/") and topo.index("storage/") < topo.index("video/")
@@ -90,7 +90,7 @@ def test_o_que_o_init_ignora_aparece_como_so_na_maquina():
 def test_o_que_o_init_nao_ignora_aparece_como_vai_para_o_git():
     ignoradas = _ignoradas()
     # o relatório de cada task sobe no push: a pasta reports/ é mista, e a árvore marca esse arquivo como Git
-    assert {l["caminho"]: l["onde"] for l in _linhas()}.get("reports/latest-<tarefa>.md") == "git"
+    assert {l["caminho"]: l["onde"] for l in _linhas()}.get("reports/latest-NOME.md") == "git"
     for linha in _linhas():
         if linha["onde"] == "git":
             assert not any(linha["caminho"].startswith(entrada) for entrada in ignoradas), linha["caminho"]

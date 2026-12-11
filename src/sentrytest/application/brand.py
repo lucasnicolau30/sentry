@@ -204,7 +204,7 @@ def esqueleto() -> str:
     linhas = [
         _FRONT_MATTER,
         "# A identidade do projeto, lida por promo, training, manual e slides.",
-        "# Preencha à mão ou rode `sentry init --app-url <url>` para ler o app no ar.",
+        "# Preencha à mão ou rode `sentry init --app-url URL` para ler o app no ar.",
         "# Token sem valor é ignorado, e o Sentry nunca sobrescreve um valor que você escreveu.",
         f"# Obrigatórios para os slides: {', '.join(OBRIGATORIOS_DOS_SLIDES)}.",
         "",

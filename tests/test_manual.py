@@ -456,7 +456,7 @@ def test_markdown_invalido_e_recusado_dizendo_o_arquivo_e_a_linha(ambiente, caps
 # cenario: manual sem secoes pede a primeira
 def test_manual_sem_secoes_pede_a_primeira(ambiente, capsys):
     assert cli.main(["manual"]) == cli.EXIT_INFRA
-    assert "sentry manual <modulo>" in capsys.readouterr().out
+    assert "sentry manual MODULO" in capsys.readouterr().out
     assert not manual_do(ambiente).exists()
 
 

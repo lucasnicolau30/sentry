@@ -16,8 +16,8 @@ não sua.
 
 ## Fluxo
 
-1. `sentry new "<nome>" --prompt "<pedido>" --json`
-   Cria `.sentry/specs/<slug>/{PROMPT.md,CASES.md}` e devolve, no mesmo comando. Se o pedido
+1. `sentry new "NOME" --prompt "PEDIDO" --json`
+   Cria `.sentry/specs/NOME/{PROMPT.md,CASES.md}` e devolve, no mesmo comando. Se o pedido
    mudar, repita com o mesmo nome e o pedido novo: ele entra no `PROMPT.md` como `Mudança de pedido`.
    - `template`: o esqueleto do `CASES.md` a preencher;
    - `layers`, `test_types`, `priorities`: os únicos valores aceitos;
@@ -32,7 +32,7 @@ não sua.
    `- **Classe:** <campo>/<classe>` liga o caso a uma classe de equivalência do
    catálogo — é por aqui que o Sentry sabe o que ainda falta declarar.
 
-4. Rode `sentry check <slug>`. Corrija cada `[erro]` e `[classe ausente]` até a
+4. Rode `sentry check NOME`. Corrija cada `[erro]` e `[classe ausente]` até a
    saída fechar limpa.
 
 5. **Ligue cada caso ao teste real.** Escreva, na linha acima da função de
@@ -58,10 +58,10 @@ não sua.
    `.kt`, `.cs`, `.rb`, `.php` e `.rs`, em `tests/`, `test/`, `spec/` e
    `__tests__/`. Teste ao lado do código exige declarar `[tests] paths`.
 
-6. Rode `sentry review --spec <slug> --task <nome>` — ele encadeia `check`, `run` com testes e o
+6. Rode `sentry review --spec NOME --task NOME` — ele encadeia `check`, `run` com testes e o
    relatório, num comando só. `--task` é obrigatória: é o nome do relatório, gravado em
-   `.sentry/reports/latest-<nome>.md` e versionado (use o nome da task ou da branch). Os passos separados (`sentry check <slug>` →
-   `sentry run --spec <slug> --run-tests`) continuam valendo quando você quiser
+   `.sentry/reports/latest-NOME.md` e versionado (use o nome da task ou da branch). Os passos separados (`sentry check NOME` →
+   `sentry run --spec NOME --run-tests`) continuam valendo quando você quiser
    parar entre eles. Para analisar todas as specs de uma vez, use `--spec all`; para
    algumas, uma lista: `--spec a,b`.
 
@@ -70,7 +70,7 @@ não sua.
    As dimensões que dependem de intenção declarada saem `não aplicável` dizendo
    isso — nunca `coberta`. A spec é o teto do produto, não o piso.
 
-7. Leia o relatório atual — `sentry report`, ou o `.sentry/reports/latest-<task>.md`
+7. Leia o relatório atual — `sentry report`, ou o `.sentry/reports/latest-NOME.md`
    gravado pela execução: os achados vêm primeiro, ordenados por severidade;
    evidência bruta (arquivos alterados, saída do pytest) vem depois.
 
@@ -80,7 +80,7 @@ O fluxo acima acontece uma vez por funcionalidade. O que se repete dezenas de
 vezes por tarefa é este loop, e ele é desenhado para que o passo mais frequente
 seja o mais barato:
 
-- **Ao pegar a tarefa** — `sentry new "<nome>" --prompt "<pedido>" --json` e você
+- **Ao pegar a tarefa** — `sentry new "NOME" --prompt "PEDIDO" --json` e você
   preenche o `CASES.md`. É o passo que custa token, e ele acontece uma vez.
 - **Ao salvar** — deixe `sentry watch` rodando e não rode mais nada. Ele reavalia
   sozinho no modo instantâneo: nenhuma suíte executada, nenhum token gasto.
@@ -91,7 +91,7 @@ seja o mais barato:
 - **Quando houver lacuna** — rode `sentry context --json` e trabalhe **só sobre o
   que ele devolver**. Reler o código inteiro para descobrir o que falta é gastar
   contexto com o que o Sentry já mediu.
-- **Antes de commitar** — `sentry review --task <nome>`: o veredito completo antes de o commit
+- **Antes de commitar** — `sentry review --task NOME`: o veredito completo antes de o commit
   existir. É um hook local de desenvolvimento, não um portão remoto.
 - **Periodicamente** — `sentry status`: a aplicação inteira, não só o diff. Todo
   arquivo de código é tratado como alterado, sempre com a suíte completa e nunca
@@ -193,21 +193,21 @@ genérico: roda, mas não mede.
 - `sentry clear [--keep-last N] [--yes]` — poda execuções e relatórios antigos.
   Sem `--yes` só mostra o que sairia. Nunca toca em `.sentry/specs/`, em
   `.sentry/storage/` nem em `.sentry/video/`.
-- `sentry archive <modulo> --version X.Y.Z [--specs A,B,C] [--image] [--video]` —
+- `sentry archive MODULO --version X.Y.Z [--specs NOME,NOME] [--image] [--video]` —
   dois modos, conforme o módulo é declarado em `sentry.toml`.
-  - **Por specs** (`[modules] <modulo> = [...]`): executa a suíte e2e do módulo
-    e, se aprovada, arquiva a mídia em `.sentry/storage/<modulo>-<versao>/` com
+  - **Por specs** (`[modules] MODULO = [...]`): executa a suíte e2e do módulo
+    e, se aprovada, arquiva a mídia em `.sentry/storage/MODULO-VERSAO/` com
     um `README.md` autossuficiente. Recusa veredito reprovado. A composição do
     módulo é declarada uma única vez, com `--specs`, na versão 1.0.0, e fica
     gravada em `[modules]` do `sentry.toml`.
-  - **Por rota** (`[modules.<modulo>] rotas = [...]`): fotografa cada rota
+  - **Por rota** (`[modules.MODULO] rotas = [...]`): fotografa cada rota
     declarada com Playwright (desktop + mobile, vídeo opcional), uma pasta por
-    rota dentro de `.sentry/storage/<modulo>-<versao>/` — mesmo que o módulo
+    rota dentro de `.sentry/storage/MODULO-VERSAO/` — mesmo que o módulo
     nunca tenha sido testado. `login = true` mais `[archive.login]` (rota,
     seletor de usuário, senha e botão) faz login uma única vez antes de
     fotografar; credenciais vêm só de `SENTRY_LOGIN_USUARIO`/
     `SENTRY_LOGIN_SENHA`, nunca do `sentry.toml`. Uma lista `specs` opcional
-    dentro do próprio `[modules.<modulo>]` roda a suíte e carimba veredito no
+    dentro do próprio `[modules.MODULO]` roda a suíte e carimba veredito no
     README, igual ao modo por specs; sem ela, o README avisa que é registro
     visual, sem certificação. Uma rota que falha ao carregar (rota errada,
     dev server fora do ar) não derruba as demais — o comando sai com o código
@@ -220,7 +220,7 @@ genérico: roda, mas não mede.
   brag, acionada pelo agente declarado em `[video] agente` no `sentry.toml` (o padrão é o
   Claude, acionado como `claude -p "/brag ..."`). Exige esse agente e o `ffmpeg`; faltando algum,
   ou se o agente falhar ou não deixar um `.mp4` novo em `brag-output/`, para com erro claro e código 3, sem
-  fallback silencioso. Grava `.sentry/video/promo-<idioma>.mp4` (movido de
+  fallback silencioso. Grava `.sentry/video/promo-IDIOMA.mp4` (movido de
   `brag-output/`, a pasta de trabalho do brag, junto com o resto da saída dele: composição e
   texto de divulgação; o `init` põe `brag-output/` no `.gitignore`). Com o agente padrão, se falta só a skill brag, o Sentry a instala (`claude plugin
   marketplace add latent-spaces/brag` e `claude plugin install brag@brag`) e segue; com agente
@@ -228,8 +228,8 @@ genérico: roda, mas não mede.
   `--lang en` roda o brag de novo em inglês; o padrão é português. Roda o agente e gasta tokens, só quando o usuário pede. Para alterar o
   vídeo o usuário não precisa rodar o comando de novo: ele pede ao agente que mude o
   script (o projeto do brag em `.sentry/video/`) até chegar no resultado desejado.
-- `sentry training <modulo> [--lang pt|en] [--agent]` — grava o vídeo de treinamento de um
-  módulo. Lê o roteiro declarativo `.sentry/training/<modulo>.json` (fora do Git por padrão, o `init` o ignora):
+- `sentry training MODULO [--lang pt|en] [--agent]` — grava o vídeo de treinamento de um
+  módulo. Lê o roteiro declarativo `.sentry/training/MODULO.json` (fora do Git por padrão, o `init` o ignora):
   `base`, `titulo` e `passos`, cada passo com `titulo`, `fala` e uma `acao` que é
   dado, nunca código (`ir`, `digitar` com `valor`, `clicar` ou `apontar`); um passo pode levar
   `"manual": false` para ficar só no vídeo e fora do manual (veja `sentry manual`). Grava
@@ -237,7 +237,7 @@ genérico: roda, mas não mede.
   vídeo com o `ffmpeg`, sem agente e sem gastar token: 1920x1080, com a gravação reduzida em cima e, embaixo,
   uma faixa de 120 px com uma legenda por passo, sempre (a `fala` do passo, nas cores do `brand.md` e na
   `fonte_corpo` se estiver instalada; senão, Arial ou DejaVu Sans). O resultado fica em
-  `.sentry/video/training-<modulo>-<idioma>.mp4`, depois de conferido com o `ffprobe` (1920x1080 e a duração
+  `.sentry/video/training-MODULO-IDIOMA.mp4`, depois de conferido com o `ffprobe` (1920x1080 e a duração
   da gravação, com até 5 s a mais). Logo depois de gravar, o Sentry mede o `.webm` e o compara com o tempo que os passos levaram; se diferirem mais de 1,5 s (as legendas ficariam fora de sincronia), avisa e grava de novo, uma vez, e se a segunda também divergir, para com erro. Para com erro claro e código 3
   se o nome do módulo for inseguro, o roteiro faltar ou for inválido, o app de
   `base` não responder, faltar o `ffmpeg`, o `ffprobe`, o filtro `drawtext` ou uma fonte, ou o vídeo sair fora do padrão (e o vídeo anterior continua). O Playwright o Sentry instala sozinho, com o mesmo Python que o
@@ -246,24 +246,24 @@ genérico: roda, mas não mede.
   manuais. O `sentry check` valida todos os roteiros. `--agent` monta o vídeo com a skill brag, pelo agente de
   `[video] agente` (como no `promo`), e gasta tokens, só quando o usuário pede. `--lang` só nomeia o arquivo e avisa que as legendas usam o texto do roteiro (com `--agent`, o brag
   roda de novo em inglês). Para alterar o vídeo o usuário não precisa rodar o comando de
-  novo: ele pede ao agente que ajuste o roteiro (`.sentry/training/<modulo>.json`)
+  novo: ele pede ao agente que ajuste o roteiro (`.sentry/training/MODULO.json`)
   até chegar no resultado desejado. O training não certifica nada: só grava e não dá
   veredito; só o veredito certifica.
-- `sentry manual [<modulo>] [--lang pt|en]` — mantém o manual do usuário do projeto: um PDF só,
-  `.sentry/manual/manual-<idioma>.pdf`, com uma seção por módulo, sem vídeo e sem agente (não gasta token,
-  não precisa de `ffmpeg`); sem `--photo` o PDF sai sem fotos e nenhum navegador é aberto; `sentry manual <modulo> --photo` refaz o roteiro no Playwright e põe a foto
-  de cada passo no cartão dele, em `.sentry/manual/fotos/<modulo>/` (o `init` põe `.sentry/manual/fotos/` no `.gitignore`). Fotos salvas só valem enquanto o endereço e as ações do roteiro
-  forem os mesmos; o comando avisa quais reaproveitou e quais ficaram de fora. `sentry manual <modulo>` cria a seção do
-  módulo em `.sentry/manual/secoes/pt/<modulo>.md`, com os passos do roteiro do `training`, ou, se ela já
+- `sentry manual [MODULO] [--lang pt|en]` — mantém o manual do usuário do projeto: um PDF só,
+  `.sentry/manual/manual-IDIOMA.pdf`, com uma seção por módulo, sem vídeo e sem agente (não gasta token,
+  não precisa de `ffmpeg`); sem `--photo` o PDF sai sem fotos e nenhum navegador é aberto; `sentry manual MODULO --photo` refaz o roteiro no Playwright e põe a foto
+  de cada passo no cartão dele, em `.sentry/manual/fotos/MODULO/` (o `init` põe `.sentry/manual/fotos/` no `.gitignore`). Fotos salvas só valem enquanto o endereço e as ações do roteiro
+  forem os mesmos; o comando avisa quais reaproveitou e quais ficaram de fora. `sentry manual MODULO` cria a seção do
+  módulo em `.sentry/manual/secoes/pt/MODULO.md`, com os passos do roteiro do `training`, ou, se ela já
   existe, atualiza só os passos; `sentry manual` sem módulo atualiza os passos de todas as seções.
   O Markdown é do dev: o Sentry só reescreve o bloco `:::passos` e nunca toca no resto. O `init` põe `.sentry/manual/secoes/` no `.gitignore`; para versionar as seções, escreva `!.sentry/manual/secoes/`.
-  Para escrever o manual, peça ao agente que edite `.sentry/manual/secoes/pt/<modulo>.md`, que só entende:
+  Para escrever o manual, peça ao agente que edite `.sentry/manual/secoes/pt/MODULO.md`, que só entende:
   o bloco do topo (`modulo: nome` e `ordem: número`, que define a ordem das seções), `# Título` (um só),
   parágrafos, `## Subtítulo`, `**negrito**` (use nos nomes de botões e campos), avisos (`> [!INFO] Título`
   e o texto nas linhas seguintes, também com `>`; os tipos são `INFO`, `SUCESSO` e `ATENCAO`), cartões
   lado a lado (`:::cartoes`, cada um com `### Título` e o texto, fechado por `:::`) e o bloco
   `:::passos` (`1. Título` e a fala recuada, fechado por `:::`), que vem do roteiro: para mudar um
-  passo, mude o roteiro em `.sentry/training/<modulo>.json` e rode o comando de novo. Ao montar o roteiro,
+  passo, mude o roteiro em `.sentry/training/MODULO.json` e rode o comando de novo. Ao montar o roteiro,
   marque com `"manual": false` os passos de preparo que se repetem em todo módulo (entrar no sistema,
   abrir o menu): o vídeo continua gravando, mas o manual os pula e recomeça a numeração; Todo roteiro começa pelo login, e o vídeo o grava (decisão do projeto, por causa da auditoria): não o tire do vídeo; só o marque com `"manual": false`. A senha nunca vai escrita no roteiro: no passo `digitar` de um campo de senha, use `"valor": "${NOME}"`, uma variável de ambiente (ou do `.env` do projeto) lida só na hora de gravar; o `sentry check` recusa senha literal e avisa se a variável não existir. se o acesso
   merece uma explicação, ela vai uma vez só, na introdução da primeira seção. Mantenha o manual enxuto:
@@ -276,21 +276,21 @@ genérico: roda, mas não mede.
   do primeiro módulo com roteiro: nome (`application-name`, `og:site_name` ou `<title>`), cor (`theme-color` ou o fundo do primeiro botão colorido)
   e logo (o ícone, só PNG ou JPEG), e o app precisa estar no ar. Para com erro claro e código 3 se o nome do módulo for inseguro, o roteiro
   faltar ou for inválido, o Markdown estiver torto (a mensagem traz `arquivo:linha`), o manual não tiver
-  nenhuma seção, o idioma for desconhecido ou, com `--photo`, nenhuma seção tiver roteiro ou o app não responder. `--lang en` lê as seções de `.sentry/manual/secoes/en/<modulo>.md`; a que não tem tradução fica em português. Traduz também os textos fixos.
-- `sentry prompts eject <tipo>` — copia o template de prompt do `promo` (`promo.pt.md` e `promo.en.md`) ou do `training` (`training.md`) para
+  nenhuma seção, o idioma for desconhecido ou, com `--photo`, nenhuma seção tiver roteiro ou o app não responder. `--lang en` lê as seções de `.sentry/manual/secoes/en/MODULO.md`; a que não tem tradução fica em português. Traduz também os textos fixos.
+- `sentry prompts eject TIPO` — copia o template de prompt do `promo` (`promo.pt.md` e `promo.en.md`) ou do `training` (`training.md`) para
   `.sentry/prompts/`, onde o projeto o edita. O Sentry usa o arquivo do projeto se ele existir e o do pacote se não, e nunca sobrescreve um
   arquivo que já existe (apague-o para ejetar de novo). Só `{{nome}}` é variável: no `promo`, `{{brand}}` e `{{insumo}}` (opcionais); no
   `training`, `{{titulo}}`, `{{gravacao}}`, `{{duracao}}`, `{{idioma}}`, `{{saida}}` e `{{passos}}` (obrigatórias) e `{{brand}}`. `{{brand}}` traz os
   tokens preenchidos e a prosa de `.sentry/brand.md`; `{{insumo}}`, o briefing de `.sentry/promo.md`. O `sentry check` recusa, com `arquivo:linha`,
   variável desconhecida, variável obrigatória ausente e arquivo de nome desconhecido em `.sentry/prompts/`. Um `brand.md` inválido recusa
   `promo` e `training` antes de acionar o agente.
-- `sentry slides <modulo> [--render] [--lang pt|en]` — monta os slides de um módulo. Sem `--render` só monta o esqueleto em
-  `.sentry/slides/<modulo>.md`, a partir do mesmo roteiro do `training` e do `manual`: a capa (o título do roteiro), o bloco `:::passos` (um slide por
+- `sentry slides MODULO [--render] [--lang pt|en]` — monta os slides de um módulo. Sem `--render` só monta o esqueleto em
+  `.sentry/slides/MODULO.md`, a partir do mesmo roteiro do `training` e do `manual`: a capa (o título do roteiro), o bloco `:::passos` (um slide por
   passo, os mesmos do manual, sem os marcados com `"manual": false`) e o fechamento. É só texto: sem agente e sem gastar token. Com o arquivo já
   existente, reescreve só o bloco `:::passos`; a capa, o fechamento e qualquer slide extra (`## Título`) são de quem escreve, e o que o dev editar
   dentro do bloco volta a ser o do roteiro. Com `--render`, entrega o esqueleto, a identidade do `.sentry/brand.md` e o template de prompt `slides` ao
   agente (o mesmo de `[video] agente`; por padrão o `claude -p` com a skill `frontend-slides`), que monta um HTML único em
-  `.sentry/slides/<modulo>-<idioma>.html`, e o próprio Sentry exporta o PDF em `.sentry/slides/<modulo>-<idioma>.pdf`, uma página por slide em
+  `.sentry/slides/MODULO-IDIOMA.html`, e o próprio Sentry exporta o PDF em `.sentry/slides/MODULO-IDIOMA.pdf`, uma página por slide em
   1920x1080, pelo Playwright. Os slides usam exatamente as cores e as fontes do `brand.md`: o prompt não pede prévias de estilo, presets nem cor fora
   dele. O `--render` roda o agente e gasta tokens, só quando o usuário pede, e nunca muda o veredito. Antes do agente, para com erro claro e código 3 se
   o `brand.md` for inválido ou não tiver os cinco tokens obrigatórios (`cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo`, `fonte_corpo`), se o
@@ -302,7 +302,7 @@ genérico: roda, mas não mede.
 
 ## Identidade e estilo de texto
 
-O vídeo, o manual e os slides do projeto seguem a identidade do app, que mora em `.sentry/brand.md` (fora do Git por padrão; para versionar, escreva `!.sentry/brand.md`). O `sentry init` cria o arquivo com os tokens vazios; `sentry init --app-url <url>` lê o app no ar (nome, cores, fontes, logo) e preenche só os vazios, sem sobrescrever o que o dev escreveu. O que a leitura não achar, escreva à mão no bloco `---` do topo, uma `chave: valor` por linha:
+O vídeo, o manual e os slides do projeto seguem a identidade do app, que mora em `.sentry/brand.md` (fora do Git por padrão; para versionar, escreva `!.sentry/brand.md`). O `sentry init` cria o arquivo com os tokens vazios; `sentry init --app-url URL` lê o app no ar (nome, cores, fontes, logo) e preenche só os vazios, sem sobrescrever o que o dev escreveu. O que a leitura não achar, escreva à mão no bloco `---` do topo, uma `chave: valor` por linha:
 
 - `nome`, `logo` (URL ou caminho do projeto, PNG ou JPEG), `idioma` (`pt` ou `en`);
 - `cor_fundo`, `cor_texto`, `cor_acento` (`#RGB` ou `#RRGGBB`) e `cor_info`, `cor_sucesso`, `cor_atencao` (as cores dos avisos do manual);
@@ -313,7 +313,7 @@ Abaixo do bloco vai a prosa de direção (tom de voz, o que evitar, glossário),
 
 O `promo` e os `slides` (e o `training --agent`) põem os tokens preenchidos e a prosa no prompt do agente e recusam um `brand.md` inválido antes de acioná-lo. As legendas do `training` usam `cor_fundo`, `cor_texto`, `cor_acento` e `fonte_corpo`, e o cursor usa `cor_acento` (sem ela, a cor que o app declara; sem ela, branco). O `manual` usa `nome`, `cor_acento`, `logo` e as cores de aviso do brand no lugar do que o app declara, e com `nome` e `cor_acento` preenchidos nem lê o app; as fontes não mudam o PDF.
 
-Os prompts do `promo` (`promo.pt.md`, `promo.en.md`), do `training` e dos `slides` são templates Markdown com variáveis `{{nome}}`, no pacote. `sentry prompts eject <tipo>` copia um para `.sentry/prompts/`, onde o projeto o edita. O briefing opcional do promo fica em `.sentry/promo.md`.
+Os prompts do `promo` (`promo.pt.md`, `promo.en.md`), do `training` e dos `slides` são templates Markdown com variáveis `{{nome}}`, no pacote. `sentry prompts eject TIPO` copia um para `.sentry/prompts/`, onde o projeto o edita. O briefing opcional do promo fica em `.sentry/promo.md`.
 
 Ao escrever falas de roteiro e o texto de seções do manual e de slides, siga o estilo de texto: voz direta, nada de enchimento ("robusto", "poderoso", "solução completa", "vale ressaltar", "não é X, é Y", gerundismo) e um termo para cada coisa. Nas falas, o modo procedimento: comece pelo verbo no imperativo, uma ação por frase, até `limite_palavras` palavras. O `sentry check` avisa (nunca reprova) sobre isso, com `arquivo (passo N)` ou `arquivo:linha`: corrija os avisos que apontarem texto genérico, frase longa ou duas ações na mesma frase. Com `idioma: en` no brand o texto não é verificado, porque as listas são em português.
 

@@ -22,10 +22,10 @@ def _entradas_do_manual() -> list[str]:
 # cenario: a referencia de comandos traz o manual em portugues e em ingles
 def test_a_referencia_de_comandos_traz_o_manual_em_portugues_e_em_ingles():
     bruto_pt, bruto_en = _entradas_do_manual()
-    assert 'command: "sentry manual [<modulo>] [--lang pt|en]"' in bruto_pt      # a sintaxe, antes de tirar as marcas JSX
-    assert 'command: "sentry manual [<module>] [--lang pt|en]"' in bruto_en
+    assert 'command: "sentry manual [MODULO] [--lang pt|en]"' in bruto_pt      # a sintaxe, antes de tirar as marcas JSX
+    assert 'command: "sentry manual [MODULE] [--lang pt|en]"' in bruto_en
     pt, en = _plano(bruto_pt), _plano(bruto_en)
-    assert ".sentry/manual/manual-&lt;idioma&gt;.pdf" in pt and ".sentry/manual/manual-&lt;lang&gt;.pdf" in en
+    assert ".sentry/manual/manual-IDIOMA.pdf" in pt and ".sentry/manual/manual-LANGUAGE.pdf" in en
     assert "sem vídeo, sem agente e sem gastar token" in pt and "Detalhes na aba Vídeos" in pt
     assert "no video, no agent and no tokens spent" in en and "Details in the Videos tab" in en
 
