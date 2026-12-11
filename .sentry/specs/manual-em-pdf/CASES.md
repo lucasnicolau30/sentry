@@ -426,17 +426,56 @@ e o resto é escrito à mão ou pelo agente e nunca é tocado. O Sentry não aci
 - **Então:** a lista vem `b` (2), `a` (9) e `c` (sem ordem); no PDF os títulos aparecem nessa ordem
 - **Entrada:** `ordem = 9, 2, (nenhuma)`
 
-## Caso: sumario lista as secoes com a pagina sem pintar link na linha
+## Caso: sumario lista as secoes com a pagina e o nome de cada uma e um link
 
-- **Requisito:** Nielsen 6: com várias seções o leitor acha a que quer pela página; "esse hover amarelo não ta legal": o leitor de PDF pinta a área de todo link ao passar o mouse, então a linha do sumário não é link
+- **Requisito:** Nielsen 6: com várias seções o leitor acha a que quer pela página; o leitor de PDF pinta a área de todo link ao passar o mouse, então só o nome da seção é link, não a linha inteira
 - **Camada:** backend
 - **Tipo:** unitário
 - **Prioridade:** alta
 - **Classe:** sumario/secoes
 - **Dado:** quatro seções, uma de 12 passos (que ocupa mais de uma página) e uma com título comprido demais para a linha
 - **Quando:** o manual é montado
-- **Então:** a capa traz "Sumário" com cada seção, o número da página onde ela de fato começa (descoberto numa primeira montagem e impresso numa segunda) e o título comprido cortado com reticências; toda seção começa em página nova; a capa não tem link nenhum e o único link de cada página seguinte é o "Voltar ao sumário" do rodapé, que leva à capa
+- **Então:** a capa traz "Sumário" com cada seção, o número da página onde ela de fato começa (descoberto numa primeira montagem e impresso numa segunda) e o título comprido cortado com reticências; toda seção começa em página nova; o nome de cada seção na capa é um link para ela, cobrindo só o título; nas outras páginas o único link é o "Voltar ao sumário" do rodapé
 - **Entrada:** `secoes = 4`
+
+
+## Caso: todo texto sublinhado do manual tem a mesma cor
+
+- **Requisito:** padrão visual: tudo o que é link no PDF aparece sublinhado e na mesma cor verde do manual, para o leitor reconhecer o que clica; o manual sai igual em qualquer projeto
+- **Camada:** backend
+- **Tipo:** unitário
+- **Prioridade:** alta
+- **Classe:** sumario/secoes
+- **Dado:** duas seções, a primeira com um `[texto](#modulo)` no parágrafo
+- **Quando:** o manual é montado
+- **Então:** os links do texto saem sublinhados na cor do manual e o nome de cada seção no sumário usa essa mesma cor
+- **Entrada:** `secoes = 2`
+
+
+## Caso: manual em outro idioma le as secoes traduzidas e cai no portugues quando falta
+
+- **Requisito:** o manual em inglês precisa trazer o conteúdo em inglês, não só os textos fixos; o que ainda não foi traduzido continua em português
+- **Camada:** backend
+- **Tipo:** unitário
+- **Prioridade:** alta
+- **Classe:** sumario/secoes
+- **Dado:** duas seções em português e uma tradução em `secoes/en/` só da primeira, mais uma tradução de um módulo que não existe
+- **Quando:** as seções são listadas em inglês
+- **Então:** a primeira vem em inglês, a segunda fica em português, a ordem é a do português e a tradução do módulo inexistente é ignorada
+- **Entrada:** `idioma = en`
+
+
+## Caso: secoes deixadas direto em secoes vao para a pasta pt
+
+- **Requisito:** as seções ficam organizadas por idioma, em `secoes/pt/` e `secoes/en/`; quem já tinha arquivos direto em `secoes/` não perde nada
+- **Camada:** backend
+- **Tipo:** unitário
+- **Prioridade:** alta
+- **Classe:** sumario/secoes
+- **Dado:** duas seções direto em `secoes/`, uma delas com um arquivo de mesmo nome já em `secoes/pt/`
+- **Quando:** as seções são listadas
+- **Então:** a que não existia em `pt/` é movida para lá, a que já existia em `pt/` é a que vale e fica intacta, e `secoes/` fica só com subpastas e esse arquivo repetido
+- **Entrada:** `idioma = pt`
 
 ## Caso: rodape traz o app o manual e a volta ao sumario
 
@@ -597,6 +636,16 @@ e o resto é escrito à mão ou pelo agente e nunca é tocado. O Sentry não aci
 - **Quando:** o manual é montado
 - **Então:** o título é `<app> - MANUAL DO USUÁRIO`, o autor é o app, e o idioma é `pt-BR` ou `en`
 - **Entrada:** `idioma = pt, en`
+
+## Caso: texto corrido do manual sai justificado
+
+- **Requisito:** o texto do manual tem as duas margens alinhadas
+- **Camada:** backend
+- **Tipo:** unitário
+- **Prioridade:** média
+- **Dado:** uma seção com um parágrafo, um aviso e um cartão de texto longo, e o título da seção
+- **Quando:** o manual é montado
+- **Então:** o texto corrido sai justificado (espaço entre as palavras ajustado), e o título e o rodapé ficam com o alinhamento deles
 
 ## Classes não aplicáveis
 

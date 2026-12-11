@@ -19,6 +19,8 @@ modal aberto por clique) fica para depois.
 - **rotas_do_modulo**: texto — a lista de rotas declaradas em `[modules.<nome>]`
   que o comando fotografa, uma por vez, cada uma numa pasta própria dentro do
   módulo arquivado.
+- **legendas_do_modulo**: texto — a frase opcional de cada rota, lida de `legendas` em
+  `[modules.<nome>]`, que o README mostra na coluna "O que é".
 - **login_do_modulo**: booleano — se o módulo exige sessão antes de fotografar,
   lido de `login = true` em `[modules.<nome>]`.
 - **configuracao_de_login**: texto — a declaração em `[archive.login]` (rota,
@@ -307,6 +309,103 @@ modal aberto por clique) fica para depois.
 - **Então:** a seção Limitações diz que as animações de entrada por rolagem são disparadas todas antes do print, então a página aparece já revelada
 - **Entrada:** `rotas_do_modulo = /usuarios`
 
+## Caso: seção que só se revela pela rolagem aparece revelada e sem faixa vazia
+
+- **Requisito:** o print de uma página com seção presa à tela durante a rolagem mostra a seção já revelada, sem um bloco vazio do tamanho da rolagem
+- **Camada:** frontend
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Classe:** rotas_do_modulo/valido
+- **Dado:** uma rota com uma seção de altura de uma tela, presa (`position: sticky`) dentro de uma faixa muito mais alta, e cujo conteúdo só aparece quando a rolagem chega ao fim dessa faixa
+- **Quando:** a rota é fotografada em desktop
+- **Então:** o print mostra o conteúdo da seção e a faixa ocupa só a altura de uma tela, em vez de aparecer vazia com a altura inteira da rolagem
+- **Entrada:** `rotas_do_modulo = /`
+
+## Caso: conteúdo que depende da rolagem sai completo mesmo sem seção presa
+
+- **Requisito:** o print mostra o estado final de um contador, de passos ou de uma prova que avançam com a rolagem, em desktop e em mobile
+- **Camada:** frontend
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Classe:** rotas_do_modulo/valido
+- **Dado:** uma rota com um bloco que só aparece completo depois que a rolagem passa de certo ponto, sem nenhuma seção presa à tela
+- **Quando:** a rota é fotografada em desktop e em mobile
+- **Então:** os dois prints mostram o bloco completo, e não o estado do começo da página
+- **Entrada:** `rotas_do_modulo = /`
+
+## Caso: o readme avisa quando os prints saíram com alterações não commitadas
+
+- **Requisito:** o README não deve ligar os prints a um commit de que eles não saíram
+- **Camada:** integração
+- **Tipo:** unitário
+- **Prioridade:** alta
+- **Classe:** rotas_do_modulo/valido
+- **Dado:** um módulo arquivado com arquivo mudado ou novo fora de `.sentry/` ainda sem commit
+- **Quando:** o README do módulo é escrito
+- **Então:** a linha do commit diz que os prints saíram com alterações ainda não commitadas; com a árvore limpa, ou fora de um repositório Git, a linha não diz isso
+- **Entrada:** `rotas_do_modulo = /`
+
+## Caso: a legenda de cada rota aparece no readme
+
+- **Requisito:** quem lê o README meses depois sabe o que cada rota é
+- **Camada:** integração
+- **Tipo:** unitário
+- **Prioridade:** média
+- **Classe:** legendas_do_modulo/valido
+- **Dado:** um módulo com `legendas = { "/rota-que-nao-existe" = "404: página não encontrada" }`
+- **Quando:** o README do módulo é escrito
+- **Então:** a tabela de rotas ganha a coluna "O que é", com a legenda de cada rota e um traço nas rotas sem legenda
+- **Entrada:** `legendas_do_modulo = /rota-que-nao-existe = 404: página não encontrada`
+
+## Caso: sem legendas o readme continua como antes
+
+- **Requisito:** a legenda é opcional e não muda o README de quem não a declara
+- **Camada:** integração
+- **Tipo:** unitário
+- **Prioridade:** média
+- **Comportamento:** preservado
+- **Classe:** legendas_do_modulo/ausente
+- **Dado:** um módulo sem `legendas`
+- **Quando:** o README do módulo é escrito
+- **Então:** a tabela segue com as colunas Rota, Desktop e Mobile
+- **Entrada:** `legendas_do_modulo = (não declarada)`
+
+## Caso: legenda de rota que o módulo não declara é recusada
+
+- **Requisito:** um erro de digitação na legenda não passa em silêncio
+- **Camada:** integração
+- **Tipo:** unitário
+- **Prioridade:** média
+- **Classe:** legendas_do_modulo/valido
+- **Dado:** um módulo com `legendas` para uma rota que `rotas` não declara, ou com uma legenda que não é texto
+- **Quando:** o módulo é arquivado
+- **Então:** o comando para com erro que cita a rota, antes de abrir o navegador
+- **Entrada:** `legendas_do_modulo = /errro = Erro 500`
+
+## Caso: rearquivar uma versão que já existe avisa antes de substituir
+
+- **Requisito:** quem roda a mesma versão duas vezes sabe que a pasta anterior será trocada
+- **Camada:** integração
+- **Tipo:** integração
+- **Prioridade:** média
+- **Classe:** rotas_do_modulo/valido
+- **Dado:** o módulo já arquivado numa versão
+- **Quando:** o usuário roda `sentry archive` com a mesma versão
+- **Então:** o comando diz "a versão 1.0.0 do módulo home já existe e será substituída" e a pasta é trocada; na primeira vez o aviso não aparece
+- **Entrada:** `rotas_do_modulo = /`
+
+## Caso: a captura pede ao navegador para reduzir o movimento
+
+- **Requisito:** o print sai igual em desktop e em mobile, com o app no estado de repouso, sem o que viaja com a rolagem (um personagem que segue a página, por exemplo) fora do lugar
+- **Camada:** frontend
+- **Tipo:** integração
+- **Prioridade:** alta
+- **Classe:** rotas_do_modulo/valido
+- **Dado:** uma rota cujo visual muda quando o navegador pede "reduzir movimento" (`prefers-reduced-motion: reduce`)
+- **Quando:** a rota é fotografada em desktop e em mobile
+- **Então:** os dois prints mostram o visual de movimento reduzido, e o README do módulo diz que o Sentry pediu isso ao navegador
+- **Entrada:** `rotas_do_modulo = /`
+
 ## Classes não aplicáveis
 
 - **rotas_do_modulo/caracteres-especiais**: rota é texto livre que vira nome
@@ -340,3 +439,9 @@ modal aberto por clique) fica para depois.
   credencial é opaca ao Sentry, que não interpreta seu conteúdo.
 - **certificacao_do_modulo/vazio**: é um booleano derivado de o módulo ter ou
   não specs associadas, sem estado vazio próprio.
+- **legendas_do_modulo/vazio**: mesma razão de `ausente` — sem `legendas` e com
+  `legendas` vazia o README sai igual.
+- **legendas_do_modulo/tamanho-maximo-excedido**: a legenda é uma frase escrita
+  por quem configura o projeto; não há limite de tamanho cobrado.
+- **legendas_do_modulo/caracteres-especiais**: a legenda é texto livre que só é
+  copiado para a tabela do README; não há formato a recusar.
