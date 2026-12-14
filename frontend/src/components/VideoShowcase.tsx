@@ -114,8 +114,8 @@ export function VideoShowcase() {
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-center text-base text-[var(--text)]/60 sm:text-lg">
           {t(
-            "O Sentry em cerca de um minuto: o agente escreve, o Sentry confere.",
-            "Sentry in about a minute: your agent writes, Sentry checks."
+            "O Sentry em cerca de um minuto e meio: o agente escreve, o Sentry confere.",
+            "Sentry in about a minute and a half: your agent writes, Sentry checks."
           )}
         </p>
       </Reveal>
