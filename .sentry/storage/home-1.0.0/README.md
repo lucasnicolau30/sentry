@@ -1,7 +1,7 @@
 # Módulo home — v1.0.0
 
-- Arquivado em: 14/12/2026 15:22:39 (UTC-4)
-- Commit: 3ff408f001f8
+- Arquivado em: 14/12/2026 16:06:58 (UTC-4)
+- Commit: ff9892b08219 — prints tirados com alterações ainda não commitadas (fora de .sentry/)
 - Veredito: sem certificação — registro visual
 
 ## Rotas fotografadas
