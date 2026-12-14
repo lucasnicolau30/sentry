@@ -1,0 +1,14 @@
+# Ambiente de desenvolvimento do Sentry: pip install -r requirements.txt
+# Para só usar a CLI, basta: pip install sentry-test
+
+# Usadas pela CLI (as mesmas de [project] dependencies no pyproject.toml)
+fpdf2>=2.8
+
+# Para rodar os testes (pytest -n 8, como no sentry.toml) e medir cobertura
+pytest>=9.1
+pytest-xdist>=3.8
+coverage>=7.15
+
+# Opcional: gravar o treinamento (sentry training) e fotografar rotas (sentry archive).
+# O Sentry instala sozinho quando precisa; descomente para ter antes.
+# playwright>=1.62
