@@ -1135,12 +1135,14 @@ function arvoreSentry(t: (pt: string, en: string) => string): LinhaArvore[] {
     { nome: "slides/", nivel: 0, onde: "git" },
     { nome: t("pagamento", "payment") + ".md", nivel: 1 },
     { nome: "prompts/", nivel: 0, onde: "git", nota: t("só depois do sentry prompts eject", "only after sentry prompts eject") },
+    { nome: "promo.md", nivel: 0, onde: "git", nota: t("o briefing opcional do vídeo promocional", "the optional briefing for the promo video") },
     { nome: "storage/", nivel: 0, onde: "git" },
     { nome: t("pagamento", "payment") + "-1.0.0/", nivel: 1 },
     { nome: "README.md", nivel: 2 },
     { nome: "media/", nivel: 2 },
     { nome: "manual/", nivel: 0 },
-    { nome: t("manual-pt.pdf", "manual-en.pdf"), nivel: 1, onde: "git", nota: t("o manual do usuário, um PDF só", "the user manual, a single PDF") },
+    { nome: "manual-pt.pdf", nivel: 1, onde: "git", nota: t("o manual do usuário, um PDF por idioma", "the user manual, one PDF per language") },
+    { nome: "manual-en.pdf", nivel: 1, onde: "git" },
     { nome: "secoes/", nivel: 1, onde: "local" },
     { nome: "fotos/", nivel: 1, onde: "local" },
     { nome: "generated.json", nivel: 0, onde: "git", nota: t("o que o init instalou", "what init installed") },
@@ -3281,10 +3283,17 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           It honors <W>core.hooksPath</W>. It never deletes someone else's
           hook: without <W>--force</W> the command stops and explains; with{" "}
           <W>--force</W> it keeps the old one as{" "}
-          <W>pre-commit.antes-do-sentry</W>. <W>--ci</W> also creates the{" "}
-          <W>.github/workflows/sentry.yml</W> template (GitHub Actions) or, with{" "}
-          <W>--ci azure</W>, the <W>azure-pipelines.yml</W> (Azure Pipelines),
-          without overwriting. Hook and CI run the same <W>sentry review</W>, and the CI
+          <W>pre-commit.antes-do-sentry</W>. The hook lives in{" "}
+          <W>.git/hooks/pre-commit</W>, which Git doesn't version, so it
+          doesn't ship in the clone. With no <W>CASES.md</W>, it runs without{" "}
+          <W>--spec</W>, so it doesn't block for lack of a spec. <W>--ci</W>{" "}
+          also creates the <W>.github/workflows/sentry.yml</W> template (GitHub
+          Actions) or, with <W>--ci azure</W>, the{" "}
+          <W>azure-pipelines.yml</W> (Azure Pipelines), which compares the pull
+          request with the target branch and installs the project's
+          dependencies, without overwriting. That file is an ordinary project
+          file: commit it, and it runs after the push, on the service that
+          hosts the repository (GitHub Actions or Azure Pipelines). Hook and CI run the same <W>sentry review</W>, and the CI
           passes the branch name in <W>--task</W>. With the review cleared, the hook adds the
           task's report to the commit, unless you already staged it. <W>remove</W> deletes
           only the hook that belongs to Sentry.
@@ -3478,7 +3487,7 @@ const deterministicRulesByLang = {
       rule: "test-passed-before",
       severity: "critical",
       tone: "text-[#f87171]",
-      when: "the test of a new or changed case already passed with the code from before the change",
+      when: "the test of a new or changed case already passed with the code from before the change (the base). Sentry runs the test against the base; only a rule failure counts as proof, and an environment failure stays \"não verificado\"",
     },
     {
       rule: "error-path-without-test",
@@ -4412,7 +4421,12 @@ const papersByLang: Record<"pt" | "en", Paper[]> = {
         </>,
         <>
           <W>test-passed-before</W> — fires when the test of a new or changed
-          case already passed with the code from before the change; for a
+          case already passed with the code from before the change (the base).
+          Sentry returns the code to the base, keeps the new test and runs it:
+          a rule failure (expected 10, got 6) counts as proof; an environment
+          failure (missing library, app down, a project that doesn't compile)
+          stays "não verificado". Works with pytest, Django (manage.py test),
+          Vitest, Jest, Playwright and JUnit 4 and 5 (Maven and Gradle). In a
           refactor, declare <W>Comportamento: preservado</W> in the case
         </>,
         <>
