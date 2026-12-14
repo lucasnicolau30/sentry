@@ -247,6 +247,14 @@ const SlidersIcon = () => <GlowSlidersIcon width={18} height={18} />;
 
 const FilmIcon = () => <GlowFilmIcon width={18} height={18} />;
 
+const PlayIcon = () => <GlowPlayIcon width={18} height={18} />;
+
+const DocIcon = () => <GlowDocIcon width={18} height={18} />;
+
+const LayersIcon = () => <GlowLayersIcon width={18} height={18} />;
+
+const ClearIcon = () => <GlowTrashIcon width={18} height={18} />;
+
 const FlowIcon = () => <GlowFlowIcon width={18} height={18} />;
 
 const TerminalIcon = () => <GlowCodeIcon width={18} height={18} />;
@@ -403,7 +411,7 @@ function DocCard({ icon, title, description, external, href, className = "" }: C
         {title}
       </h3>
       <div className="mb-4 h-px w-6 bg-[var(--border)]" />
-      <p className="text-left text-base leading-relaxed text-[var(--text)]/70">
+      <p className="text-justify text-base leading-relaxed text-[var(--text)]/70">
         {description}
       </p>
     </>
@@ -582,15 +590,80 @@ const actionsByLang: Record<"pt" | "en", Card[]> = {
       ),
     },
     {
-      icon: <FilmIcon />,
-      title: "Gere os vídeos",
+      icon: <PlayIcon />,
+      title: "Gere o vídeo promocional",
       description: (
         <>
-          <Cmd>sentry promo</Cmd> gera o vídeo do projeto e{" "}
-          <Cmd>sentry training</Cmd> grava o treinamento de um módulo. O{" "}
-          <Cmd>promo</Cmd> e o <Cmd>training --agent</Cmd> usam o agente e
-          gastam tokens, só quando você pede; o veredito não muda. Detalhes na
-          aba Vídeos.
+          <Cmd>sentry promo</Cmd> gera o vídeo promocional do projeto com a
+          skill brag. Usa o agente e gasta tokens, só quando você pede; o
+          veredito não muda. Detalhes na aba Vídeos.
+        </>
+      ),
+    },
+    {
+      icon: <FilmIcon />,
+      title: "Grave o treinamento",
+      description: (
+        <>
+          <Cmd>sentry training</Cmd> grava o vídeo de treinamento de um módulo a
+          partir do roteiro, sem agente e sem gastar token. Com{" "}
+          <Cmd>--agent</Cmd>, o agente monta o vídeo e gasta tokens.
+        </>
+      ),
+    },
+    {
+      icon: <DocIcon />,
+      title: "Monte o manual do usuário",
+      description: (
+        <>
+          <Cmd>sentry manual</Cmd> mantém o manual do usuário em PDF, com uma
+          seção por módulo, a partir do mesmo roteiro. Sem agente e sem gastar
+          token.
+        </>
+      ),
+    },
+    {
+      icon: <LayersIcon />,
+      title: "Monte os slides",
+      description: (
+        <>
+          <Cmd>sentry slides</Cmd> monta os slides de um módulo a partir do
+          mesmo roteiro. Sem <Cmd>--render</Cmd>, grava só o esqueleto, sem
+          gastar token. Com ele, o agente monta o HTML e o Sentry exporta o PDF.
+        </>
+      ),
+    },
+    {
+      icon: <BranchIcon />,
+      title: "Entregue as lacunas ao agente",
+      description: (
+        <>
+          <Cmd>sentry context --json</Cmd> emite em JSON as lacunas da última
+          análise, para o agente de IA corrigir: linhas descobertas, caminhos de
+          erro sem teste e testes que falham.
+        </>
+      ),
+    },
+    {
+      icon: <ClearIcon />,
+      title: "Limpe o histórico",
+      description: (
+        <>
+          <Cmd>sentry clear</Cmd> poda as execuções e os relatórios antigos. Sem{" "}
+          <Cmd>--yes</Cmd>, só mostra o que sairia. Nunca apaga o relatório de
+          uma task.
+        </>
+      ),
+    },
+    {
+      icon: <PenIcon />,
+      title: "Edite os prompts",
+      description: (
+        <>
+          <Cmd>sentry prompts eject TIPO</Cmd> copia o modelo de prompt do{" "}
+          <Cmd>promo</Cmd>, do <Cmd>training</Cmd> ou dos <Cmd>slides</Cmd> para{" "}
+          <span className="text-[var(--text-h)]">.sentry/prompts/</span>, onde
+          você o edita.
         </>
       ),
     },
@@ -681,15 +754,80 @@ const actionsByLang: Record<"pt" | "en", Card[]> = {
       ),
     },
     {
-      icon: <FilmIcon />,
-      title: "Make the videos",
+      icon: <PlayIcon />,
+      title: "Make the promo video",
       description: (
         <>
-          <Cmd>sentry promo</Cmd> makes the project video and{" "}
-          <Cmd>sentry training</Cmd> records a module's training. The{" "}
-          <Cmd>promo</Cmd> and <Cmd>training --agent</Cmd> use the agent and
-          spend tokens, only when you ask; the verdict doesn't change. Details
-          in the Videos tab.
+          <Cmd>sentry promo</Cmd> makes the project's promo video with the brag
+          skill. It uses the agent and spends tokens, only when you ask; the
+          verdict doesn't change. Details in the Videos tab.
+        </>
+      ),
+    },
+    {
+      icon: <FilmIcon />,
+      title: "Record the training",
+      description: (
+        <>
+          <Cmd>sentry training</Cmd> records a module's training video from the
+          script, with no agent and no tokens. With <Cmd>--agent</Cmd>, the
+          agent builds the video and spends tokens.
+        </>
+      ),
+    },
+    {
+      icon: <DocIcon />,
+      title: "Build the user manual",
+      description: (
+        <>
+          <Cmd>sentry manual</Cmd> keeps the user manual as a PDF, one section
+          per module, from the same script. No agent and no tokens.
+        </>
+      ),
+    },
+    {
+      icon: <LayersIcon />,
+      title: "Build the slides",
+      description: (
+        <>
+          <Cmd>sentry slides</Cmd> builds a module's slides from the same
+          script. Without <Cmd>--render</Cmd>, it writes only the skeleton, with
+          no tokens. With it, the agent builds the HTML and Sentry exports the
+          PDF.
+        </>
+      ),
+    },
+    {
+      icon: <BranchIcon />,
+      title: "Hand the gaps to the agent",
+      description: (
+        <>
+          <Cmd>sentry context --json</Cmd> emits the last analysis' gaps as
+          JSON, for the AI agent to fix: uncovered lines, error paths without a
+          test and failing tests.
+        </>
+      ),
+    },
+    {
+      icon: <ClearIcon />,
+      title: "Clear the history",
+      description: (
+        <>
+          <Cmd>sentry clear</Cmd> prunes old runs and reports. Without{" "}
+          <Cmd>--yes</Cmd>, it only shows what would go. It never deletes a
+          task's report.
+        </>
+      ),
+    },
+    {
+      icon: <PenIcon />,
+      title: "Edit the prompts",
+      description: (
+        <>
+          <Cmd>sentry prompts eject TYPE</Cmd> copies the prompt template of{" "}
+          <Cmd>promo</Cmd>, <Cmd>training</Cmd> or <Cmd>slides</Cmd> to{" "}
+          <span className="text-[var(--text-h)]">.sentry/prompts/</span>, where
+          you edit it.
         </>
       ),
     },
@@ -877,7 +1015,7 @@ function GetStartedContent({ onNextClick }: { onNextClick: () => void }) {
         <h2 className="text-xl font-semibold text-[var(--text-h)]">
           {t("O que é o Sentry?", "What is Sentry?")}
         </h2>
-        <p className="mt-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+        <p className="mt-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
           {lang === "pt" ? (
             <>
               Seu agente de IA diz que testou. O{" "}
@@ -1132,7 +1270,7 @@ function SetupContent({
               {t("Setup e configuração", "Setup & configuration")}
             </h1>
             {lang === "pt" ? (
-              <p className="mt-6 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Três comandos preparam o repositório para o ciclo intenção →
                 veredito: instalar a CLI, rodar{" "}
                 <span className="text-[var(--text-h)]">
@@ -1149,7 +1287,7 @@ function SetupContent({
                 <span className="text-[var(--text-h)]">init</span>.
               </p>
             ) : (
-              <p className="mt-6 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Three commands prepare the repository for the intent → verdict
                 cycle: install the CLI, run{" "}
                 <span className="text-[var(--text-h)]">
@@ -1175,7 +1313,7 @@ function SetupContent({
             >
               {t("Prepare o ambiente", "Prepare the environment")}
             </h2>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Quase todo mundo já tem Python instalado, mas vale confirmar a
@@ -1193,7 +1331,7 @@ function SetupContent({
               )}
             </p>
             <CodeBlock lines={["python --version", "Python 3.11.0"]} />
-            <p className="mb-3 mt-4 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Se a versão for menor que 3.11 ou o comando não existir, instale uma versão atual antes de continuar. Use uma venv (ambiente virtual) em cada projeto: ela isola as dependências do Sentry das do resto da máquina e evita conflito entre projetos. Crie e ative a sua:",
                 "If the version is below 3.11 or the command doesn't exist, install a current version before continuing. We recommend using a venv (virtual environment) for each project: it keeps Sentry's dependencies apart from the rest of your machine and avoids conflicts between projects. Create and activate yours:",
@@ -1215,7 +1353,7 @@ function SetupContent({
             >
               {t("Instale a CLI", "Install the CLI")}
             </h2>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Com a venv ativa, instale via pip e confirme a versão do pacote:",
                 "With the venv active, install via pip and confirm the package version:",
@@ -1235,7 +1373,7 @@ function SetupContent({
               {t("Inicialize o repositório", "Initialize the repository")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Dentro do seu projeto, rode{" "}
                 <span className="text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> sentry init
@@ -1254,7 +1392,7 @@ function SetupContent({
                 raiz, para outros agentes.
               </p>
             ) : (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Inside your project, run{" "}
                 <span className="text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> sentry init
@@ -1283,7 +1421,7 @@ function SetupContent({
               {t("Dependências ausentes", "Missing dependencies")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Se faltar pytest{" "}
                 ou coverage, o{" "}
                 <span className="text-[var(--text-h)]">init</span> avisa em vez
@@ -1294,7 +1432,7 @@ function SetupContent({
                 :
               </p>
             ) : (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 If pytest or{" "}
                 coverage are
                 missing, <span className="text-[var(--text-h)]">init</span>{" "}
@@ -1315,7 +1453,7 @@ function SetupContent({
             >
               {t("Configure o sentry.toml", "Configure sentry.toml")}
             </h2>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Fica na raiz, é versionável e sem segredos. Tudo além do que o{" "}
@@ -1540,7 +1678,7 @@ function SetupContent({
                 rotas = <span className="text-[var(--accent)]">["/", "/docs"]</span>
               </p>
             </TerminalWindow>
-            <p className="mt-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Sem limiar declarado em [policy.thresholds], o{" "}
@@ -1564,7 +1702,7 @@ function SetupContent({
             >
               {t("Stacks suportadas", "Supported stacks")}
             </h2>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   A derivação, do pedido à matriz de casos, é agnóstica de
@@ -1594,13 +1732,13 @@ function SetupContent({
                   <p className="text-base font-semibold text-[var(--text-h)]">
                     {item.capability}
                   </p>
-                  <p className="mt-1 text-left text-base leading-relaxed text-[var(--text)]/70">
+                  <p className="mt-1 text-justify text-base leading-relaxed text-[var(--text)]/70">
                     {item.support}
                   </p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Camada <span className="text-[var(--text-h)]">frontend</span>{" "}
@@ -1632,7 +1770,7 @@ function SetupContent({
             >
               {t("O que fica versionado", "What gets versioned")}
             </h2>
-            <p className="text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   O relatório de cada task sobe no push, em{" "}
@@ -1807,7 +1945,7 @@ function WorkflowContent({
             <h1 className="text-3xl font-semibold uppercase tracking-normal text-[var(--text-h)]">
               {t("O fluxo de trabalho", "The workflow")}
             </h1>
-            <p className="mt-6 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Seis passos entre o pedido em texto livre e o veredito auditável. Todo passo também funciona sem agente, pelos comandos abaixo; o agente só automatiza a parte de redação.",
                 "Six steps between the free-text request and the auditable verdict. Every step also works without an agent, via the commands below; the agent just automates the writing part.",
@@ -1823,7 +1961,7 @@ function WorkflowContent({
               {t("1. Declare a intenção", "1. Declare intent")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Cria{" "}
                 <span className="text-[var(--text-h)]">
                   .sentry/specs/NOME/
@@ -1834,7 +1972,7 @@ function WorkflowContent({
                 branco.
               </p>
             ) : (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Creates{" "}
                 <span className="text-[var(--text-h)]">
                   .sentry/specs/NAME/
@@ -1862,7 +2000,7 @@ function WorkflowContent({
               {t("2. Preencha com o agente", "2. Fill in with the agent")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 A skill{" "}
                 <span className="text-[var(--text-h)]">sentry-cases</span>{" "}
                 pergunta o que estiver ambíguo antes de escrever, e preenche o{" "}
@@ -1873,7 +2011,7 @@ function WorkflowContent({
                 <span className="text-[var(--text-h)]">Sentry</span>.
               </p>
             ) : (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 The <span className="text-[var(--text-h)]">sentry-cases</span>{" "}
                 skill asks about anything ambiguous before writing, and fills in{" "}
                 <span className="text-[var(--text-h)]">CASES.md</span> following
@@ -1928,7 +2066,7 @@ function WorkflowContent({
             >
               {t("3. Valide a estrutura", "3. Validate the structure")}
             </h2>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Confere vocabulário, estrutura e a cobrança das classes de equivalência do catálogo antes de rodar qualquer teste:",
                 "Checks vocabulary, structure and required catalog equivalence classes before running any test:",
@@ -1944,7 +2082,7 @@ function WorkflowContent({
             />
 
             {lang === "pt" ? (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 O catálogo é uma tabela fixa de situações que precisam de teste,
                 por tipo de campo; não gera casos, cobra os que o agente deixou
                 de declarar. Tipos conhecidos:{" "}
@@ -1970,7 +2108,7 @@ function WorkflowContent({
                 de virar caso artificial:
               </p>
             ) : (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 The catalog is a fixed table of situations that need a test, per
                 field type; it doesn't generate cases, it charges for the ones
                 the agent left undeclared. Known types:{" "}
@@ -2015,7 +2153,7 @@ function WorkflowContent({
               </p>
             </TerminalWindow>
 
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "A cobertura é medida em cinco dimensões, cada uma reportando coberta, parcial, não coberta ou não aplicável, com evidência:",
                 "Coverage is measured across five dimensions, each reporting covered, partial, not covered or not applicable, with evidence:",
@@ -2030,13 +2168,13 @@ function WorkflowContent({
                   <p className="text-base font-semibold text-[var(--text-h)]">
                     {item.dimension}
                   </p>
-                  <p className="mt-1 text-left text-base leading-relaxed text-[var(--text)]/70">
+                  <p className="mt-1 text-justify text-base leading-relaxed text-[var(--text)]/70">
                     {item.evidence}
                   </p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 '"Não aplicável" é distinto de "não coberta": um projeto sem rotas não é punido na dimensão de segurança.',
                 '"Not applicable" is different from "not covered": a project without routes isn\'t penalized on the security dimension.',
@@ -2052,14 +2190,14 @@ function WorkflowContent({
               {t("4. Ligue caso a teste", "4. Link case to test")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Seu agente liga cada caso do{" "}
                 <span className="text-[var(--text-h)]">CASES.md</span> ao teste
                 real com um marcador de comentário, com o nome exato do caso;
                 funciona em qualquer linguagem com comentário:
               </p>
             ) : (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Your agent links each case in{" "}
                 <span className="text-[var(--text-h)]">CASES.md</span> to the
                 real test with a comment marker, using the case's exact name;
@@ -2068,7 +2206,7 @@ function WorkflowContent({
             )}
             <TerminalWindow title="test_customer.py">
               <p className="text-[var(--text)]/40">
-                # scenario:{" "}
+                # cenario:{" "}
                 {t(
                   "cliente com CPF inválido é rejeitado",
                   "customer with invalid CPF is rejected",
@@ -2089,22 +2227,25 @@ function WorkflowContent({
               {t("5. Rode e persista", "5. Run and persist")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Roda a suíte, lê diff e cobertura, aplica as treze regras
                 determinísticas e persiste o resultado. Sem{" "}
                 <span className="text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> --run-tests
                 </span>{" "}
-                não há cobertura, e o veredito tende a inconclusivo:
+                nenhuma suíte roda e a cobertura é a da última execução
+                completa. Sem execução completa anterior, o veredito tende a
+                inconclusivo:
               </p>
             ) : (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Runs the suite, reads diff and coverage, applies the thirteen
                 deterministic rules and persists the result. Without{" "}
                 <span className="text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> --run-tests
                 </span>{" "}
-                there's no coverage, and the verdict tends toward inconclusive:
+                no suite runs and the coverage is the last full run's. With no
+                earlier full run, the verdict tends toward inconclusive:
               </p>
             )}
             <CodeBlock
@@ -2125,13 +2266,13 @@ function WorkflowContent({
               {t("6. Releia e compare", "6. Read back and compare")}
             </h2>
             {lang === "pt" ? (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 <Cmd>report</Cmd> exibe o último relatório; <Cmd>history</Cmd>{" "}
                 lista execuções e compara as duas últimas: cobertura, testes,
                 achados novos, resolvidos e persistentes.
               </p>
             ) : (
-              <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 <Cmd>report</Cmd> shows the latest report; <Cmd>history</Cmd>{" "}
                 lists runs and compares the last two: coverage, tests, new,
                 resolved and persistent findings.
@@ -2191,7 +2332,7 @@ function VideosContent({
 }) {
   const { lang, t } = useLanguage();
   const paragraph =
-    "mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80";
+    "mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80";
   const heading = "mt-14 text-xl font-semibold text-[var(--text-h)]";
   // Exemplo do roteiro, no padrão dos outros terminais: nomes do Sentry em branco, valores em cinza.
   const linha = "whitespace-pre-wrap break-words text-[var(--text)]/70";
@@ -2205,7 +2346,7 @@ function VideosContent({
             <h1 className="text-3xl font-semibold uppercase tracking-normal text-[var(--text-h)]">
               {t("Vídeos", "Videos")}
             </h1>
-            <p className="mt-6 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   O <W>Sentry</W> também faz vídeo. O <W>sentry promo</W> gera o
@@ -2250,9 +2391,9 @@ function VideosContent({
             <p className={paragraph}>
               {lang === "pt" ? (
                 <>
-                  Os dois precisam de um agente de IA de linha de comando e do{" "}
-                  ffmpeg. O agente padrão é o Claude; para usar
-                  outro, declare-o em <W>[video] agente</W> no{" "}
+                  Os dois precisam do ffmpeg. O promo precisa de um agente de IA
+                  de linha de comando, e o training, só com <W>--agent</W>. O
+                  agente padrão é o Claude; para usar outro, declare-o em <W>[video] agente</W> no{" "}
                   <W>sentry.toml</W>, como mostra a próxima seção. No <W>training</W>,
                   o Playwright também é instalado sozinho, se ainda não estiver.
                   Se algo não puder ser instalado, o comando para com uma
@@ -2261,8 +2402,9 @@ function VideosContent({
                 </>
               ) : (
                 <>
-                  Both need a command-line AI agent and ffmpeg. The
-                  default agent is Claude; to use another, declare it in{" "}
+                  Both need ffmpeg. The promo needs a command-line AI agent, and
+                  the training only with <W>--agent</W>. The default agent is
+                  Claude; to use another, declare it in{" "}
                   <W>[video] agente</W> in <W>sentry.toml</W>, as the next
                   section shows. For <W>training</W>, Playwright is installed
                   on its own too, if it isn't there yet. If something can't be
@@ -2302,7 +2444,7 @@ function VideosContent({
                 {'agente = ["meu-agente", "--rodar", "{prompt}"]'}
               </p>
             </TerminalWindow>
-            <p className="mt-4 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Com agente declarado, o Sentry não procura nem instala a skill
@@ -2495,7 +2637,7 @@ function VideosContent({
               <p className={linha}>{"  ]"}</p>
               <p className={linha}>{"}"}</p>
             </TerminalWindow>
-            <p className="mt-4 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Cada passo tem <W>titulo</W>, <W>fala</W> e uma <W>acao</W>.
@@ -2547,7 +2689,7 @@ function VideosContent({
                 </>
               )}
             </p>
-            <p className="mt-4 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-4 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   O texto também é padronizado: o <W>sentry check</W> avisa, sem
@@ -2814,9 +2956,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
         "sentry archive MODULO --version X.Y.Z [--specs NOME,NOME] [--image] [--video]",
       description: (
         <>
-          Executa a suíte e2e do módulo e, aprovada, arquiva a mídia em{" "}
+          Arquiva a mídia de um módulo em{" "}
           <W>.sentry/storage/MODULO-VERSAO/</W> com um{" "}
-          <W>README.md</W> autossuficiente. Recusa veredito reprovado. A
+          <W>README.md</W> autossuficiente. Por specs, executa a suíte e2e do
+          módulo e, aprovada, arquiva; recusa veredito reprovado. Por rota,
+          fotografa cada rota com o Playwright, em desktop e celular. A
           composição é declarada uma vez, com <W>--specs</W>, na versão 1.0.0.
           Sem <W>--image</W>/<W>--video</W>, tudo que for produzido é arquivado;
           pedindo uma das duas, só aquele tipo entra, e <W>--video</W> também
@@ -2871,7 +3015,8 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       command: "sentry prompts eject TIPO",
       description: (
         <>
-          Copia o template de prompt do <W>promo</W> ou do <W>training</W> para{" "}
+          Copia o template de prompt do <W>promo</W>, do <W>training</W> ou dos{" "}
+          <W>slides</W> para{" "}
           <W>.sentry/prompts/</W>, onde você o edita. O Sentry usa o arquivo do
           projeto se ele existir e o do pacote se não. Nunca sobrescreve um
           arquivo que já existe, e o <W>sentry check</W> valida as variáveis
@@ -2907,7 +3052,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry slides MODULO [--render] [--lang pt|en]",
+      command: "sentry slides MODULO [--type ensino|promo] [--render] [--lang pt|en]",
       description: (
         <>
           Monta os slides de um módulo. Sem <W>--render</W> só monta o esqueleto
@@ -2916,8 +3061,10 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           fechamento, sem agente e sem gastar token. Com <W>--render</W> o
           agente monta o HTML com a identidade do <W>brand.md</W> e o Sentry
           exporta o PDF, uma página por slide; isso gasta tokens, só quando você
-          pede. O <W>sentry check</W> valida o arquivo e exige as cores e as
-          fontes do <W>brand.md</W>.
+          pede. Com <W>--type promo</W>, monta um deck de cinco partes (capa,
+          problema, solução, prova e chamada) a partir de{" "}
+          <W>.sentry/promo.md</W>. O <W>sentry check</W> valida o arquivo e
+          exige as cores e as fontes do <W>brand.md</W>.
         </>
       ),
     },
@@ -3054,9 +3201,11 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
         "sentry archive MODULE --version X.Y.Z [--specs NAME,NAME] [--image] [--video]",
       description: (
         <>
-          Runs the module's e2e suite and, once approved, archives its media
-          under <W>.sentry/storage/MODULE-VERSION/</W> with a
-          self-contained <W>README.md</W>. Refuses a rejected verdict. The
+          Archives a module's media under{" "}
+          <W>.sentry/storage/MODULE-VERSION/</W> with a self-contained{" "}
+          <W>README.md</W>. By specs, it runs the module's e2e suite and, once
+          approved, archives; it refuses a rejected verdict. By route, it
+          photographs each route with Playwright, on desktop and mobile. The
           composition is declared once, with <W>--specs</W>, on version 1.0.0.
           Without <W>--image</W>/<W>--video</W>, everything produced is
           archived; with either, only that media type is kept, and{" "}
@@ -3112,7 +3261,8 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
       command: "sentry prompts eject TYPE",
       description: (
         <>
-          Copies the prompt template of <W>promo</W> or <W>training</W> to{" "}
+          Copies the prompt template of <W>promo</W>, <W>training</W> or{" "}
+          <W>slides</W> to{" "}
           <W>.sentry/prompts/</W>, where you edit it. Sentry uses the project's
           file when it exists and the packaged one when it does not. It never
           overwrites a file that already exists, and <W>sentry check</W>{" "}
@@ -3143,7 +3293,7 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
     },
     {
       icon: <PenIcon />,
-      command: "sentry slides MODULE [--render] [--lang pt|en]",
+      command: "sentry slides MODULE [--type ensino|promo] [--render] [--lang pt|en]",
       description: (
         <>
           Builds a module's slides. Without <W>--render</W> it only builds the
@@ -3152,8 +3302,10 @@ const commandsRefByLang: Record<"pt" | "en", Command[]> = {
           step and the closing, with no agent and no tokens spent. With{" "}
           <W>--render</W> the agent builds the HTML with the identity in{" "}
           <W>brand.md</W> and Sentry exports the PDF, one page per slide; that
-          spends tokens, only when you ask. <W>sentry check</W> validates the
-          file and requires the colors and fonts in <W>brand.md</W>.
+          spends tokens, only when you ask. With <W>--type promo</W>, it builds
+          a five-part deck (cover, problem, solution, proof and call to
+          action) from <W>.sentry/promo.md</W>. <W>sentry check</W> validates
+          the file and requires the colors and fonts in <W>brand.md</W>.
         </>
       ),
     },
@@ -3433,7 +3585,7 @@ function CommandsContent({
                 </p>
               ))}
             </TextMarquee>
-            <p className="mt-6 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   Dezoito comandos, um ciclo só: declarar intenção, validar
@@ -3484,7 +3636,7 @@ function CommandsContent({
                           </Fragment>
                         ))}
                       </code>
-                      <p className="mt-1.5 text-left text-base leading-relaxed text-[var(--text)]/70">
+                      <p className="mt-1.5 text-justify text-base leading-relaxed text-[var(--text)]/70">
                         {item.description}
                       </p>
                     </div>
@@ -3501,13 +3653,13 @@ function CommandsContent({
             >
               {t("Sem spec", "Without a spec")}
             </h2>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 'Sem nenhum CASES.md, o Sentry não tem casos para conferir. Ele avisa "Nenhuma spec declarada: medindo só o que não depende dela" e mede os testes que falham (um teste falhando reprova o veredito), a cobertura do que você mudou, os caminhos de erro (raise, throw) que nenhum teste executou e a cobertura global.',
                 'With no CASES.md, Sentry has no cases to check. It says "No spec declared: measuring only what does not depend on it" and measures the failing tests (a failing test rejects the verdict), the coverage of what you changed, the error paths (raise, throw) that no test ran, and the global coverage.',
               )}
             </p>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "A cobertura do que você mudou só vira achado quando é 0% ou quando o projeto declara um mínimo em [policy.thresholds]. Sem mínimo, a porcentagem aparece no relatório e a mudança passa. Ficam de fora os casos sem teste, o teste que não rodou, a prova de falha prévia e as classes de equivalência. Para conferir isso, crie uma spec com sentry new. Exemplo: você mudou 10 linhas e a suíte executou 7, então a cobertura da mudança é 70%: o número aparece no relatório e a mudança passa. Se uma das 10 linhas é um raise que nenhum teste executou, aparece um achado de severidade alta. Se um teste falhou, o veredito é reprovado.",
                 "The coverage of what you changed only becomes a finding when it is 0% or when the project declares a minimum in [policy.thresholds]. With no minimum, the percentage shows in the report and the change passes. Cases without a test, a test that did not run, the prior-failure proof and the equivalence classes are left out. To check them, create a spec with sentry new. Example: you changed 10 lines and the suite ran 7 of them, so the coverage of the change is 70%: the number shows in the report and the change passes. If one of the 10 lines is a raise that no test ran, a high-severity finding appears. If a test failed, the verdict is rejected.",
@@ -3516,7 +3668,7 @@ function CommandsContent({
             <h3 className="mt-8 text-lg font-semibold text-[var(--text-h)]">
               {t("Mudança sem nada a medir", "A change with nothing to measure")}
             </h3>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 'Quando a mudança não tem linha de código para medir (só comentário, só texto ou só configuração), o Sentry não cobra cobertura. Com os testes rodando e passando, o veredito é aprovado, com o motivo "nada a medir"; teste falhando reprova, como sempre, e um caso da spec sem teste continua sendo achado. Sem rodar os testes (run sem --run-tests, ou review --no-tests), o veredito é inconclusivo, porque sem cobertura lida não há como aprovar. Sem mudança nenhuma (diff vazio), também é inconclusivo, com o motivo "não há nenhuma mudança a analisar". Quem decide o que é linha de código a medir é a cobertura: lida, ela faz um .py só com comentário sair como "nada a medir". Sem ela, o Sentry usa a extensão do arquivo: .py, .js, .jsx, .ts, .tsx, .java, .kt, .kts, .cs, .go, .rs e .php contam como código; .md, .json e as demais, não.',
                 'When the change has no line of code to measure (only a comment, only text or only configuration), Sentry does not ask for coverage. With the tests running and passing, the verdict is approved, with the reason "nada a medir" (nothing to measure); a failing test rejects, as always, and a spec case without a test is still a finding. Without running the tests (run without --run-tests, or review --no-tests), the verdict is inconclusive, because with no coverage read there is no way to approve. With no change at all (empty diff), it is also inconclusive, with the reason "não há nenhuma mudança a analisar" (there is no change to analyze). Coverage decides what counts as a line of code to measure: once read, it makes a .py file with only comments come out as "nada a medir". Without it, Sentry uses the file extension: .py, .js, .jsx, .ts, .tsx, .java, .kt, .kts, .cs, .go, .rs and .php count as code; .md, .json and the others do not.',
@@ -3531,7 +3683,7 @@ function CommandsContent({
             >
               {t("Códigos de saída", "Exit codes")}
             </h2>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 'Quatro estados distinguíveis, para separar "código mal testado" de "ambiente quebrado". Erro de infraestrutura nunca produz veredito aprovado.',
                 'Four distinguishable states, to separate "poorly tested code" from "my environment broke". An infrastructure error never produces a passing verdict.',
@@ -3567,7 +3719,7 @@ function CommandsContent({
             >
               {t("Regras determinísticas", "Deterministic rules")}
             </h2>
-            <p className="mb-3 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mb-3 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {t(
                 "Treze regras, com severidade configurável por projeto em [policy.severities].",
                 "Thirteen rules, with severity configurable per project in [policy.severities].",
@@ -3607,7 +3759,7 @@ function CommandsContent({
               {t("Skill sentry-cases", "sentry-cases skill")}
             </h2>
             {lang === "pt" ? (
-              <p className="text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Gravada pelo <Cmd>sentry init</Cmd> na pasta de{" "}
                 <span className="text-[var(--text-h)]">[init] skills_dirs</span>{" "}
                 (padrão{" "}
@@ -3627,7 +3779,7 @@ function CommandsContent({
                 raiz do projeto.
               </p>
             ) : (
-              <p className="text-left text-lg leading-relaxed text-[var(--text)]/80">
+              <p className="text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Written by <Cmd>sentry init</Cmd> to the folder of{" "}
                 <span className="text-[var(--text-h)]">[init] skills_dirs</span>{" "}
                 (default{" "}
@@ -3640,7 +3792,7 @@ function CommandsContent({
                 ambiguous that would change a case, fills in{" "}
                 <span className="text-[var(--text-h)]">CASES.md</span>, links
                 each case to a test with{" "}
-                <span className="text-[var(--text-h)]"># scenario:</span>, and
+                <span className="text-[var(--text-h)]"># cenario:</span>, and
                 runs <Cmd>check</Cmd> until it's clean. It never writes status.
                 For other agents, the same flow lives in{" "}
                 <span className="text-[var(--text-h)]">AGENT-SENTRY.md</span> at
@@ -3766,7 +3918,7 @@ function GroundsList({ items }: { items: ReactNode[] }) {
             aria-hidden="true"
             className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]"
           />
-          <span className="text-left">{item}</span>
+          <span className="text-justify">{item}</span>
         </li>
       ))}
     </ul>
@@ -4377,7 +4529,7 @@ function PapersContent({ onPrevClick }: { onPrevClick: () => void }) {
             <h1 className="text-3xl font-semibold uppercase tracking-normal text-[var(--text-h)]">
               Papers
             </h1>
-            <p className="mt-6 text-left text-lg leading-relaxed text-[var(--text)]/80">
+            <p className="mt-6 text-justify text-lg leading-relaxed text-[var(--text)]/80">
               {lang === "pt" ? (
                 <>
                   As regras do{" "}
@@ -4418,7 +4570,7 @@ function PapersContent({ onPrevClick }: { onPrevClick: () => void }) {
                   <span className="text-[var(--accent)]">{paper.venue}</span>
                 </p>
                 <div className="mb-4 mt-4 h-px w-6 bg-[var(--border)]" />
-                <p className="text-left text-base leading-relaxed text-[var(--text)]/70">
+                <p className="text-justify text-base leading-relaxed text-[var(--text)]/70">
                   {paper.summary}
                 </p>
 
