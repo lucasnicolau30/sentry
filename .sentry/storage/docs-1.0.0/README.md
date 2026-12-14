@@ -1,7 +1,7 @@
 # Módulo docs — v1.0.0
 
-- Arquivado em: 10/12/2026 18:46:52 (UTC-4)
-- Commit: f67c1ff1cb2f — prints tirados com alterações ainda não commitadas (fora de .sentry/)
+- Arquivado em: 14/12/2026 15:24:11 (UTC-4)
+- Commit: 3ff408f001f8
 - Veredito: sem certificação — registro visual
 
 ## Rotas fotografadas
