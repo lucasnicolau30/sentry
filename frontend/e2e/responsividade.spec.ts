@@ -43,15 +43,24 @@ test("opções dos comandos não quebram no meio", async ({ page }) => {
   expect(soltas).toEqual([]);
 });
 
-// cenario: texto da documentacao nao e justificado
-test("texto da documentação não é justificado", async ({ page }) => {
+// cenario: texto da documentacao nao e justificado no celular
+test("texto da documentação não é justificado no celular", async ({ page }) => {
   for (const aba of ABAS) {
-    await abrir(page, `/docs?tab=${aba}`, 768);
+    await abrir(page, `/docs?tab=${aba}`, 360);
     const justificados = await page.locator("main").evaluate((main) =>
       [...main.querySelectorAll("p, li")].filter((el) => getComputedStyle(el).textAlign === "justify").length,
     );
     expect(justificados, aba).toBe(0);
   }
+});
+
+// cenario: texto da documentacao e justificado em tela larga
+test("texto da documentação é justificado em tela larga", async ({ page }) => {
+  await abrir(page, "/docs?tab=setup", 1280);
+  const justificados = await page.locator("main").evaluate((main) =>
+    [...main.querySelectorAll("p")].filter((el) => getComputedStyle(el).textAlign === "justify").length,
+  );
+  expect(justificados).toBeGreaterThan(5);
 });
 
 // cenario: codigo da documentacao cabe sem rolagem lateral no celular

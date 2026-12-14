@@ -191,7 +191,7 @@ export function FeatureGrid() {
                   <h3 className="mb-3 text-lg font-semibold">{feature.title}</h3>
                   <div className="mb-4 h-px w-6 bg-[var(--border)]" />
                 </div>
-                <p className={`text-justify text-base leading-relaxed text-[var(--text)]/70 ${wide ? "md:mt-0" : ""}`}>
+                <p className={`text-left sm:text-justify text-base leading-relaxed text-[var(--text)]/70 ${wide ? "md:mt-0" : ""}`}>
                   {feature.description}
                 </p>
               </div>
