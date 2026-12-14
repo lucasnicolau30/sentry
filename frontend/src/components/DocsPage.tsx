@@ -1275,7 +1275,7 @@ function SetupContent({
               <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Três comandos preparam o repositório para o ciclo intenção →
                 veredito: instalar a CLI, rodar{" "}
-                <span className="text-[var(--text-h)]">
+                <span className="whitespace-nowrap text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> sentry init
                 </span>{" "}
                 e, se quiser, ajustar o{" "}
@@ -1292,7 +1292,7 @@ function SetupContent({
               <p className="mt-6 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Three commands prepare the repository for the intent → verdict
                 cycle: install the CLI, run{" "}
-                <span className="text-[var(--text-h)]">
+                <span className="whitespace-nowrap text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> sentry init
                 </span>{" "}
                 and, if you want, tweak{" "}
@@ -1377,7 +1377,7 @@ function SetupContent({
             {lang === "pt" ? (
               <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Dentro do seu projeto, rode{" "}
-                <span className="text-[var(--text-h)]">
+                <span className="whitespace-nowrap text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> sentry init
                 </span>
                 . Ele cria a pasta{" "}
@@ -1396,7 +1396,7 @@ function SetupContent({
             ) : (
               <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Inside your project, run{" "}
-                <span className="text-[var(--text-h)]">
+                <span className="whitespace-nowrap text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> sentry init
                 </span>
                 . It creates the{" "}
@@ -1428,7 +1428,7 @@ function SetupContent({
                 ou coverage, o{" "}
                 <span className="text-[var(--text-h)]">init</span> avisa em vez
                 de falhar. Para instalar junto, use a flag{" "}
-                <span className="text-[var(--text-h)]">
+                <span className="whitespace-nowrap text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> --install
                 </span>
                 :
@@ -1439,7 +1439,7 @@ function SetupContent({
                 coverage are
                 missing, <span className="text-[var(--text-h)]">init</span>{" "}
                 warns instead of failing. To install them too, use the{" "}
-                <span className="text-[var(--text-h)]">
+                <span className="whitespace-nowrap text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> --install
                 </span>{" "}
                 flag:
@@ -1779,7 +1779,7 @@ function SetupContent({
                   <span className="text-[var(--text-h)]">.sentry/reports/latest-NOME.md</span>.
                   Assim o time vê no próprio repositório o que foi testado em
                   cada mudança e o resultado. O nome vem do{" "}
-                  <span className="text-[var(--text-h)]">--task</span> do{" "}
+                  <span className="whitespace-nowrap text-[var(--text-h)]">--task</span> do{" "}
                   <span className="text-[var(--text-h)]">sentry review</span>: rodar a mesma
                   task de novo troca o arquivo dela, e o git log guarda as
                   versões antigas. Ficam fora do Git as execuções, o banco e o
@@ -1813,7 +1813,7 @@ function SetupContent({
                   <span className="text-[var(--text-h)]">.sentry/reports/latest-NAME.md</span>.
                   That way the team sees, in the repository itself, what was tested in
                   each change and the result. The name comes from the{" "}
-                  <span className="text-[var(--text-h)]">--task</span> of{" "}
+                  <span className="whitespace-nowrap text-[var(--text-h)]">--task</span> of{" "}
                   <span className="text-[var(--text-h)]">sentry review</span>: running the same
                   task again replaces its file, and git log keeps the old
                   versions. Runs, the database and the local report stay out of
@@ -2233,7 +2233,7 @@ function WorkflowContent({
               <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Roda a suíte, lê diff e cobertura, aplica as treze regras
                 determinísticas e persiste o resultado. Sem{" "}
-                <span className="text-[var(--text-h)]">
+                <span className="whitespace-nowrap text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> --run-tests
                 </span>{" "}
                 nenhuma suíte roda e a cobertura é a da última execução
@@ -2244,7 +2244,7 @@ function WorkflowContent({
               <p className="mb-3 text-left sm:text-justify text-lg leading-relaxed text-[var(--text)]/80">
                 Runs the suite, reads diff and coverage, applies the thirteen
                 deterministic rules and persists the result. Without{" "}
-                <span className="text-[var(--text-h)]">
+                <span className="whitespace-nowrap text-[var(--text-h)]">
                   <span className="text-[var(--accent)]">$</span> --run-tests
                 </span>{" "}
                 no suite runs and the coverage is the last full run's. With no
@@ -2808,8 +2808,18 @@ type Command = { icon: ReactNode; command: string; description: ReactNode };
 
 /** Texto em destaque. Uma opção (`--skills-dir`) nunca quebra no meio. */
 const W = ({ children }: { children: ReactNode }) => (
-  <span className={`text-[var(--text-h)] ${typeof children === "string" && /^--?[a-z][a-z-]*$/.test(children) ? "whitespace-nowrap" : ""}`}>
-    {children}
+  <span className="text-[var(--text-h)]">
+    {typeof children === "string"
+      ? children.split(/((?<![\w-])--?[a-z][a-z-]*)/).map((parte, i) =>
+          i % 2 === 1 ? (
+            <span key={i} className="whitespace-nowrap">
+              {parte}
+            </span>
+          ) : (
+            parte
+          ),
+        )
+      : children}
   </span>
 );
 
