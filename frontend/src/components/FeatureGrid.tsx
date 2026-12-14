@@ -50,7 +50,7 @@ const featuresByLang = {
       description: (
         <>
           O resultado sai pronto: aprovado, reprovado ou inconclusivo, como código de saída. Se algo falhar, o merge
-          trava sozinho. Cada rodada fica salva, então uma queda de cobertura aparece no dia em que aconteceu, não
+          trava, desde que o check do Sentry seja obrigatório no serviço. Cada rodada fica salva, então uma queda de cobertura aparece no dia em que aconteceu, não
           três sprints depois.
         </>
       ),
@@ -61,7 +61,7 @@ const featuresByLang = {
       description: (
         <>
           O {cmd("Sentry")} não usa IA para julgar: o mesmo commit sempre dá o mesmo resultado, de graça, sem gastar
-          token. Só o vídeo promocional e a renderização dos slides usam o agente, e só quando você pede; o veredito,
+          token. Só o vídeo promocional, o treino com --agent e a renderização dos slides usam o agente, e só quando você pede; o veredito,
           nunca.
         </>
       ),
@@ -119,7 +119,7 @@ const featuresByLang = {
       description: (
         <>
           The result comes out ready: passed, failed or inconclusive, as an exit code. If something fails, the merge
-          blocks on its own. Every run is saved, so a coverage drop shows up the day it happened, not three sprints
+          blocks, as long as the Sentry check is required on the service. Every run is saved, so a coverage drop shows up the day it happened, not three sprints
           later.
         </>
       ),
@@ -130,7 +130,7 @@ const featuresByLang = {
       description: (
         <>
           {cmd("Sentry")} doesn't use AI to judge: the same commit always gives the same result, for free, with no
-          tokens spent. Only the promo video and the rendered slides use the agent, and only when you ask; the verdict
+          tokens spent. Only the promo video, the training with --agent and the rendered slides use the agent, and only when you ask; the verdict
           never does.
         </>
       ),
@@ -191,7 +191,7 @@ export function FeatureGrid() {
                   <h3 className="mb-3 text-lg font-semibold">{feature.title}</h3>
                   <div className="mb-4 h-px w-6 bg-[var(--border)]" />
                 </div>
-                <p className={`text-base leading-relaxed text-[var(--text)]/70 ${wide ? "md:mt-0" : ""}`}>
+                <p className={`text-justify text-base leading-relaxed text-[var(--text)]/70 ${wide ? "md:mt-0" : ""}`}>
                   {feature.description}
                 </p>
               </div>
