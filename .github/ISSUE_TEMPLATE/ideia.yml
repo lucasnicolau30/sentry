@@ -1,0 +1,32 @@
+name: Ideia nova / New idea
+description: Algo que o Sentry ainda não faz. / Something Sentry does not do yet.
+title: "[Ideia] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema resolve / What problem it solves
+      description: A situação em que você sentiu falta. / The situation where you missed it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que você propõe / What you propose
+    validations:
+      required: true
+  - type: textarea
+    id: exemplo
+    attributes:
+      label: Exemplo de uso / Usage example
+      description: O comando que você digitaria e o que esperaria ver. / The command you would type and what you would expect to see.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: hoje
+    attributes:
+      label: Como você resolve hoje / How you work around it today
+    validations:
+      required: false

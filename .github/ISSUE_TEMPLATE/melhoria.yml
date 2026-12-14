@@ -1,0 +1,39 @@
+name: Melhoria no que já existe / Improve something that exists
+description: Um comando, regra, mensagem, relatório ou página que poderia funcionar melhor. / A command, rule, message, report or page that could work better.
+title: "[Melhoria] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: onde
+    attributes:
+      label: O que melhorar / What to improve
+      options:
+        - Comando da CLI / CLI command
+        - Regra ou veredito / Rule or verdict
+        - Relatório ou mensagem / Report or message
+        - Hook de commit ou CI / Commit hook or CI
+        - Manual, slides ou vídeo / Manual, slides or video
+        - Site e documentação / Website and docs
+        - Outro / Other
+    validations:
+      required: true
+  - type: textarea
+    id: hoje
+    attributes:
+      label: Como é hoje / How it works today
+      description: Diga o comando, a regra ou a página. / Name the command, rule or page.
+    validations:
+      required: true
+  - type: textarea
+    id: depois
+    attributes:
+      label: Como deveria ser / How it should work
+    validations:
+      required: true
+  - type: textarea
+    id: porque
+    attributes:
+      label: Por que importa / Why it matters
+      description: Um exemplo do seu uso ajuda. / An example from your own use helps.
+    validations:
+      required: true

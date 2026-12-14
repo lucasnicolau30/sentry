@@ -1,0 +1,49 @@
+name: Bug
+description: Algo não funciona como deveria. / Something does not work as it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde aconteceu / Where it happened
+      options:
+        - CLI (um comando sentry) / CLI (a sentry command)
+        - Hook de commit ou CI / Commit hook or CI
+        - Manual, slides ou vídeo / Manual, slides or video
+        - Site e documentação / Website and docs
+        - Outro / Other
+    validations:
+      required: true
+  - type: textarea
+    id: o-que
+    attributes:
+      label: O que aconteceu / What happened
+      description: O que você esperava e o que viu. / What you expected and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir / Steps to reproduce
+      placeholder: |
+        1. sentry init
+        2. sentry run --spec NOME --run-tests
+    validations:
+      required: true
+  - type: textarea
+    id: saida
+    attributes:
+      label: Saída do terminal ou do relatório / Terminal or report output
+      description: Cole a mensagem exata. Apague senhas, tokens e dados de clientes. / Paste the exact message. Remove passwords, tokens and customer data.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: versoes
+    attributes:
+      label: Versões / Versions
+      description: Sentry (sentry --version), Python, sistema e executor de testes. / Sentry, Python, OS and test runner.
+      placeholder: "sentry-test 2.4.0, Python 3.12, Windows 11, pytest"
+    validations:
+      required: true
