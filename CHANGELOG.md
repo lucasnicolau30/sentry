@@ -29,6 +29,11 @@
 - `sentry manual`: uma seção cita outra com `[texto](#modulo)`, que vira um link no PDF. Link para um módulo que não existe para o comando com erro.
 - Manual em dois idiomas: as seções ficam em `.sentry/manual/secoes/pt/` e as traduções em `.sentry/manual/secoes/en/`. `sentry manual --lang en` usa a tradução de cada seção e, se faltar uma, a em português. Quem tinha seções direto em `secoes/` não precisa fazer nada: o Sentry as move para `secoes/pt/` na primeira vez.
 - `sentry manual --photo`: a pasta das fotos fica fora do Git mesmo sem o `init`, salvo se o `.gitignore` tiver `!.sentry/manual/fotos/`.
+- `sentry slides MODULO`: monta os slides de um módulo em `.sentry/slides/MODULO.md`, a partir do roteiro do `training`. `--type TIPO` escolhe `ensino` (padrão) ou `promo`. `--render` entrega os slides ao agente, que monta o HTML, e o Sentry exporta o PDF. Só o `--render` gasta tokens.
+- `sentry prompts eject TIPO`: copia o modelo de prompt (`promo`, `training` ou `slides`) para `.sentry/prompts/`, onde você o edita. O Sentry usa o do projeto, se existir. Nunca sobrescreve um arquivo.
+- `.sentry/brand.md`: a identidade do projeto (nome, cores, fontes e logo), usada no vídeo, nos slides e no manual. O `sentry init` cria o arquivo, e ele fica fora do Git.
+- `sentry init --app-url URL`: lê a identidade do app no ar e preenche os campos vazios do `brand.md`. Não sobrescreve o que já está escrito.
+- `sentry training MODULO` não usa mais o agente por padrão: o Sentry monta o vídeo e desenha as legendas com o `ffmpeg`, sem gastar tokens. Para montar com o agente, como antes, use `--agent`. A senha não pode ficar escrita no roteiro: use `${NOME}`, lida do ambiente ou do `.env`.
 - `sentry new` repetido com o mesmo nome e um pedido novo acrescenta `Mudança de pedido` ao `PROMPT.md`, sem apagar o primeiro.
 - Relatório mais curto: abre com o veredito e o motivo, e a matriz de casos vai para o fim.
 - Cobertura ausente: o Sentry diz a causa e o que fazer quando falta o arquivo de cobertura.
