@@ -1,0 +1,178 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Sentry — vídeo promocional</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Geist Variable"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-style: normal; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Geist Variable"; src: url("assets/fonts/geist-ext.woff2") format("woff2"); font-weight: 100 900; font-style: normal; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      :root { --bg: #000; --text: #fff; --accent: #39ff14; --muted: #b4bbb7; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+      .scene { background: var(--bg); overflow: hidden; }
+      .mono { font-family: monospace; }
+      .title { font-family: "Geist Variable", sans-serif; }
+
+      /* janela de terminal */
+      .win { position: absolute; border: 1px solid #2c2f2d; border-radius: 18px; background: #0a0a0a; overflow: hidden; box-shadow: 0 0 60px -20px rgba(57,255,20,0.25); }
+      .bar { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 24px; background: #1c1c1c; border-bottom: 1px solid #2c2f2d; }
+      .dot { width: 18px; height: 18px; border-radius: 50%; }
+      .d1 { background: #ff5f56; } .d2 { background: #ffbd2e; } .d3 { background: #27c93f; }
+      .dir { margin-left: 14px; font-family: monospace; font-size: 22px; color: #e4e8e6; }
+      .body { padding: 28px 36px; font-family: monospace; font-size: 30px; line-height: 1.38; white-space: pre-wrap; overflow-wrap: anywhere; color: #f1f1f1; }
+      .prompt { color: var(--accent); }
+      .ok { color: var(--accent); }
+      .dim { color: var(--muted); }
+      .ln { opacity: 0; }
+      .cap { position: absolute; left: 0; right: 0; text-align: center; font-family: Arial, sans-serif; font-size: 50px; line-height: 1.2; color: #fff; }
+
+      /* fluxo */
+      .tstep { position: absolute; inset: 0; opacity: 0; }
+      .tstep .win { left: 180px; top: 120px; width: 1560px; min-height: 560px; }
+      .tstep .cap { top: 820px; }
+      .tstep .body { font-size: 34px; }
+
+      /* resultado */
+      .card { position: absolute; width: 850px; height: 440px; border: 1px solid #2c2f2d; border-radius: 24px; background: #070707; opacity: 0; }
+      .card h3 { position: absolute; left: 36px; top: 24px; margin: 0; font-family: "Geist Variable", sans-serif; font-weight: 700; font-size: 38px; white-space: nowrap; color: #fff; }
+      .card .win { left: 28px; top: 100px; width: 794px; height: 312px; border-radius: 14px; }
+      .card .bar { height: 48px; padding: 0 18px; }
+      .card .dot { width: 15px; height: 15px; }
+      .card .dir { font-size: 22px; }
+      .card .body { padding: 14px 22px; font-size: 25px; line-height: 1.32; }
+
+      /* fecho */
+      #brand { position: absolute; left: 0; right: 0; top: 270px; display: flex; align-items: center; justify-content: center; gap: 26px; }
+      #brand img { width: 110px; height: 110px; }
+      #brand span { font-family: "Geist Variable", sans-serif; font-weight: 800; font-size: 96px; letter-spacing: -0.03em; color: #fff; }
+      #sent { position: absolute; left: 160px; top: 450px; width: 1600px; text-align: center; font-family: "Geist Variable", sans-serif; font-weight: 700; font-size: 64px; line-height: 1.12; color: #fff; }
+      #cmdbox { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 680px; padding: 28px 44px; border: 1px solid #2c2f2d; border-radius: 22px; background: #1c1c1c; font-family: monospace; font-size: 56px; color: var(--accent); white-space: pre; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="80.5">
+
+      <!-- 1. Gancho: a home real do site, capturada em um único take -->
+      <video id="homev" src="assets/home.mp4" muted playsinline data-start="0" data-duration="5.83" data-track-index="1"></video>
+
+      <!-- Uso e fluxo: os terminais com os comandos reais -->
+      <section id="flow" class="clip scene" data-start="5.5" data-duration="70.5" data-track-index="2"></section>
+
+
+      <!-- Fecho -->
+      <section id="end" class="clip scene" data-start="75.7" data-duration="4.8" data-track-index="2">
+        <div id="brand"><img src="assets/logo.png" alt="" /><span>Sentry</span></div>
+        <div id="sent">O Sentry nunca chama um modelo para chegar ao veredito.</div>
+        <div id="cmdbox"><span id="cmdtxt"></span></div>
+      </section>
+
+      <audio id="bed" src="assets/music/bed.mp3" data-start="0" data-duration="80.5" data-track-index="0" data-volume="0.32"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const $ = (s, r = document) => r.querySelector(s);
+      const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.textContent = html; return e; };
+      const bar = (dir) => { const b = el("div", "bar"); b.innerHTML = '<span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>'; b.appendChild(el("span", "dir", dir)); return b; };
+      const cls = (t) => (t.trim().startsWith("✓") ? "ok" : t.trim().startsWith("⚠") ? "dim" : "");
+      function typeInto(node, text, at, dur) {
+        const o = { n: 0 };
+        tl.to(o, { n: text.length, duration: dur, ease: "none", onUpdate() { node.textContent = text.slice(0, Math.round(o.n)); } }, at);
+      }
+
+      /* ---------- Fluxo: 6 terminais com a saída real ---------- */
+      const FL0 = 5.5;
+      const RUN = "sentry run --spec cadastro-de-cliente --run-tests";
+      const FAST = (cmd, cap) => ({ dur: 3.5, fast: true, cmd, cap, out: [] });
+      const FLOW = [
+        FAST("sentry init", "init prepara o projeto e o guia do agente."),
+        { dur: 3.0, cmd: 'sentry new "cadastro de cliente"', cap: "new guarda o pedido e cria a matriz de casos.", out: [
+          "✓ Spec criada em .sentry\\specs\\cadastro-de-cliente",
+          "✓ Guardando o pedido — PROMPT.md",
+          "✓ Gerando o template de casos — CASES.md" ] },
+        { dur: 4.0, cmd: "sentry check cadastro-de-cliente", cap: "check mostra o que falta na matriz de casos, em markdown.", out: [
+          "✓ .sentry\\specs\\cadastro-de-cliente\\CASES.md: 2 caso(s), 1 campo(s)",
+          "  ⚠ classe ausente: email/sem-arroba (tipo email)",
+          "  ⚠ classe ausente: email/sem-dominio (tipo email)",
+          "  ⚠ classe ausente: email/espacos (tipo email)" ] },
+        { dur: 4.2, cmd: RUN, cap: "run dá o veredito sem chamar modelo. Sem teste: reprovado.", out: [
+          "Análise f95cd4c1-0974-4376-845d-02ba702dc375: ✗ Reprovado",
+          "  - [crítica] Cenário sem teste associado: espaços nas pontas são removidos",
+          "Próximo passo: `sentry report` (relatório completo) ou `sentry context` (as lacunas em JSON)." ] },
+        { dur: 4.0, cmd: RUN, cap: "Com o teste escrito: aprovado. Veredito auditável e reproduzível.", out: [
+          "Análise 93330e83-c48d-4604-b47a-6994d29b797c: ✓ Aprovado" ] },
+        { dur: 3.6, cmd: RUN, cap: "Diz o que a mudança quebrou e o que já falhava.", out: [
+          "Análise 6a2da41e-45af-41a7-927b-671ee7f6eb24: ✗ Reprovado",
+          "  - [crítica] Há testes falhando na execução (já falhava antes desta mudança: 1; quebrados por esta mudança: 4; não verificados: 0).",
+          "    falhou: tests/test_antigo.py::test_antigo",
+          "    falhou: tests/test_cadastro.py::test_vazio",
+          "    falhou: tests/test_cadastro.py::test_sem_arroba",
+          "    falhou: tests/test_cadastro.py::test_sem_dominio",
+          "    falhou: tests/test_cadastro.py::test_espacos" ] },
+        { dur: 2.4, cmd: "sentry hook install", cap: "hook install barra o commit reprovado.", out: [
+          "✓ hook de commit instalado em C:\\demo-cadastro\\.git\\hooks\\pre-commit." ] },
+        FAST("sentry review", "review junta check, run e relatório."),
+        FAST("sentry watch", "watch reavalia a cada arquivo salvo."),
+        FAST("sentry status", "status mostra onde nenhum teste alcança."),
+        FAST("sentry context", "context entrega ao agente as lacunas em JSON."),
+        FAST("sentry report", "report mostra o último relatório."),
+        FAST("sentry history", "history lista as execuções anteriores."),
+        FAST("sentry clear", "clear poda execuções e relatórios antigos."),
+        FAST("sentry archive MODULO", "archive guarda print, vídeo e veredito do módulo."),
+        FAST("sentry promo", "promo gera o vídeo promocional, como este."),
+        FAST("sentry training MODULO", "training grava o roteiro de um módulo em vídeo."),
+        FAST("sentry manual", "manual mantém o manual do usuário em PDF."),
+        FAST("sentry slides MODULO", "slides monta o esqueleto dos slides do módulo."),
+        FAST("sentry prompts eject TIPO", "prompts copia o modelo de prompt para você editar."),
+      ];
+      const flow = $("#flow");
+      let acc = FL0;
+      FLOW.forEach((s) => {
+        const g = el("div", "tstep");
+        const w = el("div", "win");
+        w.appendChild(bar("../demo-cadastro/"));
+        const b = el("div", "body");
+        const line = el("div", "");
+        line.appendChild(el("span", "prompt", "$ "));
+        const ctx = el("span", "", "");
+        line.appendChild(ctx);
+        b.appendChild(line);
+        const lines = s.out.map((t) => { const d = el("div", "ln " + cls(t), t); b.appendChild(d); return d; });
+        w.appendChild(b); g.appendChild(w);
+        g.appendChild(el("div", "cap", s.cap));
+        flow.appendChild(g);
+        const typeDur = s.fast ? Math.min(0.5, s.cmd.length * 0.02) : Math.min(1.25, s.cmd.length * 0.03);
+        const t0 = s.fast ? 0.1 : 0.3;
+        tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: 0.2 }, acc);
+        typeInto(ctx, s.cmd, acc + t0, typeDur);
+        const capEl = g.querySelector(".cap");
+        gsap.set(capEl, { opacity: 0 });
+        tl.to(capEl, { opacity: 1, duration: s.fast ? 0.15 : 0.25 }, acc + t0 + typeDur);
+        const stepGap = s.out.length > 4 ? 0.26 : 0.3;
+        lines.forEach((l, k) => tl.to(l, { opacity: 1, duration: 0.12 }, acc + 0.3 + typeDur + 0.25 + k * stepGap));
+        tl.set(g, { opacity: 0 }, acc + s.dur);
+        acc += s.dur;
+      });
+
+      /* ---------- Fecho ---------- */
+      const E0 = 75.7;
+      tl.fromTo("#brand", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, E0 + 0.05);
+      tl.fromTo("#sent", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, E0 + 0.35);
+      tl.fromTo("#cmdbox", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, E0 + 2.4);
+      typeInto($("#cmdtxt"), "$ pip install sentry-test", E0 + 2.7, 1.0);
+
+      /* ---------- Fusões entre cenas (0,3 s) ---------- */
+      [["#flow", 5.5], ["#end", 75.7]].forEach(([s, t]) =>
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, t)
+      );
+      tl.to("#end", { opacity: 0, duration: 0.5, ease: "none" }, 80.0);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
+
+

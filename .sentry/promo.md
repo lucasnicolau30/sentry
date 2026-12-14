@@ -18,11 +18,13 @@ O que a home mostra, no quadro de 1920x1080 (medido na home real), e só isto:
 
 A ordem em que as coisas aparecem, igual à home:
 
-1. 0 s: a home já está com o cabeçalho e a palavra "SENTRY". O fantasma entra.
+1. 0 s: a home já está com o cabeçalho e a palavra "SENTRY". O fantasma entra. A cena toda é acelerada 1,5x: dura uns 6 s.
 2. 1,3 s: o fantasma levanta a mão e **acena quatro vezes**, e volta a segurar o notebook.
 3. 4,0 s: o convite à direita aparece ("experimente em um comando:" e a caixa do comando), e a seta verde se desenha, saindo do fantasma até a caixa.
 4. 5,4 s: o bilhete à esquerda aparece (as duas frases) e, em seguida, a seta dele se desenha até o fantasma.
 5. Segure o quadro completo um instante antes de seguir para os terminais.
+
+**A home entra uma vez só.** Faça um único take contínuo, do 0 s até o quadro completo: o fantasma entra, acena, o convite e o bilhete aparecem, e a cena segue para os terminais. **Não** volte ao zero nem refaça a entrada: a cena não pode ter uma primeira versão sem os balões seguida de uma segunda completa.
 
 ## Cenas de uso e fluxo: os terminais com os comandos de verdade
 
@@ -67,11 +69,19 @@ Análise 6a2da41e-45af-41a7-927b-671ee7f6eb24: ✗ Reprovado
 ✓ hook de commit instalado em C:\demo-cadastro\.git\hooks\pre-commit.
 ```
 
-## Cena de resultado e fecho
+## Aparência das janelas e dos ícones
 
-Os quatro cartões de resultado: "Veredito auditável e reproduzível.", "Matriz de casos em markdown.", "Lacunas em JSON para o agente.", "Nenhum modelo chamado no veredito."
+- **Toda janela de terminal**, em todas as cenas e também dentro dos cartões, tem a barra de título com **três bolinhas coloridas**: vermelha `#ff5f56`, amarela `#ffbd2e` e verde `#27c93f`, seguidas do nome do diretório (por exemplo `../.sentry/`), em fonte monoespaçada clara. Nunca bolinhas cinza ou apagadas.
+- **Os ícones SVG** (por exemplo os logos dos agentes em "Funciona com seu agente de IA") usam as **cores originais de cada marca**, não branco nem cinza.
 
-Fecho: o logo, "O Sentry nunca chama um modelo para chegar ao veredito." e o comando `pip install sentry-test`.
+## Fecho
+
+Sem cartões de resultado: o que eles diziam ("veredito auditável e reproduzível", "matriz de casos em markdown", "lacunas em JSON para o agente", "nenhum modelo chamado no veredito") vai nas legendas dos comandos. O fecho é centralizado, sem o fantasma grande: o logo, "O Sentry nunca chama um modelo para chegar ao veredito." e o comando `pip install sentry-test`.
+
+## Tempo e exceção de cor
+
+- O vídeo tem uns 80 s (passa dos 60 s de propósito, por decisão do dono). **Todos os 18 comandos do Sentry aparecem**, cada um num terminal com a legenda que diz o que ele faz (por exemplo, "check mostra o que falta na matriz de casos, em markdown."): `init`, `new`, `check`, `run`, `hook`, `review`, `watch`, `status`, `context`, `report`, `history`, `clear`, `archive`, `promo`, `training`, `manual`, `slides` e `prompts`. Os seis do fluxo (`new`, `check`, `run`, `run`, `run` e `hook`) levam a saída real; os outros mostram só o comando digitado e a legenda, sem saída inventada, 3,5 s cada. Não use barra lateral nem lista de comandos.
+- As cores das bolinhas das janelas e as cores originais dos ícones são **exceção** à regra de "uma só cor de destaque": valem mesmo com o verde da marca.
 
 ## Não faça
 

@@ -1,0 +1,2931 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 4 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\lucas.ferreira\\Desktop\\projetos\\sentry\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"pano\"> is a timeline element that contains nested <div id=\"side\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#pano",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\lucas.ferreira\\Desktop\\projetos\\sentry\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"pano\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"end\"> is a timeline element that contains nested <img id=\"ghost\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#end",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\lucas.ferreira\\Desktop\\projetos\\sentry\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"end\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 50.33,
+        "selector": "#cards > div:nth-of-type(4) > h3:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1027,
+          "top": 617.47,
+          "right": 1646.45,
+          "bottom": 731.47,
+          "width": 619.45,
+          "height": 114
+        },
+        "containerSelector": "#cards > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+        "text": "Nenhum modelo chamado no veredito.",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1027,
+          "y": 617.47,
+          "width": 619.45,
+          "height": 114
+        },
+        "firstSeen": 50.33,
+        "lastSeen": 52.617,
+        "occurrences": 8,
+        "heldMs": 2286.999999999999,
+        "times": [
+          50.33,
+          50.656,
+          50.983,
+          51.31,
+          51.637,
+          51.964,
+          52.291,
+          52.617
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 21.57,
+        "selector": "#side > div:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 138,
+          "top": 223,
+          "right": 336.05,
+          "bottom": 257,
+          "width": 198.05,
+          "height": 34
+        },
+        "containerSelector": "#flow > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "text": "sentry init",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 138,
+          "y": 223,
+          "width": 198.05,
+          "height": 34
+        },
+        "firstSeen": 21.57,
+        "lastSeen": 21.57,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          21.57
+        ]
+      }
+    ],
+    "duration": 58.5,
+    "samples": [
+      3.25,
+      9.75,
+      16.25,
+      22.75,
+      29.25,
+      35.75,
+      42.25,
+      48.75,
+      55.25,
+      58.467
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 2,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      3.25,
+      16.25,
+      29.25,
+      42.25,
+      55.25
+    ],
+    "checked": 26,
+    "passed": 26
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 29,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"$ sentry i\" (3 words) is on screen 0.94 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "$ sentry i",
+        "selector": "#pano > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 736,
+          "y": 566,
+          "width": 120.02999999999997,
+          "height": 45
+        },
+        "time": 8.367,
+        "words": 3,
+        "seconds": 0.938,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 8,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.25,
+            "opacity": 0.11,
+            "heightPx": 45
+          },
+          {
+            "time": 8.375,
+            "opacity": 0.56,
+            "heightPx": 45
+          },
+          {
+            "time": 8.5,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 8.625,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 8.75,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 8.875,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 9,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 9.125,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 9.25,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 9.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.625,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Prepara o repositório e o guia do agente.\" (8 words) is on screen 0.80 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Prepara o repositório e o guia do agente.",
+        "selector": "#pano > div:nth-of-type(3) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 848.3800000000001,
+          "height": 54
+        },
+        "time": 8.5,
+        "words": 8,
+        "seconds": 0.805,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 8.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.5,
+            "opacity": 0.75,
+            "heightPx": 54
+          },
+          {
+            "time": 8.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 8.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 8.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 9,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 9.125,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 9.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 9.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.625,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Cria a spec: PROMPT.md e CASES.md em branco.\" (10 words) is on screen 0.84 s (±0.01 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Cria a spec: PROMPT.md e CASES.md em branco.",
+        "selector": "#pano > div:nth-of-type(4) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 1043.42,
+          "height": 54
+        },
+        "time": 9.57,
+        "words": 10,
+        "seconds": 0.836,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 9.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.625,
+            "opacity": 0.75,
+            "heightPx": 54
+          },
+          {
+            "time": 9.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 9.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 10,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 10.125,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 10.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 10.375,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 10.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.75,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Valida a matriz de casos e as classes de equivalência.\" (10 words) is on screen 0.83 s (±0.01 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Valida a matriz de casos e as classes de equivalência.",
+        "selector": "#pano > div:nth-of-type(5) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 1123.14,
+          "height": 54
+        },
+        "time": 10.672,
+        "words": 10,
+        "seconds": 0.828,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 10.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.75,
+            "opacity": 0.89,
+            "heightPx": 54
+          },
+          {
+            "time": 10.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 11,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 11.125,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 11.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 11.375,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 11.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.75,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Roda a suíte, mede a cobertura, emite o veredito.\" (9 words) is on screen 0.83 s (±0.01 s), under its 2.40 s floor: hold it about 0.5 s + 0.3 s a word (3.20 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Roda a suíte, mede a cobertura, emite o veredito.",
+        "selector": "#pano > div:nth-of-type(6) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 1021.31,
+          "height": 54
+        },
+        "time": 11.773,
+        "words": 9,
+        "seconds": 0.828,
+        "floorSeconds": 2.4,
+        "measured": [
+          {
+            "time": 11.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.75,
+            "opacity": 0.31,
+            "heightPx": 54
+          },
+          {
+            "time": 11.875,
+            "opacity": 0.97,
+            "heightPx": 54
+          },
+          {
+            "time": 12,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 12.125,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 12.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 12.375,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 12.5,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 12.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"check + run + relatório. Serve de pré-commit.\" (7 words) is on screen 0.84 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "check + run + relatório. Serve de pré-commit.",
+        "selector": "#pano > div:nth-of-type(7) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 951.6700000000001,
+          "height": 54
+        },
+        "time": 12.867,
+        "words": 7,
+        "seconds": 0.836,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 12.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.875,
+            "opacity": 0.56,
+            "heightPx": 54
+          },
+          {
+            "time": 13,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 13.125,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 13.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 13.375,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 13.5,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 13.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 13.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Reavalia ao salvar.\" (3 words) is on screen 0.84 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Reavalia ao salvar.",
+        "selector": "#pano > div:nth-of-type(8) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 383.4200000000001,
+          "height": 54
+        },
+        "time": 13.969,
+        "words": 3,
+        "seconds": 0.836,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 13.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14,
+            "opacity": 0.75,
+            "heightPx": 54
+          },
+          {
+            "time": 14.125,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 14.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 14.375,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 14.5,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 14.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 14.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 14.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.125,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Entrega as lacunas ao agente, em JSON.\" (7 words) is on screen 0.84 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Entrega as lacunas ao agente, em JSON.",
+        "selector": "#pano > div:nth-of-type(9) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 846.3899999999999,
+          "height": 54
+        },
+        "time": 15.07,
+        "words": 7,
+        "seconds": 0.836,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 14.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.125,
+            "opacity": 0.75,
+            "heightPx": 54
+          },
+          {
+            "time": 15.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 15.375,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 15.5,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 15.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 15.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 15.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 16,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 16.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 16.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mede a aplicação inteira, não só o diff.\" (8 words) is on screen 0.83 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mede a aplicação inteira, não só o diff.",
+        "selector": "#pano > div:nth-of-type(10) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 801.8,
+          "height": 54
+        },
+        "time": 16.172,
+        "words": 8,
+        "seconds": 0.828,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 15.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 16,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 16.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 16.25,
+            "opacity": 0.89,
+            "heightPx": 54
+          },
+          {
+            "time": 16.375,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 16.5,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 16.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 16.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 16.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 17,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mostra o último relatório.\" (4 words) is on screen 0.83 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mostra o último relatório.",
+        "selector": "#pano > div:nth-of-type(11) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 519.73,
+          "height": 54
+        },
+        "time": 17.273,
+        "words": 4,
+        "seconds": 0.828,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 17,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.25,
+            "opacity": 0.31,
+            "heightPx": 54
+          },
+          {
+            "time": 17.375,
+            "opacity": 0.97,
+            "heightPx": 54
+          },
+          {
+            "time": 17.5,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 17.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 17.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 17.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 18,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 18.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.375,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Lista as execuções anteriores.\" (4 words) is on screen 0.84 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Lista as execuções anteriores.",
+        "selector": "#pano > div:nth-of-type(12) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 629.78,
+          "height": 54
+        },
+        "time": 18.367,
+        "words": 4,
+        "seconds": 0.836,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 18,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.375,
+            "opacity": 0.56,
+            "heightPx": 54
+          },
+          {
+            "time": 18.5,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 18.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 18.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 18.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 19,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 19.125,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 19.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.5,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Poda execuções antigas, com prévia.\" (5 words) is on screen 0.84 s (±0.01 s), under its 1.50 s floor: hold it about 0.5 s + 0.3 s a word (2.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Poda execuções antigas, com prévia.",
+        "selector": "#pano > div:nth-of-type(13) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 774.05,
+          "height": 54
+        },
+        "time": 19.469,
+        "words": 5,
+        "seconds": 0.836,
+        "floorSeconds": 1.5,
+        "measured": [
+          {
+            "time": 19.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.5,
+            "opacity": 0.75,
+            "heightPx": 54
+          },
+          {
+            "time": 19.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 20,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 20.125,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 20.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 20.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.625,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Arquiva print, vídeo e veredito por módulo.\" (7 words) is on screen 1.13 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Arquiva print, vídeo e veredito por módulo.",
+        "selector": "#pano > div:nth-of-type(14) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 700,
+          "y": 739,
+          "width": 887.3899999999999,
+          "height": 54
+        },
+        "time": 20.57,
+        "words": 7,
+        "seconds": 1.133,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 20.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.625,
+            "opacity": 0.75,
+            "heightPx": 54
+          },
+          {
+            "time": 20.75,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 20.875,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 21,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 21.25,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 21.375,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 21.5,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 21.625,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 21.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Guarda o pedido e cria a matriz de casos.\" (9 words) is on screen 2.27 s (±0.01 s), under its 2.40 s floor: hold it about 0.5 s + 0.3 s a word (3.20 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Guarda o pedido e cria a matriz de casos.",
+        "selector": "#flow > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 468.08,
+          "y": 800,
+          "width": 983.8300000000002,
+          "height": 60
+        },
+        "time": 22.734,
+        "words": 9,
+        "seconds": 2.266,
+        "floorSeconds": 2.4,
+        "measured": [
+          {
+            "time": 22.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.75,
+            "opacity": 0.5,
+            "heightPx": 60
+          },
+          {
+            "time": 22.875,
+            "opacity": 0.97,
+            "heightPx": 60
+          },
+          {
+            "time": 23,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 23.125,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 24.5,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 24.625,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 24.75,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 24.875,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"✓ Spec criada em .sentry\\specs\\cadastro-de-cliente\" (8 words) is on screen 2.00 s (±0.06 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "✓ Spec criada em .sentry\\specs\\cadastro-de-cliente",
+        "selector": "#flow > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 253.39,
+          "width": 904.6300000000001,
+          "height": 34
+        },
+        "time": 23,
+        "words": 8,
+        "seconds": 2,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 22.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23,
+            "opacity": 0.94,
+            "heightPx": 34
+          },
+          {
+            "time": 23.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 23.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 23.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"✓ Gerando o template de casos — CASES.md\" (7 words) is on screen 1.38 s (±0.06 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "✓ Gerando o template de casos — CASES.md",
+        "selector": "#flow > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 336.17,
+          "width": 724.59,
+          "height": 34
+        },
+        "time": 23.625,
+        "words": 7,
+        "seconds": 1.375,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 23.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.625,
+            "opacity": 0.94,
+            "heightPx": 34
+          },
+          {
+            "time": 23.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 23.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 24.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"✓ .sentry\\specs\\cadastro-de-cliente\\CASES.md: 2 caso(s), ...\" (13 words) is on screen 2.38 s (±0.06 s), under its 3.30 s floor: hold it about 0.5 s + 0.3 s a word (4.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "✓ .sentry\\specs\\cadastro-de-cliente\\CASES.md: 2 caso(s), 1 campo(s)",
+        "selector": "#flow > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 253.39,
+          "width": 1210.67,
+          "height": 34
+        },
+        "time": 26.625,
+        "words": 13,
+        "seconds": 2.375,
+        "floorSeconds": 3.3,
+        "measured": [
+          {
+            "time": 26.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 26.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 26.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 26.625,
+            "opacity": 0.94,
+            "heightPx": 34
+          },
+          {
+            "time": 26.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 26.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 27,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 29,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 29.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 29.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"⚠ classe ausente: email/sem-dominio (tipo email)\" (7 words) is on screen 1.75 s (±0.06 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "⚠ classe ausente: email/sem-dominio (tipo email)",
+        "selector": "#flow > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 336.17,
+          "width": 908,
+          "height": 34
+        },
+        "time": 27.25,
+        "words": 7,
+        "seconds": 1.75,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 26.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 27.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 27.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 27.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 29,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 29.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 29.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"⚠ classe ausente: email/espacos (tipo email)\" (6 words) is on screen 1.50 s (±0.06 s), under its 1.72 s floor: hold it about 0.5 s + 0.3 s a word (2.30 s here) before it leaves or changes; see references/motion.md.",
+        "text": "⚠ classe ausente: email/espacos (tipo email)",
+        "selector": "#flow > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 377.56,
+          "width": 835.98,
+          "height": 34
+        },
+        "time": 27.5,
+        "words": 6,
+        "seconds": 1.5,
+        "floorSeconds": 1.725,
+        "measured": [
+          {
+            "time": 27.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 27.5,
+            "opacity": 0.94,
+            "heightPx": 34
+          },
+          {
+            "time": 27.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 27.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 27.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 28.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 29,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 29.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 29.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"- [crítica] Cenário sem teste associado: espaços nas pont...\" (10 words) is on screen 2.25 s (±0.06 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "- [crítica] Cenário sem teste associado: espaços nas pontas são removidos",
+        "selector": "#flow > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 294.78,
+          "width": 1350.23,
+          "height": 34
+        },
+        "time": 31.25,
+        "words": 10,
+        "seconds": 2.25,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 30.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 31.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 31.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 31.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 33,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 33.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 33.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 33.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 33.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.75,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Próximo passo: `sentry report` (relatório completo) ou `s...\" (13 words) is on screen 2.00 s (±0.06 s), under its 3.30 s floor: hold it about 0.5 s + 0.3 s a word (4.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Próximo passo: `sentry report` (relatório completo) ou `sentry context` (as lacunas em JSON).",
+        "selector": "#flow > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 336.17,
+          "width": 1368.25,
+          "height": 75.38999999999999
+        },
+        "time": 31.5,
+        "words": 13,
+        "seconds": 2,
+        "floorSeconds": 3.3,
+        "measured": [
+          {
+            "time": 31.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.5,
+            "opacity": 0.97,
+            "heightPx": 75
+          },
+          {
+            "time": 31.625,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 31.75,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 31.875,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 33,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 33.125,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 33.25,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 33.375,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 33.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.75,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Análise 93330e83-c48d-4604-b47a-6994d29b797c: ✓ Aprovado\" (7 words) is on screen 1.25 s (±0.06 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Análise 93330e83-c48d-4604-b47a-6994d29b797c: ✓ Aprovado",
+        "selector": "#flow > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 253.39,
+          "width": 1012.6399999999999,
+          "height": 34
+        },
+        "time": 35.375,
+        "words": 7,
+        "seconds": 1.25,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 35,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 35.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 35.25,
+            "opacity": 0.48,
+            "heightPx": 34
+          },
+          {
+            "time": 35.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 35.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 35.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 35.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 36.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 36.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 36.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 36.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 36.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 36.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 36.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"- [crítica] Há testes falhando na execução (já falhava an...\" (20 words) is on screen 2.88 s (±0.06 s), under its 4.88 s floor: hold it about 0.5 s + 0.3 s a word (6.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "- [crítica] Há testes falhando na execução (já falhava antes desta mudança: 1; quebrados por esta mudança: 4; não verificados: 0).",
+        "selector": "#flow > div:nth-of-type(5) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 294.78,
+          "width": 1458.27,
+          "height": 75.38999999999999
+        },
+        "time": 38.75,
+        "words": 20,
+        "seconds": 2.875,
+        "floorSeconds": 4.875,
+        "measured": [
+          {
+            "time": 38.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 38.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 38.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 38.75,
+            "opacity": 0.85,
+            "heightPx": 75
+          },
+          {
+            "time": 38.875,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 39,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 39.125,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 41.125,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 41.25,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 41.375,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 41.5,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 41.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"falhou: tests/test_cadastro.py::test_sem_arroba\" (8 words) is on screen 2.13 s (±0.06 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "falhou: tests/test_cadastro.py::test_sem_arroba",
+        "selector": "#flow > div:nth-of-type(5) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(6)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 460.34,
+          "width": 918.1599999999999,
+          "height": 34
+        },
+        "time": 39.5,
+        "words": 8,
+        "seconds": 2.125,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 39.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.5,
+            "opacity": 0.75,
+            "heightPx": 34
+          },
+          {
+            "time": 39.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 39.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 39.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"falhou: tests/test_cadastro.py::test_sem_dominio\" (8 words) is on screen 1.75 s (±0.06 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "falhou: tests/test_cadastro.py::test_sem_dominio",
+        "selector": "#flow > div:nth-of-type(5) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(7)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 501.73,
+          "width": 936.1599999999999,
+          "height": 34
+        },
+        "time": 39.875,
+        "words": 8,
+        "seconds": 1.75,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 39.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.75,
+            "opacity": 0.48,
+            "heightPx": 34
+          },
+          {
+            "time": 39.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 40,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 40.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 40.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"falhou: tests/test_cadastro.py::test_espacos\" (7 words) is on screen 1.63 s (±0.06 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "falhou: tests/test_cadastro.py::test_espacos",
+        "selector": "#flow > div:nth-of-type(5) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(8)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 543.13,
+          "width": 864.1599999999999,
+          "height": 34
+        },
+        "time": 40,
+        "words": 7,
+        "seconds": 1.625,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 39.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40,
+            "opacity": 0.56,
+            "heightPx": 34
+          },
+          {
+            "time": 40.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 40.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 40.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 41.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Liga o Sentry ao commit: reprovado, o commit não sai.\" (10 words) is on screen 2.25 s (±0.06 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Liga o Sentry ao commit: reprovado, o commit não sai.",
+        "selector": "#flow > div:nth-of-type(6) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 316.78,
+          "y": 800,
+          "width": 1286.44,
+          "height": 60
+        },
+        "time": 42.625,
+        "words": 10,
+        "seconds": 2.25,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 42.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 42.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 42.5,
+            "opacity": 0.23,
+            "heightPx": 60
+          },
+          {
+            "time": 42.625,
+            "opacity": 0.77,
+            "heightPx": 60
+          },
+          {
+            "time": 42.75,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 42.875,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 43,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 44.375,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 44.5,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 44.625,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 44.75,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 44.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 45,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 45.125,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"✓ hook de commit instalado em C:\\demo-cadastro\\.git\\hooks...\" (12 words) is on screen 2.00 s (±0.06 s), under its 3.07 s floor: hold it about 0.5 s + 0.3 s a word (4.10 s here) before it leaves or changes; see references/motion.md.",
+        "text": "✓ hook de commit instalado em C:\\demo-cadastro\\.git\\hooks\\pre-commit.",
+        "selector": "#flow > div:nth-of-type(6) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 217,
+          "y": 253.39,
+          "width": 1246.67,
+          "height": 34
+        },
+        "time": 42.875,
+        "words": 12,
+        "seconds": 2,
+        "floorSeconds": 3.075,
+        "measured": [
+          {
+            "time": 42.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 42.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 42.75,
+            "opacity": 0.21,
+            "heightPx": 34
+          },
+          {
+            "time": 42.875,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 43,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 43.125,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 43.25,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 44.375,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 44.5,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 44.625,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 44.75,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 44.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 45,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 45.125,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 26 text elements stay under it for 0.5 s or more, the smallest \"../demo-cadastro/\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "../demo-cadastro/",
+        "selector": "#cards > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 223,
+          "y": 221.37,
+          "width": 183.64,
+          "height": 20
+        },
+        "time": 45.25,
+        "times": [
+          8.375,
+          21.625,
+          25.125,
+          29.125,
+          33.5,
+          36.75,
+          41.75,
+          45.25,
+          45.25,
+          45.25,
+          45.25,
+          47,
+          47,
+          47,
+          47,
+          47,
+          48.75,
+          48.75,
+          48.75,
+          48.75,
+          48.75,
+          50.375,
+          50.375,
+          50.375,
+          50.375,
+          50.375
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 7.5,
+        "elements": [
+          {
+            "selector": "#cards > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 18,
+            "time": 45.25,
+            "seconds": 7.5
+          },
+          {
+            "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 18,
+            "time": 47,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#cards > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 18,
+            "time": 48.75,
+            "seconds": 4
+          },
+          {
+            "selector": "#cards > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 18,
+            "time": 50.375,
+            "seconds": 2.375
+          },
+          {
+            "selector": "#cards > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "$",
+            "fontPx": 21,
+            "time": 45.25,
+            "seconds": 7.5
+          },
+          {
+            "selector": "#cards > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "sentry run --spec cadastro-de-cliente --run-tests",
+            "fontPx": 21,
+            "time": 45.25,
+            "seconds": 7.5
+          },
+          {
+            "selector": "#cards > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Análise 93330e83-c48d-4604-b47a-6994d29b797c: ✓ Aprovado",
+            "fontPx": 21,
+            "time": 45.25,
+            "seconds": 7.5
+          },
+          {
+            "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "$",
+            "fontPx": 21,
+            "time": 47,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "sentry check cadastro-de-cliente",
+            "fontPx": 21,
+            "time": 47,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "✓ .sentry\\specs\\cadastro-de-cliente\\CASES.md: 2 caso(s), 1 campo(s)",
+            "fontPx": 21,
+            "time": 47,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": "⚠ classe ausente: email/sem-arroba (tipo email)",
+            "fontPx": 21,
+            "time": 47,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#cards > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "$",
+            "fontPx": 21,
+            "time": 48.75,
+            "seconds": 4
+          },
+          {
+            "selector": "#cards > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "sentry run --spec cadastro-de-cliente --run-tests",
+            "fontPx": 21,
+            "time": 48.75,
+            "seconds": 4
+          },
+          {
+            "selector": "#cards > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "- [crítica] Cenário sem teste associado: espaços nas pontas são removidos",
+            "fontPx": 21,
+            "time": 48.75,
+            "seconds": 4
+          },
+          {
+            "selector": "#cards > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": "Próximo passo: `sentry report` (relatório completo) ou `sentry context` (as lacunas em JSON).",
+            "fontPx": 21,
+            "time": 48.75,
+            "seconds": 4
+          },
+          {
+            "selector": "#cards > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "$",
+            "fontPx": 21,
+            "time": 50.375,
+            "seconds": 2.375
+          },
+          {
+            "selector": "#cards > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "sentry run --spec cadastro-de-cliente --run-tests",
+            "fontPx": 21,
+            "time": 50.375,
+            "seconds": 2.375
+          },
+          {
+            "selector": "#cards > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Análise 6a2da41e-45af-41a7-927b-671ee7f6eb24: ✗ Reprovado",
+            "fontPx": 21,
+            "time": 50.375,
+            "seconds": 2.375
+          },
+          {
+            "selector": "#cards > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": "falhou: tests/test_cadastro.py::test_vazio",
+            "fontPx": 21,
+            "time": 50.375,
+            "seconds": 2.375
+          },
+          {
+            "selector": "#pwin > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 22,
+            "time": 8.375,
+            "seconds": 13.375
+          },
+          {
+            "selector": "#flow > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 22,
+            "time": 21.625,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#flow > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 22,
+            "time": 25.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#flow > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 22,
+            "time": 29.125,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#flow > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 22,
+            "time": 33.5,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#flow > div:nth-of-type(5) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 22,
+            "time": 36.75,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#flow > div:nth-of-type(6) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(4)",
+            "text": "../demo-cadastro/",
+            "fontPx": 22,
+            "time": 41.75,
+            "seconds": 3.125
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 468
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

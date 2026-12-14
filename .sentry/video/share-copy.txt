@@ -1,2 +1,2 @@
-﻿Sentry checks what your agent says it tested.
+﻿Seu agente jura que testou. O Sentry confere: roda os testes, mede o que a mudança cobriu e dá um veredito que você pode auditar.
 pip install sentry-test
