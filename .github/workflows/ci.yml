@@ -44,10 +44,16 @@ jobs:
         run: python -m pytest -q
 
   autoanalise:
-    # O Sentry se analisa. Roda depois da suite, so no Linux: o objetivo aqui
-    # nao e' portabilidade, e' o veredito sobre a propria mudanca.
+    # O Sentry se analisa. Roda depois da suite, num sistema so: o objetivo aqui
+    # nao e' portabilidade, e' o veredito sobre a propria mudanca. No Windows, com
+    # ffmpeg, nenhum teste e' pulado, e caso com teste pulado reprova.
     needs: testes
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
 
     steps:
       - uses: actions/checkout@v4
@@ -92,6 +98,10 @@ jobs:
           python -m pip install -e .
           python -m pip install pytest pytest-xdist coverage playwright pypdf pyyaml
           python -m playwright install --with-deps chromium
+
+      - name: Instalar o ffmpeg
+        if: steps.diff.outputs.has_python == 'true'
+        run: choco install ffmpeg -y --no-progress
 
       - uses: actions/setup-node@v4
         if: steps.diff.outputs.has_python == 'true'

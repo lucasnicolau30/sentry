@@ -19,3 +19,15 @@ A CI falhou porque não instala o PyYAML, usado nos testes dos modelos de CI. Os
 - **Quando:** as linhas de `pip install` das ferramentas de teste são lidas
 - **Então:** as duas trazem `pyyaml`
 - **Entrada:** `dependencia = verdadeiro`
+
+## Caso: a autoanalise roda onde nenhum teste e pulado
+
+- **Requisito:** caso com teste pulado reprova, entao a autoanalise precisa do Windows e do ffmpeg
+- **Camada:** backend
+- **Tipo:** contrato
+- **Prioridade:** alta
+- **Classe:** dependencia/valido
+- **Dado:** o job `autoanalise` do `ci.yml`
+- **Quando:** o job é lido
+- **Então:** roda em `windows-latest` e instala o `ffmpeg`
+- **Entrada:** `dependencia = verdadeiro`
