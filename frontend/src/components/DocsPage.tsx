@@ -3406,12 +3406,6 @@ const deterministicRulesByLang = {
       ),
     },
     {
-      rule: "changed-code-uncovered",
-      severity: "alta",
-      tone: "text-[#fb923c]",
-      when: "cobertura do código alterado é zero",
-    },
-    {
       rule: "scenario-without-test",
       severity: "crítica",
       tone: "text-[#f87171]",
@@ -3428,6 +3422,12 @@ const deterministicRulesByLang = {
       severity: "crítica",
       tone: "text-[#f87171]",
       when: "o teste de um caso novo ou alterado já passava com o código de antes da mudança (a base). O Sentry roda o teste contra a base; só falha de regra vale como prova, e falha de ambiente fica \"não verificado\"",
+    },
+    {
+      rule: "changed-code-uncovered",
+      severity: "alta",
+      tone: "text-[#fb923c]",
+      when: "cobertura do código alterado é zero",
     },
     {
       rule: "error-path-without-test",
@@ -3490,12 +3490,6 @@ const deterministicRulesByLang = {
       ),
     },
     {
-      rule: "changed-code-uncovered",
-      severity: "high",
-      tone: "text-[#fb923c]",
-      when: "coverage of the changed code is zero",
-    },
-    {
       rule: "scenario-without-test",
       severity: "critical",
       tone: "text-[#f87171]",
@@ -3512,6 +3506,12 @@ const deterministicRulesByLang = {
       severity: "critical",
       tone: "text-[#f87171]",
       when: "the test of a new or changed case already passed with the code from before the change (the base). Sentry runs the test against the base; only a rule failure counts as proof, and an environment failure stays \"não verificado\"",
+    },
+    {
+      rule: "changed-code-uncovered",
+      severity: "high",
+      tone: "text-[#fb923c]",
+      when: "coverage of the changed code is zero",
     },
     {
       rule: "error-path-without-test",
