@@ -77,7 +77,7 @@ def test_todo_tipo_de_campo_do_catalogo_aparece_no_documento(doc: str):
     assert not faltando, f"{doc} não menciona os tipos: {', '.join(faltando)}"
 
 
-_CAMADA_NO_EXEMPLO = re.compile(r'"camada",\s*"layer"\)\}\*\*:\s*([A-Za-zçãéí]+)')
+_CAMADA_NO_EXEMPLO = re.compile(r'\*\*camada\*\*:\s*([A-Za-zçãéí]+)')
 
 
 # cenario: o valor de camada no exemplo do DocsPage.tsx e uma camada valida

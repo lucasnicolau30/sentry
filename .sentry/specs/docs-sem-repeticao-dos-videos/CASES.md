@@ -52,8 +52,9 @@ Decisões do Lucas: a aba "Vídeos" é a fonte; os READMEs, o `AGENT-SENTRY.md` 
 - **Camada:** frontend
 - **Tipo:** contrato
 - **Prioridade:** baixa
+- **Comportamento:** preservado
 - **Classe:** texto_da_aba/valido
-- **Dado:** o card "Gere os vídeos" de "O que você pode fazer"
+- **Dado:** o card "Gere o vídeo promocional" de "O que você pode fazer"
 - **Quando:** o texto é lido em português e em inglês
 - **Então:** mantém a ressalva de tokens e termina remetendo à aba "Vídeos"
 - **Entrada:** `texto_da_aba = card dos vídeos, pt e en`

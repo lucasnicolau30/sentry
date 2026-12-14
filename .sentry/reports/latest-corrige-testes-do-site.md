@@ -1,0 +1,1447 @@
+# Sentry Report
+
+- Run: 20145b41-cfda-47ed-b34f-37282335fa77
+- Projeto: sentry
+- Commit analisado: 357b72ecaabba94407dc1da19d23b50bbd5fdc53
+- Branch: corrige-testes-do-site
+- Analisado em: 14/12/2026 17:34:36 (UTC-4)
+- Veredito: **aprovado** — nenhum achado relevante — pode seguir.
+
+## Achados
+
+- Nenhum achado registrado.
+
+## Contexto
+
+- Arquivos alterados: 4
+- Testes impactados: 0
+- Testes não relacionados: 113
+- Cenários sem teste: 0
+- Cobertura global (todo o projeto): 98,71%
+- Cobertura alterada (só o código desta mudança): 100,00%
+- Casos: 1068 (coberto=1068)
+- Testes: 1432 passados, 0 falhos, 0 ignorados, 0 nao executados
+- Duracao: 230.91 s
+- Testes e2e: 68 passados, 0 falhos, 0 ignorados, 0 nao executados
+- Duracao e2e: 114.05 s
+
+## Dimensões de cobertura
+
+| Dimensão | Status | Evidência | Justificativa |
+| --- | --- | --- | --- |
+| requisitos e regras de negócio | coberta | 1068/1068 cenários da spec com teste associado | todos os itens têm evidência de cobertura |
+| APIs, persistência, transações e integrações | coberta | 517/517 casos de contrato ou integração cobertos | todos os itens têm evidência de cobertura |
+| exceções, resiliência e recuperação | não aplicável | nenhum caminho de erro nas linhas alteradas | nada desta dimensão foi declarado ou alterado nesta análise |
+| segurança e autorização | não aplicável | nenhum campo do tipo `rota` declarado | nada desta dimensão foi declarado ou alterado nesta análise |
+| interface e fluxo de usuário | coberta | 80/80 casos de interface cobertos: 58 com evidência de navegador (e2e) e 22 por teste de componente, sem navegador | todos os itens têm evidência de cobertura |
+
+## Limitações
+
+> O Sentry não conseguiu verificar isto — não é aprovação nem reprovação, é ausência de evidência.
+
+- tipos de campo fora do catálogo, sem cobrança de classes: ambiente, arquivo, aviso, bloco, booleano, chave, contagem, cor, cores, cursor, documento, duração, enum, ferramenta, flag, fonte, formato, identidade, idioma, item, layout, legenda, leitura, limite, lista, logo, modulo, nome, origem, prompt, render, requisito, resolução, roteiro, termo, tipo, token, trecho, url, variavel
+
+## Evidência
+
+### Arquivos alterados
+
+- Comparado com: árvore de trabalho contra `HEAD`
+
+- tests/test_docs_agente_configuravel.py
+- tests/test_docs_bem_vindo_videos.py
+- tests/test_docs_consistency.py
+- tests/test_docs_sem_repeticao_dos_videos.py
+
+### Execução de testes
+
+- Comando: `C:\Users\lucas.ferreira\AppData\Local\Programs\Python\Python312\python.exe -m coverage run -m pytest -n 8`
+- Saida resumida:
+```
+.............................................. [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+................................................................         [100%]
+- generated xml file: C:\Users\LUCAS~1.FER\AppData\Local\Temp\tmp0mo771y0\junit.xml -
+====================== 1432 passed in 229.19s (0:03:49) =======================
+
+```
+
+## Matriz de casos
+
+- Total: 1068
+- Por status: coberto=1068
+
+### Backend
+
+- `coberto` **sem terminal o spinner escreve um lembrete com o tempo e o ultimo arquivo** (TC-02) — uma linha nova traz o tempo decorrido e o último arquivo (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **com terminal a animacao mostra o ultimo arquivo** (TC-03) — a linha da animação traz o último arquivo (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **sem lembrete o spinner continua com uma linha so** (TC-04) — só a linha inicial foi escrita (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **o ultimo arquivo do brag aparece como caminho relativo** (TC-05) — o caminho relativo do mais recente (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **o Sentry espera o brag soltar a pasta antes de desistir** (TC-06) — ele espera dez segundos ou mais entre as tentativas antes de desistir (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **o gasto de tokens aparece com o agente padrao** (TC-07) — uma linha diz os tokens de entrada e de saída e o custo (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **agente declarado nao mostra gasto** (TC-08) — a resposta continua sendo texto e nenhuma linha de gasto aparece (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **resposta que nao e json nao derruba** (TC-09) — a resposta é lida como texto e nenhuma linha de gasto aparece (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **o comando mostra o gasto depois do video** (TC-10) — o gasto aparece depois da linha do vídeo gerado (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **o comando padrao pede a resposta em json** (TC-11) — o comando inclui `--output-format json` (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **o Sentry encerra os processos do hyperframes que o brag deixou abertos** (TC-12) — ele os encerra e diz quantos encerrou (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **so encerra o que nasceu depois de o agente comecar** (TC-13) — a busca vale só para processos criados depois do início (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **no Windows o processo do hyperframes e encerrado de verdade** (TC-14) — o processo deixa de existir (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **o Sentry descarta o que o agente deixou so para trabalhar** (TC-15) — só a composição, o plano, o briefing, os textos de divulgação e a imagem ficam em .sentry/video e o resto é descartado, com aviso (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **o que o projeto ja guardava continua sendo guardado** (TC-16) — os dois vão para .sentry/video (alta, integração) — tests\test_agente_progresso_gasto.py
+- `coberto` **init atualiza o arquivo que o sentry gravou e ninguem mexeu** (TC-21) — o guia passa a ter o conteúdo atual (alta, unitário) — tests\test_analise_sem_init.py
+- `coberto` **init preserva arquivo diferente sem registro** (TC-22) — o guia não muda; apagado o arquivo, o `init` grava a versão atual (alta, unitário) — tests\test_analise_sem_init.py
+- `coberto` **analise avisa que o guia esta diferente sem alterar** (TC-23) — a saída de erro cita o arquivo e o `sentry init`, o arquivo não muda e o JSON da saída continua limpo (média, unitário) — tests\test_analise_sem_init.py
+- `coberto` **pasta de skill invalida nao derruba a analise** (TC-25) — a análise vai até o veredito, sem aviso sobre os arquivos de agente; quem recusa a pasta é o `init` (média, unitário) — tests\test_analise_sem_init.py
+- `coberto` **o aviso do init manda guardar o texto antes de apagar** (TC-26) — o aviso vem em três linhas: o que foi mantido, o motivo, e como atualizar, mandando guardar o que quiser manter antes de apagar; o checklist não diz que gravou o arquivo mantido (alta, unitário) — tests\test_analise_sem_init.py
+- `coberto` **o registro explica para que serve** (TC-27) — a primeira chave do `generated.json` é `_sobre`, que diz que o arquivo é do Sentry, não precisa de edição e convém versionar (média, unitário) — tests\test_analise_sem_init.py
+- `coberto` **a documentacao do site conta a regra do init** (TC-28) — os dois idiomas dizem que o `init` mantém a skill e o guia editados, como atualizar e que as análises não rodam o `init` (média, unitário) — tests\test_analise_sem_init.py
+- `coberto` **checagem do app aceita https com certificado autoassinado** (TC-29) — a conferência não verifica o certificado e o app conta como no ar (alta, unitário) — tests\test_app_local_certificado.py
+- `coberto` **todo contexto do playwright ignora erro de certificado** (TC-30) — todos pedem para ignorar erro de certificado (alta, unitário) — tests\test_app_local_certificado.py
+- `coberto` **aprovado sem linha a medir diz nada a medir** (TC-31) — o veredito é aprovado e o motivo diz nada a medir (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **o relatorio e o terminal mostram nada a medir** (TC-32) — a linha do veredito e uma linha do terminal trazem o motivo (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **aprovado normal nao traz motivo** (TC-33) — o veredito aprovado não traz a linha de motivo (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **captura usa o script do pacote num projeto comum** (TC-34) — o script do pacote é executado de dentro do node_modules do projeto (alta, unitário) — tests\test_archive_captura_no_pacote.py
+- `coberto` **sem o playwright do node o erro diz o que instalar** (TC-35) — o erro traz os dois comandos de instalação, sem chamar o Node (alta, unitário) — tests\test_archive_captura_no_pacote.py
+- `coberto` **o script de captura vai dentro do pacote** (TC-36) — o script está dentro do pacote e declarado como dado dele (alta, unitário) — tests\test_archive_captura_no_pacote.py
+- `coberto` **primeira versao de um modulo declara a composicao** (TC-37) — as specs informadas são devolvidas e gravadas em `[modules]` (crítica, unitário) — tests\test_archive.py
+- `coberto` **versao seguinte le a composicao congelada** (TC-38) — a lista gravada no `sentry.toml` é devolvida (crítica, unitário) — tests\test_archive.py
+- `coberto` **composicao ja declarada recusa nova lista de specs** (TC-39) — o comando recusa, dizendo que a composição está congelada e que a (alta, unitário) — tests\test_archive.py
+- `coberto` **modulo novo so nasce na versao inicial** (TC-40) — o comando recusa, dizendo qual é a primeira versão esperada (alta, unitário) — tests\test_archive.py
+- `coberto` **modulo novo sem specs declaradas e recusado** (TC-41) — o comando recusa, pedindo a declaração das specs (alta, unitário) — tests\test_archive.py
+- `coberto` **modulo aponta para spec inexistente e recusado** (TC-52) — o erro nomeia a spec que faltou (alta, unitário) — tests\test_archive.py
+- `coberto` **credenciais de login nunca sao gravadas no toml** (TC-62) — nem o `sentry.toml` nem o README gerado contêm o valor das (crítica, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **modulo declarado por lista de specs continua como antes** (TC-63) — o comportamento é exatamente o do arquivamento por specs já (crítica, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **captura que nao consegue executar o node vira erro claro** (TC-65) — o erro diz que não foi possível executar a captura de rotas e nada fica pela metade na pasta (o `_captura.json` temporário some) (alta, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **captura que sai com codigo diferente de zero vira erro claro** (TC-66) — o erro diz que a captura falhou e repete a mensagem do script (alta, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **captura que devolve saida que nao e json vira erro claro** (TC-67) — o erro diz que a captura não devolveu JSON válido e mostra o começo da saída (alta, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **captura que devolve manifesto com erro vira erro claro** (TC-68) — o erro diz que a captura falhou com o motivo do manifesto (alta, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **modulo com rotas vazia e recusado** (TC-69) — o erro pede ao menos uma rota em `[modules.<nome>]` e nenhuma pasta é criada (alta, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **archive por rotas sai com infra quando a analise das specs falha** (TC-70) — o comando mostra o erro, sai com o código de infraestrutura e não fotografa nada (alta, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **archive por rotas sai com infra quando a captura falha** (TC-71) — o comando mostra o erro e sai com o código de infraestrutura, sem declarar sucesso (alta, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **a arvore lista tudo o que o sentry cria em .sentry** (TC-82) — ela traz specs, reports, slides, prompts, storage, manual, generated.json, training, video, brand, sentry.db, runs e test-plans (média, contrato) — tests\test_docs_arvore_sentry.py
+- `coberto` **cada item da arvore diz se vai para o git ou fica so na maquina** (TC-83) — todo item tem a marca, própria ou herdada da pasta, nos dois idiomas (média, contrato) — tests\test_docs_arvore_sentry.py
+- `coberto` **o que o init ignora aparece como so na maquina** (TC-84) — cada uma aparece marcada como só na máquina (média, contrato) — tests\test_docs_arvore_sentry.py
+- `coberto` **o que o init nao ignora aparece como vai para o git** (TC-85) — nenhum deles está ignorado (média, contrato) — tests\test_docs_arvore_sentry.py
+- `coberto` **branch trabalhada é gravada na análise** (TC-92) — a mudança traz `branch = feat/minha-task` (alta, unitário) — tests\test_git_context.py
+- `coberto` **HEAD destacado grava (detached)** (TC-93) — a mudança traz `branch = (detached)`, nunca a palavra `HEAD` (alta, unitário) — tests\test_git_context.py
+- `coberto` **relatório mostra a branch analisada** (TC-94) — o cabeçalho tem a linha `- Branch: feat/minha-task` (alta, unitário) — tests\test_reporting.py
+- `coberto` **relatório sem branch declara indisponível** (TC-95) — o cabeçalho tem a linha `- Branch: indisponível` (média, unitário) — tests\test_reporting.py
+- `coberto` **brand.md ausente não é erro nem muda o check** (TC-96) — o carregamento devolve vazio, não há nenhum erro de brand e o `check` termina como terminava antes desta mudança (crítica, unitário) — tests\test_brand.py
+- `coberto` **brand.md valido tem os tokens lidos e a prosa preservada** (TC-97) — cada token é devolvido com o valor escrito, sem as aspas, e o corpo em prosa é devolvido intacto (alta, unitário) — tests\test_brand.py
+- `coberto` **brand.md sem front matter e so prosa nao tem tokens nem erro** (TC-98) — nenhum token é devolvido e nenhum erro é produzido (média, unitário) — tests\test_brand.py
+- `coberto` **linha do front matter sem dois pontos e erro com o numero da linha** (TC-99) — há um erro que cita `.sentry/brand.md`, a linha do problema e que faltam os dois pontos (alta, unitário) — tests\test_brand.py
+- `coberto` **front matter aberto e nunca fechado e erro** (TC-100) — há um erro dizendo que o front matter não foi fechado, e nenhum token é devolvido (média, unitário) — tests\test_brand.py
+- `coberto` **cor em hex de 3 ou 6 digitos e aceita em qualquer caixa** (TC-101) — nenhum erro é produzido (alta, unitário) — tests\test_brand.py
+- `coberto` **cor que nao e hex e erro com o token e o valor** (TC-102) — há um erro por token, cada um citando a chave, o valor recebido e o formato aceito (`#RGB` ou `#RRGGBB`) (crítica, unitário) — tests\test_brand.py
+- `coberto` **cor vazia entre aspas e erro e cor sem valor e ignorada** (TC-103) — `cor_texto` não gera erro, e `cor_info` gera um erro dizendo que o valor está vazio (alta, unitário) — tests\test_brand.py
+- `coberto` **fonte preenchida e aceita e fonte vazia entre aspas e erro** (TC-104) — `fonte_titulo` não gera erro e `fonte_corpo` gera um erro de valor vazio (alta, unitário) — tests\test_brand.py
+- `coberto` **fonte ausente nao e erro** (TC-105) — nenhum erro é produzido (média, unitário) — tests\test_brand.py
+- `coberto` **chave desconhecida e erro listando as chaves aceitas** (TC-106) — há um erro que cita `cor_destaque` e lista as chaves aceitas (alta, unitário) — tests\test_brand.py
+- `coberto` **todas as chaves declaradas sao aceitas** (TC-107) — nenhum erro é produzido e os 13 tokens são devolvidos (média, unitário) — tests\test_brand.py
+- `coberto` **idioma pt ou en e aceito e outro valor e erro** (TC-108) — `pt` e `en` não geram erro e `es` gera um erro que lista `pt` e `en` (média, unitário) — tests\test_brand.py
+- `coberto` **limite de palavras ausente ou sem valor e aceito** (TC-109) — nenhum erro é produzido nos dois (média, unitário) — tests\test_brand.py
+- `coberto` **limite de palavras que nao e numero e erro** (TC-110) — há um erro dizendo que o limite deve ser um inteiro maior ou igual a 1 (média, unitário) — tests\test_brand.py
+- `coberto` **limite de palavras negativo e erro** (TC-111) — há um erro dizendo que o limite deve ser um inteiro maior ou igual a 1 (média, unitário) — tests\test_brand.py
+- `coberto` **limite de palavras zero e erro** (TC-112) — há o mesmo erro de inteiro maior ou igual a 1 (média, unitário) — tests\test_brand.py
+- `coberto` **limite de palavras 20 e aceito** (TC-113) — nenhum erro é produzido e o token é devolvido como o inteiro 20 (média, unitário) — tests\test_brand.py
+- `coberto` **os cinco tokens obrigatorios dos slides faltam quando o brand esta vazio** (TC-114) — a consulta devolve `cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo` e `fonte_corpo` como ausentes, e `sentry check` continua sem erro de brand (alta, unitário) — tests\test_brand.py
+- `coberto` **o cache lê a cópia guardada mesmo com o arquivo declarado apagado** (TC-126) — a análise volta do cache, sem erro de cobertura e com a mesma cobertura alterada da execução original (crítica, integração) — tests\test_cache_cobertura_declarada.py
+- `coberto` **o cache usa a cobertura da execução e não a do arquivo declarado de agora** (TC-127) — a cobertura global é a da execução original (alta, integração) — tests\test_cache_cobertura_declarada.py
+- `coberto` **sem a cópia da cobertura o cache não acerta e a suíte roda de novo** (TC-128) — a suíte roda outra vez e a análise não sai do cache (crítica, integração) — tests\test_cache_cobertura_declarada.py
+- `coberto` **falha ao guardar a cópia não derruba a análise** (TC-129) — a primeira análise termina com a cobertura lida, e a segunda roda a suíte de novo em vez de usar o cache (média, integração) — tests\test_cache_cobertura_declarada.py
+- `coberto` **o status da execução vai para o payload guardado** (TC-131) — o payload traz o status (alta, unitário) — tests\test_cache.py
+- `coberto` **execução guardada antes de o status existir no payload** (TC-132) — com falhas o status é `falhou`, só com passados é `coberto`, e com erro de infraestrutura é `não executado` (alta, unitário) — tests\test_cache.py
+- `coberto` **nome puro continua resolvido pelo PATH** (TC-136) — o nome segue intocado, para o sistema operacional resolver no PATH (alta, unitário) — tests\test_execution_evidence.py
+- `coberto` **caminho declarado inexistente nomeia onde foi procurado** (TC-137) — o erro de infraestrutura mostra o caminho já resolvido contra a raiz, dizendo (média, unitário) — tests\test_execution_evidence.py
+- `coberto` **caso sem teste reprova a analise** (TC-139) — o veredito é reprovado e o achado cita o caso (crítica, integração) — tests\test_caso_sem_prova.py
+- `coberto` **teste de python pulado nao conta como coberto e reprova** (TC-140) — o caso aparece como não executado e o veredito é reprovado (crítica, integração) — tests\test_caso_sem_prova.py
+- `coberto` **teste de navegador pulado reprova** (TC-141) — o caso aparece como não executado e o veredito é reprovado (crítica, integração) — tests\test_caso_sem_prova.py
+- `coberto` **teste pulado de proposito nao bloqueia** (TC-142) — os casos desses testes aparecem como não executados e o veredito não é reprovado por isso (crítica, integração) — tests\test_caso_sem_prova.py
+- `coberto` **sem executar os testes nada e barrado por teste que nao rodou** (TC-143) — o caso sem teste ainda é apontado, mas teste que não rodou não bloqueia (alta, integração) — tests\test_caso_sem_prova.py
+- `coberto` **o relatorio diz qual caso ficou sem prova** (TC-144) — o relatório cita cada caso e o motivo (alta, integração) — tests\test_caso_sem_prova.py
+- `coberto` **o projeto pode afrouxar a regra pela politica de severidades** (TC-145) — o veredito segue a política declarada (média, integração) — tests\test_caso_sem_prova.py
+- `coberto` **o marcador com o nome do caso cobre mesmo sem acento e em maiusculas** (TC-146) — o caso fica coberto por esse arquivo (crítica, unitário) — tests\test_cobertura_so_com_marcador.py
+- `coberto` **nome contido no nome de outro caso nao cobre** (TC-147) — o primeiro fica coberto e o segundo fica sem teste (crítica, unitário) — tests\test_cobertura_so_com_marcador.py
+- `coberto` **nome de funcao parecido sem marcador nao cobre** (TC-148) — o caso fica sem teste (crítica, unitário) — tests\test_cobertura_so_com_marcador.py
+- `coberto` **caso com marcador exato lista so os arquivos marcados** (TC-149) — só o arquivo marcado é listado (crítica, unitário) — tests\test_cobertura_so_com_marcador.py
+- `coberto` **o relatorio aponta o teste parecido sem contar como coberto** (TC-150) — o achado de cenário sem teste cita o arquivo parecido e a linha que deve ser escrita (crítica, unitário) — tests\test_cobertura_so_com_marcador.py
+- `coberto` **marcador com o nome pela metade escrito na mudanca e orfao** (TC-151) — o marcador é apontado como sem caso correspondente (crítica, unitário) — tests\test_cobertura_so_com_marcador.py
+- `coberto` **secao vazia nao engole o caso seguinte** (TC-152) — o caso aparece na leitura e nenhum campo é inventado (alta, unitário) — tests\test_check_secao_vazia.py
+- `coberto` **prompt vazio nao engole os campos** (TC-153) — o prompt sai vazio, o campo e o caso continuam lidos (média, unitário) — tests\test_check_secao_vazia.py
+- `coberto` **classe ausente faz o check sair com codigo 1** (TC-154) — ele avisa a classe que falta e sai com código 1 (alta, integração) — tests\test_check_codigo_de_saida.py
+- `coberto` **matriz completa continua saindo com codigo 0** (TC-155) — ele sai com código 0 (alta, integração) — tests\test_check_codigo_de_saida.py
+- `coberto` **avisos do projeto vem sob um titulo que diz que nao sao da spec** (TC-156) — os avisos aparecem depois de uma linha que diz que são de outros arquivos e não da spec (alta, integração) — tests\test_check_codigo_de_saida.py
+- `coberto` **sem avisos do projeto nao aparece o titulo** (TC-157) — a linha de título dos avisos do projeto não aparece (alta, integração) — tests\test_check_codigo_de_saida.py
+- `coberto` **o modelo compara o pull request com a branch de destino** (TC-158) — num pull request o review usa `--base origin/` seguido da branch de destino, e num push usa o commit anterior (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **o modelo instala as dependências que o projeto tem** (TC-159) — o modelo traz o passo certo de cada arquivo (pip, npm ci, npm install, Maven, Gradle) e, para Node e Java, prepara o Node ou o Java antes (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **projeto sem arquivo de dependências mantém o aviso** (TC-160) — o modelo não traz passo de instalação e mantém o aviso para o usuário preencher (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **o pipeline do Azure compara o pull request com a branch de destino** (TC-167) — o pipeline lê a branch de destino do pull request, usa `--base origin/` seguido dela, e num build sem pull request usa o commit anterior; o checkout traz o histórico inteiro (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **o pipeline do Azure instala as dependências que o projeto tem** (TC-168) — o pipeline traz o passo certo de cada arquivo e, sem nenhum arquivo, mantém o aviso para preencher (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **serviço desconhecido é recusado** (TC-170) — o comando recusa, diz quais serviços existem e não cria arquivo nenhum (média, contrato) — tests\test_hook_de_commit.py
+- `coberto` **cor desabilitada fora de terminal interativo** (TC-171) — nenhum código ANSI aparece na saída (crítica, unitário) — tests\test_terminal_color.py
+- `coberto` **NO_COLOR desabilita mesmo em terminal interativo** (TC-172) — nenhum código ANSI aparece na saída (crítica, unitário) — tests\test_terminal_color.py
+- `coberto` **FORCE_COLOR habilita mesmo sem terminal interativo** (TC-173) — o código ANSI aparece na saída (alta, unitário) — tests\test_terminal_color.py
+- `coberto` **veredito aprovado sai verde** (TC-174) — o texto do veredito é envolvido pelo código de cor verde (alta, unitário) — tests\test_terminal_color.py
+- `coberto` **veredito aprovado com ressalvas sai amarelo** (TC-175) — o texto do veredito é envolvido pelo código de cor amarelo (alta, unitário) — tests\test_terminal_color.py
+- `coberto` **veredito reprovado sai vermelho** (TC-176) — o texto do veredito é envolvido pelo código de cor vermelho (alta, unitário) — tests\test_terminal_color.py
+- `coberto` **veredito inconclusivo sai cinza** (TC-177) — o texto do veredito é envolvido pelo código de cor cinza (média, unitário) — tests\test_terminal_color.py
+- `coberto` **achado critico ou alto sai vermelho** (TC-178) — o rótulo de severidade de cada um é envolvido pelo código de cor (alta, unitário) — tests\test_terminal_color.py
+- `coberto` **achado de media severidade sai amarelo** (TC-179) — o rótulo de severidade é envolvido pelo código de cor amarelo (média, unitário) — tests\test_terminal_color.py
+- `coberto` **veredito aprovado tem o simbolo de check** (TC-186) — a linha do veredito traz o símbolo `✓` (alta, unitário) — tests\test_terminal_ui.py
+- `coberto` **veredito reprovado tem o simbolo de x** (TC-187) — a linha do veredito traz o símbolo `✗` (alta, unitário) — tests\test_terminal_ui.py
+- `coberto` **veredito inconclusivo tem o simbolo de circulo vazio** (TC-188) — a linha do veredito traz o símbolo `○` (média, unitário) — tests\test_terminal_ui.py
+- `coberto` **achado critico ou alto tem o simbolo de x** (TC-189) — o rótulo de cada um traz o símbolo `✗` (alta, unitário) — tests\test_terminal_ui.py
+- `coberto` **spinner anima em stderr quando e tty** (TC-192) — o caractere vem do conjunto de frames braille, não de stdout (alta, unitário) — tests\test_terminal_ui.py
+- `coberto` **spinner nao anima fora de terminal interativo** (TC-193) — uma única linha estática é escrita, sem nenhum frame de animação (alta, unitário) — tests\test_terminal_ui.py
+- `coberto` **dashboard traz testes cobertura e achados por severidade** (TC-195) — o texto traz a contagem de testes, a cobertura global e a (alta, unitário) — tests\test_terminal_ui.py
+- `coberto` **tracinho do cabecalho de secao respeita a largura do terminal** (TC-201) — a linha inteira (símbolo, texto e tracinho) não passa de 40 (média, unitário) — tests\test_terminal_ui.py
+- `coberto` **wordmark sem cor fica so' com o texto puro** (TC-225) — a saída não tem nenhum código ANSI e ainda é a arte em blocos (média, unitário) — tests\test_terminal_ui.py
+- `coberto` **sentry -h colore o nome de cada comando e cada flag em verde** (TC-228) — cada nome de comando (`init`, `new`, `check`, `run`, `review`, (baixa, unitário) — tests\test_terminal_ui.py
+- `coberto` **comandos e USO tem a mesma indentacao** (TC-231) — as linhas de comando (`COMANDOS`) e o bloco `USO` começam com (baixa, unitário) — tests\test_terminal_ui.py
+- `coberto` **argumentos e uso de um subcomando tem a mesma indentacao** (TC-232) — a linha de `ARGUMENTOS` (`slug`) começa com a mesma (baixa, unitário) — tests\test_terminal_ui.py
+- `coberto` **sentry new sem arquivo novo mostra a linha maiuscula** (TC-240) — a linha diz "Nenhum arquivo novo", com N maiúsculo (baixa, unitário) — tests\test_cli.py
+- `coberto` **sem espacamento duplo antes do titulo Vocabulario** (TC-246) — existe só uma linha em branco entre o fim do `TEMPLATE` e o (baixa, unitário) — tests\test_cli.py
+- `coberto` **history nao colore delta zero ou indisponivel** (TC-250) — nenhum dos dois recebe cor de bom ou de ruim (baixa, unitário) — tests\test_history_cli.py
+- `coberto` **mensagem de erro sem tradutor reconhecida cai no texto original** (TC-270) — a mensagem original volta intocada, sem lançar exceção (baixa, unitário) — tests\test_terminal_color.py
+- `coberto` **linha executada com ramo nunca percorrido não conta como executada** (TC-276) — a linha 2 não consta entre as linhas executadas, e as linhas sem ramo perdido continuam executadas (alta, unitário) — tests\test_cobertura_ramo_nao_percorrido.py
+- `coberto` **ramo nunca avaliado, marcado com traço, também conta como não percorrido** (TC-277) — a linha desse ramo não consta entre as linhas executadas (média, unitário) — tests\test_cobertura_ramo_nao_percorrido.py
+- `coberto` **a cobertura alterada cai quando a linha alterada tem ramo não percorrido** (TC-278) — a cobertura alterada é 50%, e não 100% (alta, integração) — tests\test_cobertura_ramo_nao_percorrido.py
+- `coberto` **a cobertura global e a por arquivo continuam por linha** (TC-279) — a cobertura do arquivo e a global contam a linha 2 como executada (alta, unitário) — tests\test_cobertura_ramo_nao_percorrido.py
+- `coberto` **lcov sem ramos continua lido como antes** (TC-280) — as linhas executadas são as mesmas de antes (alta, unitário) — tests\test_cobertura_ramo_nao_percorrido.py
+- `coberto` **sem coverage declarado a mensagem explica o que falta declarar** (TC-281) — a mensagem diz que o sentry.toml não declara [coverage] e pede o path e o format (alta, unitário) — tests\test_cobertura_ausente_diz_o_que_fazer.py
+- `coberto` **com coverage declarado a mensagem cita o caminho que a suite nao gerou** (TC-282) — a mensagem cita o caminho e manda conferir se o comando de teste gera a cobertura nele (alta, unitário) — tests\test_cobertura_ausente_diz_o_que_fazer.py
+- `coberto` **com vitest a mensagem cita o pacote e as opcoes** (TC-283) — a mensagem cita @vitest/coverage-v8 e as opções --coverage e lcov (alta, unitário) — tests\test_cobertura_ausente_diz_o_que_fazer.py
+- `coberto` **com jest a mensagem cita as opcoes** (TC-284) — a mensagem cita --coverage e --coverageReporters=lcov (alta, unitário) — tests\test_cobertura_ausente_diz_o_que_fazer.py
+- `coberto` **com pytest a mensagem fala do coverage py** (TC-285) — a mensagem manda conferir se o coverage está instalado, sem pedir [coverage] (alta, unitário) — tests\test_cobertura_ausente_diz_o_que_fazer.py
+- `coberto` **outro comando nao recebe dica de ferramenta** (TC-286) — a mensagem não cita ferramenta nenhuma (alta, unitário) — tests\test_cobertura_ausente_diz_o_que_fazer.py
+- `coberto` **a mensagem continua comecando por arquivo de cobertura ausente** (TC-287) — o texto começa com `arquivo de cobertura ausente` (alta, unitário) — tests\test_cobertura_ausente_diz_o_que_fazer.py
+- `coberto` **outro erro de cobertura nao e alterado** (TC-288) — a mensagem fica como o adaptador a escreveu (alta, unitário) — tests\test_cobertura_ausente_diz_o_que_fazer.py
+- `coberto` **instante do cabecalho sai em formato brasileiro com fuso** (TC-289) — a linha "Analisado em:" traz o instante no formato brasileiro com (crítica, unitário) — tests\test_formato_brasileiro.py
+- `coberto` **microssegundos somem da exibicao e ficam no armazenamento** (TC-290) — os microssegundos não aparecem no texto exibido, mas continuam (alta, unitário) — tests\test_formato_brasileiro.py
+- `coberto` **nota de cache reaproveitado tambem sai formatada** (TC-291) — a nota de cache reaproveitado cita a execução anterior com o (alta, unitário) — tests\test_formato_brasileiro.py
+- `coberto` **instante ausente nao quebra a formatacao** (TC-293) — o resultado é "indisponível", e o relatório traz "Analisado em: (alta, unitário) — tests\test_formato_brasileiro.py
+- `coberto` **timestamp gravado fora do padrao nao quebra a formatacao** (TC-294) — o valor original é devolvido sem alteração e sem exceção (média, unitário) — tests\test_formato_brasileiro.py
+- `coberto` **identificador de run continua sem formatacao** (TC-295) — a linha "Run:" traz o UUID intocado (média, unitário) — tests\test_formato_brasileiro.py
+- `coberto` **fuso com minutos quebrados sai declarado por extenso** (TC-296) — o de minutos quebrados sai por extenso (`UTC+5:30`), e o de hora (média, unitário) — tests\test_formato_brasileiro.py
+- `coberto` **caminho de erro e detectado fora de Python** (TC-297) — a linha aparece em `uncovered` como caminho de erro do tipo (crítica, unitário) — tests\test_error_paths.py
+- `coberto` **deteccao sem AST e registrada como limitacao** (TC-298) — a linha aparece em `uncovered`, e uma limitação registra que a (alta, unitário) — tests\test_error_paths.py
+- `coberto` **palavra de erro em comentario ou string nao vira caminho de erro** (TC-299) — nenhuma linha entra em `uncovered` (alta, unitário) — tests\test_error_paths.py
+- `coberto` **linha excluida da medicao nao vira caminho de erro sem teste** (TC-300) — a linha não entra em `uncovered` nem em `covered`, e uma (alta, unitário) — tests\test_error_paths.py
+- `coberto` **exclusao nao vale para linha que o projeto nao excluiu** (TC-301) — só a linha não excluída aparece em `uncovered` (alta, unitário) — tests\test_error_paths.py
+- `coberto` **extensao sem padrao declarado continua fora da analise** (TC-302) — a linha não entra em `uncovered`, e nenhuma limitação é (média, unitário) — tests\test_error_paths.py
+- `coberto` **sem dados de cobertura a dimensao sai como nao verificada** (TC-303) — o status não é "não aplicável" nem "coberta", e a evidência informa quantos (crítica, unitário) — tests\test_dimensions.py
+- `coberto` **ausencia real de caminho de erro continua nao aplicavel** (TC-304) — o status é "não aplicável", com a evidência de que não há caminho de erro (alta, unitário) — tests\test_dimensions.py
+- `coberto` **com cobertura o veredito de execucao permanece** (TC-305) — o status é "parcial", e com todos executados é "coberta", com nenhum é "não coberta" (crítica, unitário) — tests\test_dimensions.py
+- `coberto` **caminho de erro excluido da medicao nao vira ausencia de caminho** (TC-306) — a evidência declara a exclusão em vez de afirmar que não há caminho de erro (alta, unitário) — tests\test_dimensions.py
+- `coberto` **os documentos dizem que promo e training precisam do agente configurado** (TC-312) — diz que o `promo` precisa do agente declarado em `[video] agente` (o `claude` por padrão) e do `ffmpeg`, que o `training` só precisa do agente com `--agent`, e não afirma que exige o Claude Code (alta, contrato) — tests\test_docs_agente_configuravel.py
+- `coberto` **o exemplo de sentry toml dos documentos traz a secao video** (TC-314) — cada um traz a seção `[video]` com a chave `agente`, marcada como opcional e com `claude` como padrão (média, contrato) — tests\test_docs_agente_configuravel.py
+- `coberto` **a secao o que fica versionado diz o que vai para o git** (TC-315) — a seção diz que os roteiros em `.sentry/training/` e as seções do manual em `.sentry/manual/secoes/` ficam fora do Git por padrão (o `init` os ignora) e que os vídeos de `.sentry/video/` ficam fora do Git por padrão, e remete à aba "Vídeos", onde estão o detalhe de como versionar, o `brag-output/` e o `sentry clear` (spec `docs-sem-repeticao-dos-videos`) (média, contrato) — tests\test_docs_arvore_sentry.py
+- `coberto` **a frase de referencia cita todos os comandos da cli** (TC-319) — a frase cita todos os subcomandos da CLI, sem faltar nenhum e sem sobrar um que não exista, em português e em inglês (média, contrato) — tests\test_docs_card_comandos.py
+- `coberto` **todo token do brand.md aparece nos READMEs e no guia do agente** (TC-330) — cada documento cita todas as chaves, em código (entre crases) (alta, contrato) — tests\test_docs_identidade.py
+- `coberto` **as flags novas aparecem nos quatro documentos** (TC-331) — cada um cita `--app-url` e `--render` (alta, contrato) — tests\test_docs_identidade.py
+- `coberto` **documentos dizem que o promo gasta tokens so quando o usuario pede** (TC-333) — cada documento diz que o comando roda o agente e gasta tokens, só quando o usuário pede (média, contrato) — tests\test_docs_tokens_videos.py
+- `coberto` **documentos dizem que o training gasta tokens so quando o usuario pede** (TC-334) — cada documento diz que o comando roda o agente e gasta tokens, só quando o usuário pede (média, contrato) — tests\test_docs_tokens_videos.py
+- `coberto` **documentos dizem para pedir ao agente em vez de rodar promo de novo** (TC-335) — cada documento diz que, para alterar o vídeo, basta pedir ao agente que mude o (média, contrato) — tests\test_docs_refazer_video.py
+- `coberto` **documentos dizem para pedir ao agente em vez de rodar training de novo** (TC-336) — cada documento diz que, para alterar o vídeo, basta pedir ao agente que ajuste o (média, contrato) — tests\test_docs_refazer_video.py
+- `coberto` **documentos limitam o zero IA ao veredito e dizem que os videos usam o agente** (TC-337) — a afirmação vale só para o veredito e o texto diz que os vídeos opcionais usam o (alta, contrato) — tests\test_docs_ressalva_ia.py
+- `coberto` **documentos dizem que o training nao certifica** (TC-338) — cada documento diz que o `training` não certifica nada e que só o veredito certifica (alta, contrato) — tests\test_docs_ressalva_ia.py
+- `coberto` **os documentos dizem que a skill vai para a pasta declarada e nao e de uma marca** (TC-343) — diz que a skill vai para a pasta de `[init] skills_dirs` (padrão `.claude/skills`), que o agente que lê skills dessa pasta a carrega, e não atribui a skill a um agente ou empresa (alta, contrato) — tests\test_docs_skill_pasta.py
+- `coberto` **as descricoes do init trazem a flag skills-dir** (TC-344) — cita `--skills-dir` e que a escolha fica registrada em `[init] skills_dirs` (média, contrato) — tests\test_docs_skill_pasta.py
+- `coberto` **o exemplo de sentry toml traz a secao init** (TC-345) — cada um traz a seção `[init]` com `skills_dirs`, marcada como opcional e com `.claude/skills` como padrão (média, contrato) — tests\test_docs_skill_pasta.py
+- `coberto` **os readmes apontam o projeto do brag para a pasta de videos** (TC-346) — diz que o projeto do brag está em `.sentry/video/` e não em `brag-output/` (média, contrato) — tests\test_docs_skill_pasta.py
+- `coberto` **palavra banida numa fala gera aviso com o arquivo e o passo** (TC-347) — há um aviso que cita o roteiro, o passo 2 e a palavra `robusta` (crítica, unitário) — tests\test_estilo.py
+- `coberto` **a busca ignora maiusculas e acentos** (TC-348) — cada uma gera um aviso (alta, unitário) — tests\test_estilo.py
+- `coberto` **palavra banida so vale inteira** (TC-349) — nenhum aviso é produzido (alta, unitário) — tests\test_estilo.py
+- `coberto` **frase banida gera aviso** (TC-350) — há um aviso citando a frase `vale ressaltar` (alta, unitário) — tests\test_estilo.py
+- `coberto` **o padrao nao e X e Y gera aviso** (TC-351) — há um aviso do padrão "não é X, é Y" (alta, unitário) — tests\test_estilo.py
+- `coberto` **o padrao nao se trata de X mas de Y gera aviso** (TC-352) — há um aviso do padrão "não é X, é Y" (média, unitário) — tests\test_estilo.py
+- `coberto` **gerundismo gera aviso** (TC-353) — há um aviso de gerundismo (média, unitário) — tests\test_estilo.py
+- `coberto` **frase acima do limite padrao de 20 palavras gera aviso com a contagem** (TC-354) — há um aviso dizendo que a frase tem 25 palavras e que o limite é 20 (crítica, unitário) — tests\test_estilo.py
+- `coberto` **frase de exatamente 20 palavras passa** (TC-355) — nenhum aviso de tamanho é produzido (alta, unitário) — tests\test_estilo.py
+- `coberto` **o limite_palavras do brand.md vale no lugar do 20** (TC-356) — há um aviso dizendo que a frase tem 14 palavras e que o limite é 10 (alta, unitário) — tests\test_estilo.py
+- `coberto` **duas acoes na mesma frase geram aviso** (TC-357) — há um aviso de mais de uma ação na mesma frase, citando `clique` e `digite` (alta, unitário) — tests\test_estilo.py
+- `coberto` **uma acao por frase passa** (TC-358) — nenhum aviso é produzido (alta, unitário) — tests\test_estilo.py
+- `coberto` **mais de um travessao no mesmo paragrafo gera aviso** (TC-359) — só a primeira gera aviso (média, unitário) — tests\test_estilo.py
+- `coberto` **termo de evitar do brand.md gera aviso** (TC-360) — há um aviso citando `área` (alta, unitário) — tests\test_estilo.py
+- `coberto` **o token evitar aceita lista separada por virgula** (TC-361) — os termos são `seção`, `área` e `bloco`, sem espaços nas pontas (média, unitário) — tests\test_estilo.py
+- `coberto` **o token evitar com item vazio e erro do brand** (TC-362) — há um erro que cita `evitar` e diz que há um item vazio (média, unitário) — tests\test_estilo.py
+- `coberto` **texto limpo nao gera aviso** (TC-363) — nenhum aviso é produzido (alta, unitário) — tests\test_estilo.py
+- `coberto` **todas as falas dos roteiros sao verificadas** (TC-364) — há um aviso por roteiro, citando o arquivo de cada um (alta, unitário) — tests\test_estilo.py
+- `coberto` **o texto escrito a mao das secoes do manual e verificado com arquivo e linha** (TC-365) — há um aviso citando `.sentry/manual/secoes/cadastro.md:9` e a palavra (alta, unitário) — tests\test_estilo.py
+- `coberto` **a secao ignora o bloco de passos os comentarios e o front matter** (TC-366) — nenhum aviso é produzido por esses três trechos (alta, unitário) — tests\test_estilo.py
+- `coberto` **as regras de procedimento nao valem para o paragrafo da secao** (TC-367) — nenhum aviso de tamanho nem de ação é produzido para ele (média, unitário) — tests\test_estilo.py
+- `coberto` **projeto com idioma en no brand nao tem o texto verificado** (TC-368) — nenhum aviso é produzido (média, unitário) — tests\test_estilo.py
+- `coberto` **o prompt do promo traz o bloco de estilo sem as regras de procedimento** (TC-371) — o prompt traz o bloco "Estilo do texto" com o aviso contra texto genérico e o teste de "serve em outro produto", e não traz "modo procedimento" nem limite de palavras (crítica, unitário) — tests\test_estilo.py
+- `coberto` **o prompt do training traz o modo procedimento com o limite do brand** (TC-372) — o bloco traz o modo procedimento (verbo no imperativo, uma ação por frase) com "até 15 palavras", e vem antes da linha "Passos:" (crítica, unitário) — tests\test_estilo.py
+- `coberto` **o bloco de estilo do promo em ingles sai em ingles** (TC-373) — o bloco de estilo está em inglês e não cita as palavras em português (média, unitário) — tests\test_estilo.py
+- `coberto` **os termos de evitar do brand entram no bloco de estilo** (TC-374) — o bloco cita `seção` e `área` como termos que o projeto evita (alta, unitário) — tests\test_estilo.py
+- `coberto` **template do projeto sem a variavel estilo nao recebe o bloco** (TC-375) — o prompt não traz o bloco de estilo, e o `check` não acusa a falta (alta, unitário) — tests\test_estilo.py
+- `coberto` **pytest invocado por caminho de executavel e reconhecido** (TC-379) — é reconhecido como pytest e normalizado para `-m pytest` (média, unitário) — tests\test_execution_evidence.py
+- `coberto` **fora do pytest, ausencia de teste contabilizado e infraestrutura** (TC-382) — sem contagem, a ausência vira erro de infraestrutura nomeando o código de (alta, unitário) — tests\test_execution_evidence.py
+- `coberto` **junit.xml corrompido cai no fallback por regex sem quebrar** (TC-383) — a leitura devolve `None` para os dois, sem levantar exceção (média, unitário) — tests\test_execution_evidence.py
+- `coberto` **teste que ja falhava antes e marcado como antigo** (TC-387) — o relatório diz que ele já falhava antes desta mudança (alta, integração) — tests\test_falha_antiga_e_nova.py
+- `coberto` **teste que passava antes e falha agora e marcado como quebrado** (TC-388) — o relatório diz que ele foi quebrado por esta mudança (alta, integração) — tests\test_falha_antiga_e_nova.py
+- `coberto` **teste novo que falha e marcado como quebrado** (TC-389) — o relatório diz que ele foi quebrado por esta mudança (alta, integração) — tests\test_falha_antiga_e_nova.py
+- `coberto` **teste que nao da para conferir fica como nao verificado** (TC-390) — o relatório o lista como não verificado (alta, integração) — tests\test_falha_antiga_e_nova.py
+- `coberto` **falha continua reprovando mesmo quando ja era antiga** (TC-391) — o veredito continua reprovado, só o texto diz de quem é a falha (alta, integração) — tests\test_falha_antiga_e_nova.py
+- `coberto` **relatorio conta as falhas por origem** (TC-392) — uma linha traz quantas já falhavam, quantas a mudança quebrou e quantas não foram verificadas (alta, integração) — tests\test_falha_antiga_e_nova.py
+- `coberto` **o marcador de um teste de Vitest aponta para o teste que ele precede** (TC-393) — o caso fica ligado ao teste, com o título e a linha do marcador (alta, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **teste de Vitest alterado pela mudança entra na conferência** (TC-394) — só o caso do segundo teste entra, e o do primeiro fica de fora (alta, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **teste de Vitest que falha na base prova a mudança** (TC-395) — o caso consta como provado (crítica, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **teste de Vitest que passa na base não prova nada** (TC-396) — o caso consta entre os que já passavam antes (crítica, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **arquivo de teste que importa algo que a base não tem conta como falha** (TC-397) — o caso consta como provado (alta, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **erro ao carregar que não vem dos imports do teste fica não verificado** (TC-398) — o caso consta como não verificado, e não como provado (crítica, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **sem relatório legível a prova fica não verificada** (TC-399) — o caso consta como não verificado, e não como provado nem como reprovado (alta, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **o node_modules do projeto é ligado à base sem ser copiado** (TC-400) — cada `node_modules` aparece na base como atalho para o do projeto, e os arquivos não são copiados (média, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **só o Vitest é conferido, outro runner continua não verificado** (TC-401) — o teste em JavaScript consta como não verificado, como antes (média, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **arquivo de teste ilegível não derruba a conferência** (TC-402) — a conferência termina e o caso consta como não verificado (média, unitário) — tests\test_falha_previa_vitest.py
+- `coberto` **o executor sai do comando declarado** (TC-403) — cada comando devolve o seu executor, o `npm test` devolve o do script, e um comando desconhecido devolve nada (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **o marcador de um teste de Java aponta para o método que ele precede** (TC-404) — o caso fica ligado ao método, com o nome e a linha do marcador (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **teste de Java alterado pela mudança entra na conferência** (TC-405) — só o caso do segundo método entra, e o do primeiro fica de fora (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **teste de Jest que falha na base prova a mudança** (TC-406) — o teste conta como falhou na base, e o caso fica provado (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **teste de Jest que já passava na base não prova a mudança** (TC-407) — o teste conta como passou na base, e o caso aparece como "passou antes" (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **arquivo de Jest que não carrega só prova se o import perdido é do próprio teste** (TC-408) — no primeiro caso o teste conta como falhou, e no segundo fica sem resposta, "não verificado" (crítica, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **teste de Playwright que falha numa asserção na base prova a mudança** (TC-409) — o teste conta como falhou na base, e o caso fica provado (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **falha de Playwright por causa do ambiente fica não verificada** (TC-410) — o teste fica sem resposta, "não verificado", nos dois casos (crítica, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **teste de Playwright que já passava na base não prova a mudança** (TC-411) — o teste conta como passou na base (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **teste de JUnit que falha na base prova a mudança** (TC-412) — o método conta como falhou na base, e um método que passou conta como passou (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **Maven sem relatório fica não verificado** (TC-413) — todos os testes ficam sem resposta, "não verificado" (crítica, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **Gradle lê o relatório do Gradle** (TC-414) — o resultado de cada método é lido de `build/test-results/test` (média, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **cada teste usa o executor certo** (TC-415) — o primeiro vai para o Playwright e o segundo para o Vitest (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **a conferência roda os testes tocados contra a base com o executor certo** (TC-416) — cada executor é chamado com os arquivos e o comando próprios dele, e o resultado volta por teste (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **executor sem prova continua não verificado** (TC-417) — o caso aparece como não verificado, e o veredito não muda por isso (alta, integração) — tests\test_falha_previa_outros_executores.py
+- `coberto` **a análise confere o teste de Jest contra a base** (TC-418) — o relatório diz que o teste já passava antes e reprova a mudança (alta, integração) — tests\test_falha_previa_outros_executores.py
+- `coberto` **Django lê a saída do manage.py test** (TC-419) — a asserção e o import do projeto valem como prova, o que passou fica como passou, e o outro erro e a biblioteca ausente ficam sem veredito (alta, unitário) — tests\test_falha_previa_python_django.py
+- `coberto` **falha de ambiente nunca vale como prova no Python** (TC-420) — biblioteca ausente e Django sem configuração são ambiente; módulo do projeto não é; sem a pasta do projeto, nada é ambiente (alta, unitário) — tests\test_falha_previa_python_django.py
+- `coberto` **o método de classe é achado** (TC-421) — o Sentry acha a classe e as linhas do método certo, e função aninhada continua sem como rodar só ela (alta, unitário) — tests\test_falha_previa_python_django.py
+- `coberto` **o pytest roda cada arquivo e separa a falha de regra da de ambiente** (TC-422) — a asserção e o import do projeto valem como prova, o que já passava fica como passou, e a biblioteca ausente fica sem veredito (alta, unitário) — tests\test_falha_previa_python_django.py
+- `coberto` **JUnit 4 parametrizado** (TC-423) — o método `dobraVarios` conta como falhou (alta, unitário) — tests\test_falha_previa_outros_executores.py
+- `coberto` **o manage.py test roda os testes de classe contra a base** (TC-424) — ele roda `manage.py test` com o rótulo de cada teste, na pasta do `manage.py`; sem `manage.py`, estouro de tempo ou sem base, o teste fica sem veredito (alta, unitário) — tests\test_falha_previa_python_django.py
+- `coberto` **Django com manage.py test confere o teste de classe pelo próprio manage.py** (TC-425) — o teste vai para o executor do Django, com a classe, e o pytest não roda (alta, integração) — tests\test_falha_previa_outros_executores.py
+- `coberto` **sem manage.py test o teste de classe vai para o pytest** (TC-426) — o pytest roda com a classe do teste e o executor do Django não roda (alta, integração) — tests\test_falha_previa_outros_executores.py
+- `coberto` **gitignore novo nasce sem a linha de specs** (TC-428) — o arquivo criado não contém `.sentry/specs/` (crítica, unitário) — tests\test_init_project.py
+- `coberto` **as outras entradas do init sobrevivem a remocao** (TC-429) — `.sentry/sentry.db`, `.sentry/runs/`, `.sentry/test-plans/`, (alta, unitário) — tests\test_init_project.py
+- `coberto` **linha parecida escrita pelo usuario nao e removida** (TC-430) — essa linha permanece intacta no arquivo (alta, unitário) — tests\test_init_project.py
+- `coberto` **gitignore antigo e migrado sem duplicar entradas** (TC-431) — `.sentry/reports/` sai do arquivo, `.sentry/reports/*` e (alta, unitário) — tests\test_init_project.py
+- `coberto` **relatorio grava o commit analisado e o instante** (TC-436) — o cabeçalho mostra o SHA analisado e o instante da análise (crítica, unitário) — tests\test_reporting.py
+- `coberto` **sem repositorio Git o relatorio nao inventa commit** (TC-438) — o cabeçalho registra o commit como indisponível e nenhuma acusação de (alta, unitário) — tests\test_history_cli.py
+- `coberto` **statement executado conta como coberto** (TC-439) — a linha entra no denominador e também no numerador (crítica, unitário) — tests\test_changed_coverage.py
+- `coberto` **statement nao executado continua descoberto** (TC-440) — a linha entra no denominador e fica fora do numerador, derrubando o (crítica, unitário) — tests\test_changed_coverage.py
+- `coberto` **linha em branco fica fora do calculo** (TC-441) — a linha não entra no denominador (alta, unitário) — tests\test_changed_coverage.py
+- `coberto` **linha de comentario fica fora do calculo** (TC-442) — a linha não entra no denominador (crítica, unitário) — tests\test_changed_coverage.py
+- `coberto` **linha de arquivo que a cobertura nao mede fica fora do calculo** (TC-443) — nenhuma delas entra no denominador (alta, unitário) — tests\test_changed_coverage.py
+- `coberto` **diff sem arquivo mensuravel nao acusa cobertura ausente** (TC-445) — nenhum achado `coverage-missing` é emitido (alta, unitário) — tests\test_rules.py
+- `coberto` **diff com codigo continua acusando cobertura ausente** (TC-446) — o achado `coverage-missing` é emitido (alta, unitário) — tests\test_rules.py
+- `coberto` **run com slug inexistente continua sendo erro** (TC-449) — levanta erro dizendo qual caminho era esperado (alta, unitário) — tests\test_sem_spec.py
+- `coberto` **regras que dependem de spec nao disparam sem spec** (TC-451) — nenhum achado de cenário sem teste, requisito sem cenário, classe de (crítica, unitário) — tests\test_sem_spec.py
+- `coberto` **dimensao de requisitos sai nao aplicavel sem intencao declarada** (TC-452) — a dimensão de requisitos sai `não aplicável` e a justificativa diz que (alta, unitário) — tests\test_sem_spec.py
+- `coberto` **dimensao de APIs sai nao aplicavel sem intencao declarada** (TC-453) — a dimensão de APIs sai `não aplicável` com a mesma justificativa de intenção (alta, unitário) — tests\test_sem_spec.py
+- `coberto` **dimensao de excecoes continua medida sem spec** (TC-454) — a dimensão de exceções reporta o que mediu, sem cair em `não aplicável` por (alta, unitário) — tests\test_sem_spec.py
+- `coberto` **marcador que aponta para caso inexistente vira achado** (TC-455) — um achado nomeia o marcador órfão e o arquivo onde ele está (alta, unitário) — tests\test_traceability.py
+- `coberto` **marcador orfao em linha nao alterada nao vira achado** (TC-456) — nenhum achado é emitido para ele (alta, unitário) — tests\test_traceability.py
+- `coberto` **marcador escrito dentro de literal de string nao vira cenario** (TC-457) — nenhum dos dois vira marcador — o marcador é uma linha de comentário, e só (alta, unitário) — tests\test_traceability.py
+- `coberto` **marcador que casa com caso declarado nao vira achado** (TC-458) — nenhum achado de marcador órfão é emitido (alta, unitário) — tests\test_traceability.py
+- `coberto` **arquivo de teste sem marcador nao vira achado** (TC-459) — nenhum achado de marcador órfão é emitido (média, unitário) — tests\test_traceability.py
+- `coberto` **sem spec declarada nenhum marcador e orfao** (TC-460) — nenhum marcador é reportado como órfão, porque não há matriz com que (crítica, unitário) — tests\test_sem_spec.py
+- `coberto` **modo instantaneo reusa a cobertura da ultima execucao completa** (TC-466) — o relatório traz a cobertura global e do alterado vindas daquela execução (crítica, unitário) — tests\test_modo_instantaneo.py
+- `coberto` **cobertura reusada e declarada como da execucao anterior** (TC-467) — a cobertura aparece marcada como vinda de execução anterior, com o instante (crítica, unitário) — tests\test_custo.py
+- `coberto` **sem execucao completa anterior a cobertura sai indisponivel** (TC-468) — a cobertura sai indisponível e nenhum número é afirmado (alta, unitário) — tests\test_modo_instantaneo.py
+- `coberto` **mudanca em arquivo de codigo invalida o cache** (TC-471) — o hash difere do gravado e a suíte é executada de novo (crítica, unitário) — tests\test_cache.py
+- `coberto` **mudanca em arquivo de teste invalida o cache** (TC-472) — o hash difere do gravado e a suíte é executada de novo (crítica, unitário) — tests\test_cache.py
+- `coberto` **mudanca na spec invalida o cache** (TC-473) — o hash difere do gravado e a análise é refeita (alta, unitário) — tests\test_cache.py
+- `coberto` **sem execucao anterior nao ha cache a reusar** (TC-474) — o cache não acerta e a suíte é executada (alta, unitário) — tests\test_cache.py
+- `coberto` **execucao vinda do cache e declarada no relatorio** (TC-475) — o relatório diz que a execução veio do cache e de quando ela é (crítica, unitário) — tests\test_custo.py
+- `coberto` **watch no arquivo de codigo roda o modo instantaneo** (TC-476) — escolhe o modo instantâneo (alta, unitário) — tests\test_watch.py
+- `coberto` **watch no arquivo de teste escala para o modo completo** (TC-477) — escolhe o modo completo, porque só executando é que a mudança no teste vira (alta, unitário) — tests\test_watch.py
+- `coberto` **context emite as faixas de linha sem cobertura** (TC-478) — ele traz, por arquivo, as faixas de linha descobertas (crítica, unitário) — tests\test_context.py
+- `coberto` **context emite cenarios classes caminhos de erro e marcadores orfaos** (TC-479) — cada uma das quatro espécies aparece na sua própria chave (alta, unitário) — tests\test_context.py
+- `coberto` **context emite os testes falhando com nome** (TC-480) — os nomes dos testes falhos aparecem no payload (alta, unitário) — tests\test_context.py
+- `coberto` **sem lacuna nenhuma o payload sai vazio e nao omitido** (TC-481) — todas as chaves existem, todas vazias (alta, unitário) — tests\test_context.py
+- `coberto` **relatorio traz o bloco de custo com zero token gasto** (TC-482) — existe um bloco de custo declarando zero token gasto pelo Sentry (alta, unitário) — tests\test_custo.py
+- `coberto` **bloco de custo mede o tamanho do que o relatorio resumiu** (TC-483) — o bloco de custo traz o tamanho do diff resumido e o do próprio relatório, (média, unitário) — tests\test_custo.py
+- `coberto` **camada frontend e aceita no vocabulario da spec** (TC-484) — nenhum erro de camada inválida é levantado, e o caso vira `Layer.FRONTEND` (alta, unitário) — tests\test_case_specs.py
+- `coberto` **tipo e2e e aceito no vocabulario da spec** (TC-485) — nenhum erro de tipo inválido é levantado, e o caso vira `TestType.E2E` (alta, unitário) — tests\test_case_specs.py
+- `coberto` **catalogo cobra as cinco classes do tipo formulario** (TC-486) — as cinco classes declaradas no prompt aparecem, nem mais nem menos (alta, unitário) — tests\test_case_specs.py
+- `coberto` **catalogo cobra as quatro classes do tipo navegacao** (TC-487) — as quatro classes declaradas no prompt aparecem, nem mais nem menos (alta, unitário) — tests\test_case_specs.py
+- `coberto` **catalogo cobra as tres classes do tipo responsivo** (TC-488) — as três classes declaradas no prompt aparecem, nem mais nem menos (alta, unitário) — tests\test_case_specs.py
+- `coberto` **catalogo cobra as quatro classes do tipo acessibilidade** (TC-489) — as quatro classes declaradas no prompt aparecem, nem mais nem menos (alta, unitário) — tests\test_case_specs.py
+- `coberto` **sentry check usa o mesmo catalogo mesclado que o sentry run** (TC-490) — o tipo não é acusado como limitação fora do catálogo (alta, integração) — tests\test_cli.py
+- `coberto` **segunda suite e2e roda junto da suite backend sem mascarar a outra** (TC-491) — `test_execution` (backend) e `e2e_execution` aparecem os dois na configuração, cada um com sua própria contagem (crítica, integração) — tests\test_analyze.py
+- `coberto` **falha da suite e2e nao rebaixa caso de backend para parcial** (TC-492) — o caso de backend continua `coberto`, não `parcial` (crítica, unitário) — tests\test_cases_application.py
+- `coberto` **falha da suite backend nao rebaixa caso de frontend para parcial** (TC-493) — o caso de frontend continua `coberto`, não `parcial` (crítica, unitário) — tests\test_cases_application.py
+- `coberto` **SuiteAdapter roda comando declarado num subdiretorio via cwd** (TC-494) — o processo sobe com o diretório de trabalho igual a `root/algum-subdir`, não `root` (alta, unitário) — tests\test_execution_evidence.py
+- `coberto` **nome puro de executavel e resolvido pelo PATH mesmo sendo shim do Windows** (TC-495) — o caminho completo do shim é usado, em vez de falhar com "arquivo não encontrado" (alta, unitário) — tests\test_execution_evidence.py
+- `coberto` **dimensao de interface fica coberta quando todos os casos frontend passam** (TC-496) — a dimensão de interface sai `coberta` (alta, unitário) — tests\test_dimensions.py
+- `coberto` **dimensao de interface fica nao aplicavel sem nenhum caso frontend declarado** (TC-497) — a dimensão de interface sai `não aplicável`, nunca `não coberta` (alta, unitário) — tests\test_dimensions.py
+- `coberto` **marcador cenario em arquivo ts vincula caso ao teste playwright** (TC-498) — o caso aparece associado ao arquivo `.ts`, como qualquer caso de backend seria a um `.py` (crítica, integração) — tests\test_frontend_evidence.py
+- `coberto` **evidencia de trace e screenshot e anexada ao caso quando o teste passou** (TC-499) — o caminho do trace e do screenshot aparece na evidência do caso (crítica, unitário) — tests\test_cases_application.py
+- `coberto` **sem relatorio junit a evidencia sai vazia sem inventar caminho** (TC-500) — o resultado é um dicionário vazio, nunca uma exceção nem um caminho falso (alta, unitário) — tests\test_frontend_evidence.py
+- `coberto` **sem e2e configurado no sentry toml a segunda suite nao roda** (TC-501) — nenhum processo de e2e sobe, e `e2e_execution` não aparece na configuração (crítica, unitário) — tests\test_analyze.py
+- `coberto` **as flags em ingles sao aceitas** (TC-504) — cada um liga a opção correspondente (média, unitário) — tests\test_flags_em_ingles.py
+- `coberto` **os nomes em portugues deixam de existir** (TC-505) — o comando é recusado como argumento não reconhecido (média, unitário) — tests\test_flags_em_ingles.py
+- `coberto` **padrao cobre os quatro diretorios convencionais** (TC-530) — os testes em `spec/` são encontrados (alta, unitário) — tests\test_impact.py
+- `coberto` **diretorio declarado inexistente vira limitacao e nao silencio** (TC-531) — a limitação "nenhum arquivo de teste encontrado" é registrada, nomeando o (alta, unitário) — tests\test_impact.py
+- `coberto` **dependencia de terceiros nao entra como teste do projeto** (TC-532) — os arquivos de dependência ficam de fora (média, unitário) — tests\test_impact.py
+- `coberto` **teste com erro de sintaxe vira limitacao, nao quebra a analise** (TC-533) — a análise não levanta exceção; o arquivo quebrado não entra como impactado, (alta, unitário) — tests\test_impact.py
+- `coberto` **mudanca so de comentario com testes passando e aprovada** (TC-534) — o veredito é aprovado (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **sem testes o veredito continua inconclusivo e diz por que** (TC-535) — o veredito é inconclusivo e o motivo diz que os testes não rodaram (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **diff vazio continua inconclusivo** (TC-536) — o veredito continua inconclusivo (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **o relatorio mostra o motivo do inconclusivo** (TC-537) — a linha do veredito traz o motivo (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **o terminal mostra o motivo do inconclusivo** (TC-538) — o terminal mostra uma linha com o motivo (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **history diz variacao em vez de numero solto** (TC-539) — as linhas dizem variação, e nenhuma mudança aparece como `sem mudança` (alta, integração) — tests\test_inconclusivo_diz_o_motivo.py
+- `coberto` **a conferencia de dependencias nao abre outro processo** (TC-540) — os dois aparecem como instalados, com versão, sem abrir nenhum processo (alta, unitário) — tests\test_dependencias_sem_processo.py
+- `coberto` **dependencia que nao carrega aparece como ausente** (TC-541) — ele aparece como ausente, sem derrubar o comando (alta, unitário) — tests\test_dependencias_sem_processo.py
+- `coberto` **gitignore novo nasce ignorando a pasta de trabalho do brag** (TC-542) — o `.gitignore` criado ignora `brag-output/` e `.sentry/video/`, não ignora `.sentry/media/`, continua sem ignorar `.sentry/specs/`, e ignora os relatórios (alta, unitário) — tests\test_init_brag_output.py
+- `coberto` **gitignore existente ganha a linha sem duplicar e sem perder as do usuario** (TC-543) — a linha `brag-output/` aparece uma única vez e as linhas do usuário continuam intactas (alta, unitário) — tests\test_init_brag_output.py
+- `coberto` **alteracao so com linhas do init continua sendo do sentry** (TC-544) — ele é reconhecido como arquivo do `init`, e portanto fora da lista de mudanças a revisar (média, unitário) — tests\test_init_brag_output.py
+- `coberto` **init remove a linha obsoleta do pool media** (TC-545) — a linha `.sentry/media/` some, `.sentry/video/` é acrescentada e as linhas do usuário continuam intactas (média, unitário) — tests\test_init_brag_output.py
+- `coberto` **init respeita quem versiona a pasta de videos de proposito** (TC-546) — o `init` não acrescenta `.sentry/video/`, mantém `!.sentry/video/` uma única vez e continua acrescentando as outras linhas dele, como `brag-output/` (média, unitário) — tests\test_init_brag_output.py
+- `coberto` **projeto ja inicializado ganha a linha do brand md sem duplicar** (TC-548) — a linha aparece uma única vez e o conteúdo do `brand.md` não muda (alta, unitário) — tests\test_brand.py
+- `coberto` **init respeita quem versiona o brand md** (TC-549) — o `init` não acrescenta `.sentry/brand.md` (média, unitário) — tests\test_brand.py
+- `coberto` **gitignore novo nasce em blocos comentados e ignora roteiros e secoes do manual** (TC-552) — o `.gitignore` criado traz `.sentry/training/` e `.sentry/manual/secoes/` sob um comentário próprio, os três blocos (estado local, vídeos, roteiros e seções) separados por uma linha em branco, cada um com o seu comentário acima das entradas; a segunda execução não muda nada (alta, unitário) — tests\test_init_gitignore_blocos.py
+- `coberto` **gitignore existente ganha os blocos que faltam sem repetir comentario nem perder as linhas do usuario** (TC-553) — as linhas do usuário continuam intactas, cada entrada do Sentry aparece uma única vez, os blocos que faltavam chegam com o comentário e o bloco que já estava parcialmente ali só recebe a entrada que faltava, sem comentário repetido (alta, unitário) — tests\test_init_gitignore_blocos.py
+- `coberto` **init respeita quem versiona roteiros e secoes do manual** (TC-554) — o `init` não acrescenta `.sentry/training/` nem `.sentry/manual/secoes/`, nem o comentário desse bloco, mantém as duas negações uma única vez e continua acrescentando as outras entradas dele (média, unitário) — tests\test_init_gitignore_blocos.py
+- `coberto` **alteracao so com linhas e comentarios do init continua sendo do sentry** (TC-555) — ele é reconhecido como arquivo do `init`, fora da lista de mudanças a revisar; com uma linha a mais, do usuário, deixa de ser (média, unitário) — tests\test_init_gitignore_blocos.py
+- `coberto` **banco de versao antiga e migrado sem perder dados existentes** (TC-558) — `schema_version.version` passa a ser `CURRENT_SCHEMA_VERSION`, (crítica, unitário) — tests\test_init_project.py
+- `coberto` **sem declaracao a skill vai para a pasta padrao** (TC-559) — a skill é gravada em `.claude/skills/sentry-cases/SKILL.md` e em nenhuma outra pasta (alta, unitário) — tests\test_init_skill_pasta.py
+- `coberto` **pasta declarada no sentry toml recebe a skill e a padrao nao e criada** (TC-560) — a skill é gravada em `.agentes/skills/sentry-cases/SKILL.md` e `.claude/skills` não é criada (alta, unitário) — tests\test_init_skill_pasta.py
+- `coberto` **lista vazia nao grava skill e mantem o guia universal** (TC-561) — nenhuma skill é gravada e o `AGENT-SENTRY.md` na raiz continua sendo escrito (média, unitário) — tests\test_init_skill_pasta.py
+- `coberto` **varias pastas declaradas recebem a mesma skill** (TC-562) — as duas pastas têm o mesmo `SKILL.md`, e a segunda execução não regrava nada (alta, unitário) — tests\test_init_skill_pasta.py
+- `coberto` **pasta insegura e recusada antes de gravar qualquer coisa** (TC-565) — sai com código de infraestrutura, a mensagem explica o formato esperado e nada é gravado fora do projeto (crítica, unitário) — tests\test_init_skill_pasta.py
+- `coberto` **caso de interface coberto sem navegador não é chamado de e2e** (TC-568) — a evidência diz "cobertos por teste de componente, sem navegador" e não cita e2e (alta, unitário) — tests\test_interface_so_diz_e2e_no_navegador.py
+- `coberto` **caso de interface coberto na suíte de navegador continua e2e** (TC-569) — a evidência continua dizendo "com evidência de execução e2e" (alta, unitário) — tests\test_interface_so_diz_e2e_no_navegador.py
+- `coberto` **interface com os dois tipos de teste diz quantos são de cada** (TC-570) — a evidência diz quantos casos têm evidência de navegador (e2e) e quantos foram cobertos por teste de componente (média, unitário) — tests\test_interface_so_diz_e2e_no_navegador.py
+- `coberto` **o caso que rodou na suíte de navegador leva a evidência de navegador** (TC-571) — o caso leva uma evidência de fonte "navegador", e o caso de teste sem navegador não leva (alta, unitário) — tests\test_interface_so_diz_e2e_no_navegador.py
+- `coberto` **executavel pytest sem interpretador irmao roda como declarado** (TC-575) — o comando declarado é executado literalmente, sem troca de interpretador, e (média, unitário) — tests\test_execution_evidence.py
+- `coberto` **runner sem caminho continua no interpretador do Sentry** (TC-576) — o interpretador do próprio Sentry é usado, com `coverage run -m pytest` (alta, unitário) — tests\test_execution_evidence.py
+- `coberto` **formato irreconhecível é distinto de formato malformado** (TC-577) — o erro começa com "formato de cobertura nao reconhecido" e (média, unitário) — tests\test_changed_coverage.py
+- `coberto` **detecta os três formatos pelo conteúdo** (TC-578) — devolve `"coverage.py"`, `"lcov"`, `"cobertura"` e `None`, (alta, unitário) — tests\test_changed_coverage.py
+- `coberto` **relatório lcov produz cobertura por linha** (TC-579) — `executed_lines` traz só as linhas com execução > 0, e o (alta, unitário) — tests\test_changed_coverage.py
+- `coberto` **relatório cobertura xml produz cobertura por linha** (TC-580) — `executed_lines` traz as linhas com `hits > 0`, e o (alta, unitário) — tests\test_changed_coverage.py
+- `coberto` **lcov com caminho absoluto casa com o caminho relativo do diff** (TC-581) — o caminho relativizado à raiz aparece em `executed_lines` (alta, unitário) — tests\test_changed_coverage.py
+- `coberto` **lcov mesclado nao infla a contagem ao repetir a mesma linha** (TC-582) — a linha 1 aparece uma única vez em `executed_lines`, sem (alta, unitário) — tests\test_changed_coverage.py
+- `coberto` **relatório do formato certo porém sem nenhum registro é recusado** (TC-583) — o erro nomeia a ausência de registro (`"nenhum registro (alta, unitário) — tests\test_changed_coverage.py
+- `coberto` **caminho fora da raiz do projeto e mantido como veio** (TC-584) — nenhum erro é levantado, e o caminho original (não (média, unitário) — tests\test_changed_coverage.py
+- `coberto` **passo de preparo digita mais rapido** (TC-587) — o de preparo digita com 35 ms por caractere e o outro com 70 ms (alta, unitário) — tests\test_training.py
+- `coberto` **passo de preparo move o mouse em menos quadros** (TC-588) — o mouse chega ao alvo em 20 quadros no de preparo e em 40 no outro (média, unitário) — tests\test_training.py
+- `coberto` **espera depois de abrir a pagina e curta** (TC-590) — a espera antes do primeiro passo é de 0,6 s (média, unitário) — tests\test_training.py
+- `coberto` **logo do app com certificado autoassinado e baixado** (TC-591) — o logo é baixado (alta, unitário) — tests\test_manual_fotos.py
+- `coberto` **logo de outro endereco continua com o certificado verificado** (TC-592) — o certificado é verificado e o manual fica sem logo, sem erro (alta, unitário) — tests\test_manual_fotos.py
+- `coberto` **foto de acao trocada e descartada com a mesma quantidade de passos** (TC-593) — nenhuma foto do módulo entra no PDF (crítica, unitário) — tests\test_manual_fotos.py
+- `coberto` **mudar so o texto do passo mantem a foto** (TC-594) — as fotos continuam no PDF (média, unitário) — tests\test_manual_fotos.py
+- `coberto` **foto sem assinatura e descartada** (TC-595) — elas não entram no PDF (alta, unitário) — tests\test_manual_fotos.py
+- `coberto` **fotografar grava a assinatura sem o valor das variaveis** (TC-596) — a assinatura é gravada junto das fotos e é a mesma, qualquer que seja o valor (crítica, unitário) — tests\test_manual_fotos.py
+- `coberto` **comando avisa as fotos reaproveitadas e as descartadas** (TC-597) — a saída traz o módulo reaproveitado com a data das fotos e o módulo cujas fotos foram descartadas, com o comando para refazê-las (alta, unitário) — tests\test_manual_fotos.py
+- `coberto` **foto aparece no cartão do passo do PDF** (TC-599) — o PDF contém 2 imagens (alta, unitário) — tests\test_manual_fotos.py
+- `coberto` **passo marcado manual false não leva foto** (TC-600) — o PDF contém 2 imagens, as dos passos 2 e 3 (alta, unitário) — tests\test_manual_fotos.py
+- `coberto` **sem fotos o manual continua só texto** (TC-601) — o PDF sai sem imagens e sem erro (alta, unitário) — tests\test_manual_fotos.py
+- `coberto` **fotos de um roteiro que mudou são ignoradas** (TC-602) — o PDF sai sem imagens (média, unitário) — tests\test_manual_fotos.py
+- `coberto` **senha do roteiro não vaza no erro das fotos** (TC-603) — a mensagem de erro mascara o valor da variável (crítica, unitário) — tests\test_manual_fotos.py
+- `coberto` **slides não têm mais --photo** (TC-604) — o comando recusa a flag como argumento desconhecido (alta, unitário) — tests\test_slides_promo.py
+- `coberto` **link para outra seção leva à página dela** (TC-605) — o PDF tem um link interno que leva à página da segunda seção (alta, unitário) — tests\test_manual.py
+- `coberto` **link para seção que não existe é recusado** (TC-606) — devolve a seção de origem e o alvo `nao-existe` (alta, unitário) — tests\test_manual.py
+- `coberto` **o cursor usa a cor_acento do brand.md no cursor e na onda do clique** (TC-607) — o preenchimento do cursor e a borda da onda do clique usam `#15803d`, e `#39ff14` não aparece (crítica, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **sem brand.md a cor do cursor e a que o app declara** (TC-608) — a cor é `#0a66c2` (crítica, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **sem brand.md nem cor no app o cursor e branco** (TC-609) — a cor é `#ffffff` (alta, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **falha ao ler a cor do app nao derruba a gravacao** (TC-610) — a cor é `#ffffff` e nenhum erro é levantado (alta, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **com cor_acento no brand o app nao e lido so para achar a cor** (TC-611) — a leitura do app não é chamada (média, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **o contorno do cursor e escuro sobre cor clara e claro sobre cor escura** (TC-612) — as claras recebem um contorno escuro e as escuras recebem um contorno claro (alta, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **a cor do cursor aceita hex de 3 digitos** (TC-613) — o cursor usa `#00aa00` (média, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **nenhuma cor fixa sobra no codigo do cursor** (TC-614) — `#39ff14` e o contorno antigo `#021002` não aparecem (média, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **o logo do brand.md como endereco http e baixado** (TC-620) — o logo é o PNG servido (alta, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **o logo do brand.md como caminho do projeto e lido do disco** (TC-621) — o logo é o conteúdo do arquivo (alta, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **logo inexistente ou em outro formato fica sem logo e sem erro** (TC-622) — o manual fica sem logo nos dois e nenhum erro é levantado (média, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **as cores de aviso do brand.md mudam os avisos do manual** (TC-623) — o aviso de sucesso usa `#0a66c2` e um fundo claro derivado dela, e os avisos `info` e `atencao` ficam com as cores fixas (alta, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **sem cores de aviso no brand os avisos mantem as cores fixas** (TC-624) — os três avisos têm as cores fixas de hoje (média, unitário) — tests\test_brand_nas_saidas.py
+- `coberto` **logo que nao e png nem jpeg fica de fora** (TC-631) — nenhum deles vira logo (o resultado é vazio, sem exceção); um PNG válido é aceito (alta, unitário) — tests\test_manual.py
+- `coberto` **cabecalho com logo e nome do app em toda pagina** (TC-632) — cada página traz o nome `Loja Verde` e a imagem do logo, e o PDF usa a cor do app (crítica, unitário) — tests\test_manual.py
+- `coberto` **cor clara demais e escurecida para o texto** (TC-633) — o filete do cabeçalho mantém a cor do app e os títulos usam uma versão mais escura, (média, unitário) — tests\test_manual.py
+- `coberto` **app fora do ar e recusado** (TC-634) — o comando sai com código 3, o erro pede para subir o app, e nenhum PDF é gravado (alta, unitário) — tests\test_manual.py
+- `coberto` **manual nao aciona agente nem ffmpeg** (TC-635) — o manual é gerado, nenhum subprocesso é executado e nenhum token é gasto (crítica, unitário) — tests\test_manual.py
+- `coberto` **manual recusa modulo com separador de caminho** (TC-636) — o comando recusa o nome, sai com código diferente de zero e não lê nem grava nada (crítica, unitário) — tests\test_manual.py
+- `coberto` **manual recusa modulo sem roteiro** (TC-637) — o comando sai com código 3 e o erro cita `.sentry/training/inexistente.json` (alta, unitário) — tests\test_manual.py
+- `coberto` **roteiro invalido e recusado dizendo o passo** (TC-638) — o comando sai com código 3, o erro diz `passo 3: campo 'fala'` e nenhum PDF é gravado (alta, unitário) — tests\test_manual.py
+- `coberto` **idioma desconhecido e recusado** (TC-639) — o comando sai com código 3, o erro lista `pt, en` e nenhum PDF é gravado (média, unitário) — tests\test_manual.py
+- `coberto` **lang en gera o manual com titulos fixos em ingles** (TC-640) — `.sentry/manual/manual-en.pdf` existe e traz `USER MANUAL`, `SECTION 1` e `Step by step` (média, unitário) — tests\test_manual.py
+- `coberto` **texto fora do latin-1 nao derruba o pdf** (TC-641) — o PDF é gravado; travessão, aspas e reticências viram o equivalente simples, e o (alta, unitário) — tests\test_manual.py
+- `coberto` **rodape traz pagina e nome do app em toda pagina** (TC-642) — cada página termina com `Página N de TOTAL` (EN: `Page N of TOTAL`) e o nome do app, além do nome no cabeçalho (crítica, unitário) — tests\test_manual.py
+- `coberto` **titulo da capa e centralizado e a logo vira marca d'agua na faixa** (TC-643) — o título `MANUAL DO USUÁRIO` e o nome do app ficam centralizados na faixa; com logo, (alta, unitário) — tests\test_manual.py
+- `coberto` **marca d'agua tira o fundo solido do logo** (TC-644) — o fundo escuro entra com mesclagem `Screen` e o claro com `Multiply`, de modo que o fundo (alta, unitário) — tests\test_manual.py
+- `coberto` **capa traz so a data de geracao sob a faixa** (TC-645) — uma linha centralizada sob a faixa diz só "Gerado em" e a data, no formato do idioma (média, unitário) — tests\test_manual.py
+- `coberto` **cada passo vira marcador do pdf** (TC-646) — o PDF tem um marcador `n. título` por passo, na ordem (média, unitário) — tests\test_manual.py
+- `coberto` **linha do tempo fecha com fim do passo a passo junto do ultimo passo** (TC-647) — a última página sempre traz "Fim do passo a passo" junto do último passo, nunca sozinho; em inglês, (alta, unitário) — tests\test_manual.py
+- `coberto` **numero do passo fica no centro exato do selo** (TC-648) — o meio do texto coincide com o centro do selo na horizontal, e o meio da altura dos algarismos (média, unitário) — tests\test_manual.py
+- `coberto` **manual de roteiro valido e gravado em pdf** (TC-649) — a seção `.sentry/manual/secoes/cadastro.md` é criada, `.sentry/manual/manual-pt.pdf` existe e começa com `%PDF`, o comando diz as duas coisas e sai com 0 (crítica, unitário) — tests\test_manual.py
+- `coberto` **manual traz titulo e os passos na ordem do roteiro** (TC-650) — a seção começa com o bloco do topo (`modulo`, `ordem: 1`) e o título do roteiro (`# Como criar uma conta`); o bloco `:::passos` tem `n. título` e a fala recuada, na ordem; o PDF mostra os títulos na mesma ordem, sem "Antes de começar" e sem os valores digitados no fluxo (alta, unitário) — tests\test_manual.py
+- `coberto` **secao nova nasce do roteiro com a ordem seguinte** (TC-651) — nasce `secoes/entrada.md` com `ordem: 2`, o título do roteiro e comentários que ensinam a escrever introdução, avisos e cartões; a seção anterior não muda (alta, unitário) — tests\test_manual.py
+- `coberto` **atualizar os passos preserva o que foi escrito a mao** (TC-652) — o que foi escrito à mão fica intacto; o bloco `:::passos` é trocado (fala nova, passo 5 novo, fala velha sumiu) e há um só bloco `:::passos` no arquivo (crítica, unitário) — tests\test_manual.py
+- `coberto` **manual sem modulo atualiza todas as secoes** (TC-653) — os passos de todas as seções são atualizados, o comando só diz o PDF (nenhuma seção é criada) e o PDF traz o passo novo (alta, unitário) — tests\test_manual.py
+- `coberto` **passo marcado como so do video fica fora do manual** (TC-654) — o passo marcado não está no bloco `:::passos` nem no PDF e a numeração recomeça em 1; o roteiro continua (alta, unitário) — tests\test_manual.py
+- `coberto` **secoes saem na ordem declarada** (TC-655) — a lista vem `b` (2), `a` (9) e `c` (sem ordem); no PDF os títulos aparecem nessa ordem (média, unitário) — tests\test_manual.py
+- `coberto` **sumario lista as secoes com a pagina e o nome de cada uma e um link** (TC-656) — a capa traz "Sumário" com cada seção, o número da página onde ela de fato começa (descoberto numa primeira montagem e impresso numa segunda) e o título comprido cortado com reticências; toda seção começa em página nova; o nome de cada seção na capa é um link para ela, cobrindo só o título; nas outras páginas o único link é o "Voltar ao sumário" do rodapé (alta, unitário) — tests\test_manual.py
+- `coberto` **todo texto sublinhado do manual tem a mesma cor** (TC-657) — os links do texto saem sublinhados na cor do manual e o nome de cada seção no sumário usa essa mesma cor (alta, unitário) — tests\test_manual.py
+- `coberto` **manual em outro idioma le as secoes traduzidas e cai no portugues quando falta** (TC-658) — a primeira vem em inglês, a segunda fica em português, a ordem é a do português e a tradução do módulo inexistente é ignorada (alta, unitário) — tests\test_manual.py
+- `coberto` **secoes deixadas direto em secoes vao para a pasta pt** (TC-659) — a que não existia em `pt/` é movida para lá, a que já existia em `pt/` é a que vale e fica intacta, e `secoes/` fica só com subpastas e esse arquivo repetido (alta, unitário) — tests\test_manual.py
+- `coberto` **rodape traz o app o manual e a volta ao sumario** (TC-660) — todo rodapé traz "Loja · Manual do usuário" (EN: "Loja · User manual"); a capa não traz "Voltar"; da segunda página em (média, unitário) — tests\test_manual.py
+- `coberto` **rodape da capa traz a versao do manual** (TC-661) — o rodapé da capa (a página do sumário) traz "Manual vigente · versão 1.0" à direita (EN: "Current manual · version 1.0"), (média, unitário) — tests\test_manual.py
+- `coberto` **manual com uma secao so nao tem sumario** (TC-662) — não há "Sumário" nem link interno, e a seção começa na própria capa (média, unitário) — tests\test_manual.py
+- `coberto` **introducao e negrito aparecem na secao** (TC-663) — o texto aparece sem os asteriscos, o trecho em negrito usa a fonte em negrito e o subtítulo aparece (alta, unitário) — tests\test_manual.py
+- `coberto` **aviso tem icone e cor do tipo** (TC-664) — o título aparece em maiúsculas, o texto aparece e a cor do tipo (azul-petróleo, verde, âmbar) é usada, também numa barra fina na borda esquerda da caixa, que acompanha os cantos arredondados; sem título, só o texto (alta, unitário) — tests\test_manual.py
+- `coberto` **cartoes ficam lado a lado** (TC-665) — o primeiro e o segundo ficam na mesma altura, o segundo à direita do primeiro; o terceiro vem na fileira de baixo, na coluna da esquerda; cada cartão leva a barra fina na borda esquerda, na cor do app (os passos não) (média, unitário) — tests\test_manual.py
+- `coberto` **markdown invalido e recusado dizendo o arquivo e a linha** (TC-666) — o comando sai com 3 e a mensagem traz `secoes/cadastro.md`, a linha e o que esperava (alta, unitário) — tests\test_manual.py
+- `coberto` **manual sem secoes pede a primeira** (TC-667) — sai com 3, a mensagem manda criar a primeira com `sentry manual <modulo>` e nenhum PDF é gravado (média, unitário) — tests\test_manual.py
+- `coberto` **secao com roteiro apagado e recusada** (TC-668) — sai com 3 e a mensagem diz que nenhuma seção tem roteiro em `.sentry/training/`, e que sem roteiro não há tela para fotografar (média, unitário) — tests\test_manual.py
+- `coberto` **secao so de texto convive com as secoes de roteiro** (TC-669) — a seção só de texto não é alterada e entra no PDF, com os dois traços de `--install` visíveis; com `--photo`, a identidade que faltar vem da primeira (alta, unitário) — tests\test_manual.py
+- `coberto` **capa traz MANUAL DO USUARIO e o nome do app** (TC-670) — a capa traz `MANUAL DO USUÁRIO` (EN: `USER MANUAL`, sem o texto em português) e o nome do app embaixo; o texto sobre a faixa é branco em cor escura e escuro em cor clara (alta, unitário) — tests\test_manual.py
+- `coberto` **cabecalho mostra a secao da pagina** (TC-671) — a capa não traz "Seção" no cabeçalho; as páginas da primeira seção trazem "Seção 1" à direita, e a da segunda "Seção 2" (EN: "Section 2") (média, unitário) — tests\test_manual.py
+- `coberto` **pdf declara titulo autor e idioma** (TC-672) — o título é `<app> - MANUAL DO USUÁRIO`, o autor é o app, e o idioma é `pt-BR` ou `en` (média, unitário) — tests\test_manual.py
+- `coberto` **texto corrido do manual sai justificado** (TC-673) — o texto corrido sai justificado (espaço entre as palavras ajustado), e o título e o rodapé ficam com o alinhamento deles (média, unitário) — tests\test_manual.py
+- `coberto` **sem photo o pdf nao leva foto mesmo com fotos salvas** (TC-674) — o PDF sai sem nenhuma foto (crítica, unitário) — tests\test_manual_fotos.py
+- `coberto` **sem photo as fotos salvas continuam no disco** (TC-675) — os arquivos das fotos continuam na pasta do módulo (média, unitário) — tests\test_manual_fotos.py
+- `coberto` **sem photo o manual nao abre navegador nem consulta o app** (TC-676) — o PDF é gerado sem fotografar, sem ler o app e sem testar se ele responde (crítica, unitário) — tests\test_manual_fotos.py
+- `coberto` **sem photo e sem brand a identidade e a padrao com aviso** (TC-677) — o manual usa o nome do projeto, a cor neutra e nenhum logo, e a saída avisa o que preencher no `brand.md` (alta, unitário) — tests\test_manual_fotos.py
+- `coberto` **com photo as fotos entram no pdf** (TC-678) — o módulo é fotografado e o PDF leva as fotos dos passos do manual (crítica, unitário) — tests\test_manual_fotos.py
+- `coberto` **o modelo do GitHub lista o que a CI precisa dar** (TC-681) — o topo cita o histórico completo, a base (--base), o nome da branch (--task) e as dependências (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **o modelo do Azure lista o que a CI precisa dar** (TC-682) — o topo cita o histórico completo, a base (--base), o nome da branch (--task) e as dependências (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **os valores do serviço vêm marcados** (TC-683) — o do GitHub marca os valores como "Valores do GitHub", e o do Azure como "Valores do Azure Pipelines" e pede para conferir o nome das variáveis (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **os modelos continuam comparando com a base e passando a task** (TC-684) — os dois continuam YAML válido, com a base do pull request ou do commit anterior e o --task no review (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **mudanca so no site com spec propria e testes passando e aprovada** (TC-687) — o veredito é aprovado (crítica, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **spec escolhida pelo nome e nova tambem aprova** (TC-688) — o veredito é aprovado (alta, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **mudanca so no site sem spec nova ou alterada fica inconclusiva** (TC-689) — o veredito é inconclusivo e o motivo cita a spec (crítica, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **spec antiga escolhida pelo nome nao aprova mudanca no site** (TC-690) — o veredito é inconclusivo (alta, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **caso de navegador pulado nao aprova** (TC-691) — o veredito é reprovado e o motivo cita o caso (crítica, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **teste de navegador falhando reprova** (TC-692) — o veredito é reprovado (crítica, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **sem suite de navegador a mudanca no site fica inconclusiva** (TC-693) — o veredito segue inconclusivo (alta, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **o relatorio diz que a aprovacao veio dos casos do navegador** (TC-694) — ele diz que a aprovação veio dos casos testados no navegador, não por cobertura de linhas (alta, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **o relatorio diz por que a mudanca no site ficou sem prova** (TC-695) — ele diz o motivo (média, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **mudanca que tambem tem python continua julgada pela cobertura** (TC-696) — a regra do site não se aplica (crítica, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **mudanca so em texto nao e tratada como mudanca no site** (TC-697) — a regra do site não se aplica e o veredito segue como antes (média, integração) — tests\test_mudanca_so_no_site.py
+- `coberto` **mudanca so no site roda so os testes de python que leem o site** (TC-698) — só esses testes de Python rodam, a cobertura global não é informada e a mudança comprovada é aprovada (crítica, integração) — tests\test_site_roda_menos.py
+- `coberto` **sem a lista declarada a suite inteira continua rodando** (TC-699) — a suíte inteira roda, como antes (crítica, integração) — tests\test_site_roda_menos.py
+- `coberto` **lista que nao encontra arquivo nenhum roda a suite inteira** (TC-700) — a suíte inteira roda (alta, integração) — tests\test_site_roda_menos.py
+- `coberto` **mudanca com python roda a suite inteira mesmo com a lista** (TC-701) — a suíte inteira roda (crítica, integração) — tests\test_site_roda_menos.py
+- `coberto` **falha num teste que le o site reprova** (TC-702) — o veredito é reprovado (crítica, integração) — tests\test_site_roda_menos.py
+- `coberto` **o relatorio diz que a suite de python rodou em parte** (TC-703) — ele diz que só os testes que leem o site rodaram e que o restante não rodou (alta, integração) — tests\test_site_roda_menos.py
+- `coberto` **execucao parcial nao e reaproveitada como completa** (TC-704) — a parcial não serve (crítica, integração) — tests\test_site_roda_menos.py
+- `coberto` **mudanca em python que nao afeta o site pula o navegador** (TC-705) — a suíte de navegador não roda e a de Python roda inteira (crítica, integração) — tests\test_navegador_so_quando_precisa.py
+- `coberto` **casos de navegador que nao rodaram aparecem como nao executados** (TC-706) — os casos provados só por ele não aparecem como cobertos e o relatório avisa (crítica, integração) — tests\test_navegador_so_quando_precisa.py
+- `coberto` **sem a lista declarada o navegador continua rodando** (TC-707) — a suíte de navegador roda (crítica, integração) — tests\test_navegador_so_quando_precisa.py
+- `coberto` **mudanca num arquivo da lista roda o navegador** (TC-708) — a suíte de navegador roda (crítica, integração) — tests\test_navegador_so_quando_precisa.py
+- `coberto` **mudanca no site junto com python roda o navegador** (TC-709) — a suíte de navegador roda (crítica, integração) — tests\test_navegador_so_quando_precisa.py
+- `coberto` **spec nova com caso de navegador roda o navegador** (TC-710) — a suíte de navegador roda (alta, integração) — tests\test_navegador_so_quando_precisa.py
+- `coberto` **status e arvore sem mudanca rodam o navegador** (TC-711) — a suíte de navegador roda (alta, integração) — tests\test_navegador_so_quando_precisa.py
+- `coberto` **rejeita slug que escapa da pasta de specs** (TC-712) — levanta `ValueError` mencionando que o caminho aponta para fora (crítica, unitário) — tests\test_analyze.py
+- `coberto` **rejeita slug com caminho absoluto** (TC-713) — levanta `ValueError` mencionando que o caminho aponta para fora (crítica, unitário) — tests\test_analyze.py
+- `coberto` **aceita slug valido** (TC-714) — devolve o caminho resolvido de `.sentry/specs/demo/CASES.md` (alta, unitário) — tests\test_analyze.py
+- `coberto` **sem slug e sem nenhuma spec, recusa com erro claro** (TC-715) — levanta `ValueError` mencionando que nenhuma matriz de casos foi (alta, unitário) — tests\test_analyze.py
+- `coberto` **sem slug e com mais de uma spec, pede para escolher com --spec** (TC-716) — levanta `ValueError` mencionando que múltiplas specs foram (alta, unitário) — tests\test_analyze.py
+- `coberto` **severidade invalida no sentry.toml e ignorada, nao quebra a leitura** (TC-719) — a entrada inválida some da política (sem sobrescrita), e a (média, unitário) — tests\test_analyze.py
+- `coberto` **classe nao aplicavel some dos achados e aparece como limitacao registrada** (TC-724) — as classes justificadas não geram achado `missing-equivalence-class` (média, unitário) — tests\test_analyze.py
+- `coberto` **nome do projeto vem do toml, com o diretorio como fallback** (TC-725) — `run.project` é `"cobranca-api"`, não o nome do diretório (média, unitário) — tests\test_analyze.py
+- `coberto` **hook install cria o pre-commit que chama o review e bloqueia reprovado e inconclusivo** (TC-726) — o arquivo pre-commit existe, chama `sentry review --spec all`, bloqueia o commit com código de saída maior que 1 e deixa passar a ressalva (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **instalar de novo não duplica nada** (TC-727) — o arquivo continua igual, com uma só chamada ao review, e o comando diz que o hook já estava instalado (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **hook de outra pessoa não é sobrescrito** (TC-728) — o arquivo não muda, o comando sai com código de infraestrutura e diz que existe outro hook e como seguir (crítica, unitário) — tests\test_hook_de_commit.py
+- `coberto` **com force o hook de outra pessoa é guardado antes de ser trocado** (TC-729) — o hook antigo fica guardado em `pre-commit.antes-do-sentry` e o pre-commit passa a ser o do Sentry (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **fora de um repositório Git o comando explica** (TC-730) — nada é criado e o comando diz que a pasta não é um repositório Git (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **hook remove apaga só o hook do Sentry** (TC-731) — o do Sentry é apagado e o de outra pessoa continua intacto, com um aviso (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **o hook respeita a pasta de hooks configurada no Git** (TC-732) — o pre-commit é criado na pasta configurada, e não em `.git/hooks` (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **hook install com ci cria o modelo de workflow sem sobrescrever** (TC-733) — o workflow é criado na primeira, roda `sentry review --spec all` e falha com código maior que 1; na segunda, o arquivo existente não muda (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **sem o git instalado o comando explica em vez de quebrar** (TC-734) — nada é criado e o comando diz que a pasta não é um repositório Git, sem mostrar erro técnico (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **pre-commit ilegível conta como hook de outra pessoa** (TC-735) — o arquivo não é tocado e o comando sai com código de infraestrutura (média, unitário) — tests\test_hook_de_commit.py
+- `coberto` **pedido novo e acrescentado sem apagar o primeiro** (TC-747) — o PROMPT.md mantém o pedido original e ganha uma seção `Mudança de pedido` com a data e o texto novo (alta, integração) — tests\test_pedido_que_muda.py
+- `coberto` **mesmo pedido repetido nao duplica** (TC-748) — o PROMPT.md não muda (alta, integração) — tests\test_pedido_que_muda.py
+- `coberto` **new sem prompt numa spec existente nao mexe** (TC-749) — o PROMPT.md não muda (alta, integração) — tests\test_pedido_que_muda.py
+- `coberto` **o comando avisa que o pedido foi atualizado** (TC-750) — a saída diz que o pedido foi atualizado no PROMPT.md (alta, integração) — tests\test_pedido_que_muda.py
+- `coberto` **repositório sem commit conta os arquivos como novos** (TC-751) — os dois arquivos aparecem como novos, sem erro, e a base é a árvore vazia (alta, unitário) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **commit raiz com a árvore limpa conta tudo como novo** (TC-752) — os arquivos do commit aparecem como novos e a base é a árvore vazia (alta, unitário) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **commit raiz com edição não commitada mede só a edição** (TC-753) — só o arquivo editado aparece, como modificado, e a base é o commit atual (alta, unitário) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **do segundo commit em diante a árvore limpa continua sem mudança** (TC-754) — nenhum arquivo aparece e não há erro (alta, unitário) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **fora de um repositório continua com erro** (TC-755) — o erro diz que o diretório não é um repositório Git (média, unitário) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **--base que não existe continua com erro** (TC-756) — o erro diz que a referência Git é inválida (alta, unitário) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **a prova de falha prévia do primeiro commit parte de uma pasta vazia** (TC-757) — a pasta extraída fica vazia e a base é identificada como a árvore vazia (alta, unitário) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **no primeiro commit nenhum arquivo é intocado** (TC-758) — a resposta é vazia (média, unitário) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **template do promo em portugues fixa as cinco cenas na ordem** (TC-760) — o texto traz as cinco cenas numeradas de 1 a 5, na ordem gancho, uso, fluxo, resultado e fecho (alta, contrato) — tests\test_promo.py
+- `coberto` **template do promo em ingles fixa as mesmas cinco cenas** (TC-761) — o texto traz as mesmas cinco cenas, na mesma ordem, e continua pedindo todo texto em inglês (alta, contrato) — tests\test_promo.py
+- `coberto` **template fixa o formato e a duracao maxima do video** (TC-762) — o texto pede 1920x1080, no máximo 60 segundos, e o logo e o acento do brand.md nas cenas, com os mesmos números que a conferência usa (alta, contrato) — tests\test_promo.py
+- `coberto` **gancho do promo nomeia o problema que o produto resolve** (TC-777) — a cena 1 pede o logo, o nome, a frase do que o produto faz e uma linha que nomeia o problema que ele resolve (alta, contrato) — tests\test_promo.py
+- `coberto` **gancho do promo em ingles nomeia o problema que o produto resolve** (TC-778) — a cena 1 pede o logo, o nome, a frase do que o produto faz e uma linha que nomeia o problema que ele resolve (alta, contrato) — tests\test_promo.py
+- `coberto` **cenas uso e fluxo se adaptam ao tipo de produto em portugues** (TC-779) — as cenas 2 e 3 pedem o comando digitado e a saída real para linha de comando ou biblioteca, e a tela principal real e as telas e ações em sequência para produto com interface (crítica, contrato) — tests\test_promo.py
+- `coberto` **cenas uso e fluxo se adaptam ao tipo de produto em ingles** (TC-780) — as cenas 2 e 3 pedem as duas variantes, como no template em português (crítica, contrato) — tests\test_promo.py
+- `coberto` **template manda mostrar telas reais e proibe inventar tela** (TC-781) — o texto manda capturar o app em execução ou usar as imagens já arquivadas do projeto, proíbe desenhar uma tela que não existe e manda mostrar o terminal e avisar na resposta quando não houver tela real (crítica, contrato) — tests\test_promo.py
+- `coberto` **template deixa a instalacao so para o fecho** (TC-782) — o texto diz que os comandos de instalação ou de subida do ambiente só aparecem no fecho (alta, contrato) — tests\test_promo.py
+- `coberto` **ajuste preserva as cinco cenas na ordem e o formato** (TC-783) — as cinco cenas seguem numeradas de 1 a 5 na ordem gancho, uso, fluxo, resultado e fecho, com 1920x1080 e no máximo 60 segundos (alta, contrato) — tests\test_promo.py
+- `coberto` **rastreabilidade reconhece teste de qualquer stack** (TC-784) — sem marcador, o cenário fica não coberto e o arquivo é apontado (crítica, unitário) — tests\test_traceability.py
+- `coberto` **marcador declarado funciona com comentario de qualquer linguagem** (TC-785) — o cenário com aquele nome aparece como coberto, mesmo o nome (alta, unitário) — tests\test_traceability.py
+- `coberto` **diretorio de teste declarado substitui os padroes** (TC-786) — sem a declaração o cenário sai não coberto; com (alta, unitário) — tests\test_traceability.py
+- `coberto` **arquivo de teste ilegivel nao derruba a rastreabilidade** (TC-787) — o cenário aparece coberto pelo arquivo válido, sem exceção (alta, unitário) — tests\test_traceability.py
+- `coberto` **vendor nao e varrido em busca de teste** (TC-788) — o cenário permanece não coberto — o diretório vendor não entra (alta, unitário) — tests\test_traceability.py
+- `coberto` **marcador declarado casa com o caso mesmo sem acento** (TC-789) — o cenário aparece coberto, sem entrar em (crítica, unitário) — tests\test_traceability.py
+- `coberto` **palavras genericas nao produzem vinculo por semelhanca** (TC-790) — o cenário permanece não coberto — a semelhança de só palavras (crítica, unitário) — tests\test_traceability.py
+- `coberto` **semelhanca real sem marcador vira so sugestao** (TC-791) — o cenário fica sem teste e o arquivo aparece como sugestão (alta, unitário) — tests\test_traceability.py
+- `coberto` **relatorio lista primeiro so os casos que pedem atencao** (TC-792) — uma seção `Casos que pedem atenção` vem antes da evidência e lista só os que não estão cobertos (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **casos cobertos e classes nao aplicaveis ficam no fim** (TC-793) — a matriz de casos e as classes não aplicáveis vêm depois da evidência (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **o relatorio conta os casos no contexto** (TC-794) — o contexto traz uma linha com o total de casos e a contagem por status (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **review mostra o resumo e o caminho do relatorio** (TC-795) — o terminal mostra o topo do relatório e o caminho do arquivo completo, sem a matriz de casos (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **sentry report continua mostrando o relatorio inteiro** (TC-796) — o terminal mostra o relatório completo, com a matriz de casos (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **erros de infraestrutura continuam visiveis no resumo** (TC-797) — o resumo do terminal mostra os erros de infraestrutura (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **check do review resume avisos e classes nao aplicaveis** (TC-798) — a saída traz uma linha com a contagem em vez de uma linha por classe (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **check sozinho continua listando cada classe** (TC-799) — cada classe aparece em uma linha (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **o check de todas as specs nao lista todos os nomes** (TC-800) — o rótulo mostra só a quantidade de specs (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **muitas limitacoes viram uma contagem no resumo** (TC-801) — o resumo do terminal traz a contagem das limitações e não cada uma (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **poucas limitacoes continuam no resumo** (TC-802) — o resumo do terminal mostra cada limitação (alta, integração) — tests\test_relatorio_mais_facil.py
+- `coberto` **achados aparecem antes da evidência bruta** (TC-803) — `## Achados` aparece antes de `### Arquivos alterados` e de (média, unitário) — tests\test_contextual_reporting.py
+- `coberto` **identificador do caso não repete o nome legível** (TC-804) — o nome legível aparece em destaque (`**rejeita slug vazio**`) e (baixa, unitário) — tests\test_contextual_reporting.py
+- `coberto` **veredito vem com explicacao do que significa** (TC-805) — a linha do veredito inclui a explicação prática daquele status (baixa, unitário) — tests\test_contextual_reporting.py
+- `coberto` **achado mostra a regra que disparou** (TC-806) — o nome da regra aparece entre crases (`` `test-failing` ``) (média, unitário) — tests\test_contextual_reporting.py
+- `coberto` **classe nao aplicavel aparece separada das limitacoes reais** (TC-807) — `## Limitações` aparece antes de `## Classes não aplicáveis`, e (média, unitário) — tests\test_contextual_reporting.py
+- `coberto` **o nome da task vira nome de arquivo seguro** (TC-812) — feature/login vira latest-feature-login.md, refs/heads/fix/cadastro vira latest-fix-cadastro.md, ../fora vira um nome dentro da pasta sem barra nem ponto-ponto, e o nome vazio é recusado com mensagem (alta, unitário) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o relatório local não é confundido com o de uma task** (TC-814) — só o latest.md é devolvido, e o da task nunca é apagado nem trocado por uma rodada sem --task (alta, unitário) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o modelo de CI do GitHub passa a task e não guarda o relatório** (TC-823) — o review recebe --task com o nome da branch do push ou do PR, e não há passo de artifact nem de resumo (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **o pipeline do Azure passa a task e não guarda o relatório** (TC-824) — o review recebe --task com o nome da branch, com o prefixo refs/heads/ tirado pelo Sentry, e não há passo de artefato nem de resumo (alta, unitário) — tests\test_hook_de_commit.py
+- `coberto` **base compara a partir do ponto em que a branch divergiu** (TC-837) — só as alterações da branch aparecem; o commit que entrou em `main` depois da (crítica, unitário) — tests\test_git_context.py
+- `coberto` **contagem de ponta a ponta soma todos os grupos do relatorio** (TC-840) — passados, falhos e pulados somam todos os grupos (alta, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **caso de frontend recebe o resultado do proprio teste** (TC-841) — cada caso sai coberto, falhou ou não executado; sem resultado próprio, continua parcial (alta, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **run diz o motivo do veredito o teste que falhou e o proximo passo** (TC-842) — a saída traz o achado, o nome do teste e os comandos para ver mais (alta, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **raise em arquivo de teste nao conta como caminho de erro** (TC-843) — só a do app é cobrada (média, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **a suite roda sem as variaveis locais do git** (TC-844) — ela não as recebe, e as variáveis de autoria continuam (alta, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **spec invalida que a mudanca nao tocou nao reprova o review** (TC-845) — o veredito não reprova por ela, e a saída avisa qual é (alta, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **spec invalida que a mudanca tocou continua reprovando** (TC-846) — o veredito reprova com `case-spec-invalid` (crítica, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **spec invalida fora do git continua reprovando** (TC-847) — o veredito reprova com `case-spec-invalid` (crítica, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **analise de uma lista de specs continua funcionando** (TC-848) — ela roda só as specs da lista, sem erro (crítica, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **check all continua acusando qualquer spec invalida** (TC-849) — o código de saída é 1 (alta, unitário) — tests\test_run_review_confiavel.py
+- `coberto` **falha sem contagem no resumo ainda conta como reprovacao** (TC-853) — a execução sai como reprovada, com pelo menos uma reprovação contada (alta, unitário) — tests\test_execution_evidence.py
+- `coberto` **processo morto por sinal e inconclusivo** (TC-854) — a execução sai como não executada, com erro de infraestrutura (média, unitário) — tests\test_execution_evidence.py
+- `coberto` **saida longa e truncada sem perder o resumo** (TC-855) — a evidência é truncada mas mantém o resumo final, e a contagem vem dele (baixa, unitário) — tests\test_execution_evidence.py
+- `coberto` **digitar usa o valor da variavel de ambiente** (TC-856) — o passo digita o valor da variável (crítica, unitário) — tests\test_training_legendas.py
+- `coberto` **variavel ausente do ambiente e lida do env do projeto** (TC-857) — o passo digita o valor do `.env`, sem as aspas (alta, unitário) — tests\test_training_legendas.py
+- `coberto` **ambiente do processo vence o env do projeto** (TC-858) — vale o valor do ambiente (média, unitário) — tests\test_training_legendas.py
+- `coberto` **check recusa senha escrita a mao em campo de senha** (TC-860) — o erro diz o passo e manda usar `${NOME}`, sem repetir o valor escrito (crítica, unitário) — tests\test_training_legendas.py
+- `coberto` **check aceita campo de senha com referencia** (TC-861) — nenhum erro (alta, unitário) — tests\test_training_legendas.py
+- `coberto` **campo que nao e de senha aceita valor literal** (TC-862) — nenhum erro (média, unitário) — tests\test_training_legendas.py
+- `coberto` **manual e slides continuam com a referencia** (TC-865) — o valor segue como `${SENHA_DO_APP}`, e o valor da variável não aparece em nada que o Sentry grava (alta, unitário) — tests\test_training_legendas.py
+- `coberto` **arquivo de nome parecido nao e excluido** (TC-874) — nenhum deles é excluído do diff (média, unitário) — tests\test_git_context.py
+- `coberto` **exclusao nao depende de leitura possivel do arquivo** (TC-875) — o arquivo é tratado como mudança do usuário e permanece no diff, sem exceção (média, unitário) — tests\test_git_context.py
+- `coberto` **arquivos gerados pelo proprio Sentry ficam fora do diff** (TC-876) — todos são reconhecidos como gerados pelo próprio Sentry; uma skill de outra (alta, unitário) — tests\test_git_context.py
+- `coberto` **promo recusa idioma desconhecido** (TC-879) — o comando recusa listando `pt` e `en`, sai com código diferente de zero e não (média, unitário) — tests\test_promo.py
+- `coberto` **promo para quando o claude nao esta no PATH** (TC-880) — o comando diz que falta o agente e qual executável procurou, sai com código diferente (crítica, unitário) — tests\test_promo.py
+- `coberto` **promo para quando o ffmpeg esta ausente** (TC-883) — o comando diz que falta o `ffmpeg`, sai com código diferente de zero e não (alta, unitário) — tests\test_promo.py
+- `coberto` **roteiro valido e aceito** (TC-888) — os passos são devolvidos na ordem declarada, sem erros (crítica, unitário) — tests\test_training.py
+- `coberto` **modulo com nome simples localiza o roteiro** (TC-889) — o caminho devolvido é `.sentry/training/login-de-usuario.json` (alta, unitário) — tests\test_training.py
+- `coberto` **modulo com separador de caminho e recusado** (TC-890) — o comando recusa o nome, sai com código diferente de zero e não lê o arquivo (crítica, unitário) — tests\test_training.py
+- `coberto` **modulo com nome longo demais e recusado** (TC-891) — o comando recusa com mensagem clara em vez de falhar com erro do sistema (baixa, unitário) — tests\test_training.py
+- `coberto` **modulo sem roteiro e recusado** (TC-892) — o comando diz qual arquivo esperava, sai com código diferente de zero e não (alta, unitário) — tests\test_training.py
+- `coberto` **roteiro com json invalido aponta o erro** (TC-893) — o erro cita o arquivo, a linha e a coluna, e o comando sai com código diferente (alta, unitário) — tests\test_training.py
+- `coberto` **passo sem fala e recusado** (TC-894) — o erro cita o número do passo e o campo ausente, e nada é gravado (alta, unitário) — tests\test_training.py
+- `coberto` **acao desconhecida e recusada** (TC-895) — o erro lista as ações aceitas e o comando sai com código diferente de zero (alta, unitário) — tests\test_training.py
+- `coberto` **acao com seletor vazio e recusada** (TC-896) — o erro cita o passo e informa que o seletor está vazio (média, unitário) — tests\test_training.py
+- `coberto` **training para quando falta uma dependencia** (TC-899) — o comando nomeia a dependência que falta e como instalá-la, sai com código (crítica, unitário) — tests\test_training.py
+- `coberto` **template dos slides fixa o layout por tipo e o logo na capa e no fecho** (TC-916) — o texto descreve a capa (logo, título grande, subtítulo), o slide de passo (número grande na cor de acento, título e corpo curto) e o fecho (frase final, próximo passo e logo), e mantém o que já pedia: palco de 1920x1080, identidade do brand.md e o HTML exatamente no caminho de saída (alta, contrato) — tests\test_slides_render.py
+- `coberto` **slides cria o esqueleto com a capa, os passos e o fechamento** (TC-924) — `.sentry/slides/cadastro.md` existe, com `modulo: cadastro` no topo, o título do roteiro como `# Título`, o bloco `:::passos` com os três passos e um slide `## Fechamento` com um comentário a preencher (crítica, unitário) — tests\test_slides.py
+- `coberto` **a ordem do esqueleto e capa, passos e fechamento** (TC-925) — o `# Título` vem antes do bloco `:::passos`, e o bloco vem antes do slide `## Fechamento` (média, unitário) — tests\test_slides.py
+- `coberto` **os passos sao os mesmos do manual e pulam os marcados com manual false** (TC-926) — o bloco `:::passos` não traz esse passo e numera os demais de novo, a partir de 1 (alta, unitário) — tests\test_slides.py
+- `coberto` **com --lang en os rotulos do esqueleto saem em ingles** (TC-927) — o slide de fechamento se chama `## Closing` e o comentário a preencher está em inglês; as falas dos passos ficam como no roteiro (média, unitário) — tests\test_slides.py
+- `coberto` **rodar de novo reescreve so o bloco de passos** (TC-928) — a fala do passo 2 está atualizada, e a capa, o fechamento e o slide extra estão exatamente como o dev os deixou (crítica, unitário) — tests\test_slides.py
+- `coberto` **rodar de novo sem mudanca no roteiro nao altera o arquivo** (TC-929) — o conteúdo do arquivo fica idêntico byte a byte (alta, unitário) — tests\test_slides.py
+- `coberto` **o que o dev editou dentro do bloco de passos e substituido** (TC-930) — a fala volta a ser a do roteiro (quem quer mudar um passo muda o roteiro) (média, unitário) — tests\test_slides.py
+- `coberto` **modulo sem roteiro e recusado e nada e criado** (TC-931) — o erro diz que o roteiro não foi encontrado, o código de saída indica falha de infraestrutura e `.sentry/slides/` não é criada (alta, unitário) — tests\test_slides.py
+- `coberto` **slides recusa modulo com separador de caminho** (TC-932) — o erro diz que o nome é inválido, e nada é lido nem criado fora de `.sentry/slides/` (alta, unitário) — tests\test_slides.py
+- `coberto` **slides recusa idioma desconhecido** (TC-933) — o erro lista `pt` e `en` e nada é criado (média, unitário) — tests\test_slides.py
+- `coberto` **o prompt de slides traz o titulo o idioma o destino e os slides sem comentarios** (TC-945) — o prompt cita o título, o idioma `português do Brasil`, o caminho exato de saída `.sentry/slides/<modulo>-pt.html` e o Markdown dos slides, sem o bloco do topo e sem os comentários (crítica, unitário) — tests\test_slides_render.py
+- `coberto` **o prompt de slides nao pede previews de estilo nem permite cor fora do brand** (TC-946) — o prompt diz que a identidade é a do `.sentry/brand.md`, proíbe prévias, presets e cor ou fonte fora do brand, pede um HTML único com um `<section class="slide">` por slide num palco de 1920x1080, e pede para salvar exatamente no caminho de saída (crítica, unitário) — tests\test_slides_render.py
+- `coberto` **o prompt de slides leva os tokens do brand e o bloco de estilo do texto** (TC-947) — o prompt traz o bloco de identidade com os cinco valores e o bloco de estilo com o modo procedimento "até 15 palavras por frase" (alta, unitário) — tests\test_slides_render.py
+- `coberto` **esqueleto promocional tem a estrutura fixa** (TC-966) — `.sentry/slides/<módulo>-promo.md` nasce com capa, Problema, Solução, Prova e Chamada, sem bloco de passos (alta, unitário) — tests\test_slides_promo.py
+- `coberto` **o deck de ensino continua o mesmo** (TC-967) — o deck é `.sentry/slides/<módulo>.md`, com o bloco de passos, como antes (alta, unitário) — tests\test_slides_promo.py
+- `coberto` **tipo desconhecido é recusado** (TC-968) — erro claro que lista `ensino` e `promo`, e nenhum arquivo é criado (média, unitário) — tests\test_slides_promo.py
+- `coberto` **prompt promocional usa o briefing** (TC-969) — ele traz o briefing e o deck promo, e não o texto de passos de ensino (alta, unitário) — tests\test_slides_promo.py
+- `coberto` **spec repetida no run e recusada com aviso** (TC-970) — nada é analisado e a mensagem diz que só pode uma spec por vez e cita --spec all (alta, unitário) — tests\test_spec_uma_por_vez.py
+- `coberto` **spec repetida no review e no watch tambem e recusada** (TC-971) — os dois recusam com a mesma mensagem (alta, unitário) — tests\test_spec_uma_por_vez.py
+- `coberto` **uma spec so continua aceita** (TC-972) — o nome da spec é lido normalmente (alta, unitário) — tests\test_spec_uma_por_vez.py
+- `coberto` **status reporta cobertura alterada igual a cobertura global** (TC-973) — a cobertura "alterada" reportada é igual à cobertura global, porque todo (crítica, unitário) — tests\test_status.py
+- `coberto` **sentry run comum nao trata a cobertura alterada como a global** (TC-974) — a cobertura alterada reportada continua diferente da global (média, unitário) — tests\test_status.py
+- `coberto` **arquivo com 0% de cobertura entra na secao de arquivos sem teste alcancando** (TC-975) — o arquivo aparece na seção "arquivos sem nenhum teste alcançando" (crítica, unitário) — tests\test_status.py
+- `coberto` **arquivo com cobertura maior que zero nao entra na secao** (TC-976) — o arquivo não aparece na seção "arquivos sem nenhum teste alcançando" (alta, unitário) — tests\test_status.py
+- `coberto` **status nunca reaproveita execucao do cache** (TC-979) — a suíte é executada de novo, sem voltar do cache (crítica, unitário) — tests\test_status.py
+- `coberto` **a suite em paralelo leva a cobertura de todos os processos ao relatorio** (TC-982) — as linhas executadas por qualquer processo aparecem no relatório (crítica, integração) — tests\test_suite_em_paralelo.py
+- `coberto` **dados que sobraram de outra execucao paralela nao entram na medicao** (TC-983) — ele é descartado antes da execução (crítica, integração) — tests\test_suite_em_paralelo.py
+- `coberto` **sem paralelo nada muda na medicao** (TC-984) — a medição é a de antes e outros arquivos não são apagados (crítica, integração) — tests\test_suite_em_paralelo.py
+- `coberto` **o prompt do promo em portugues sai identico ao de hoje sem brand.md nem promo.md** (TC-985) — o texto, até o bloco de estilo do texto (etapa 4), é exatamente o que `PROMPTS["pt"]` tinha antes desta mudança (crítica, unitário) — tests\test_prompts.py
+- `coberto` **o prompt do promo em ingles sai identico ao de hoje** (TC-986) — o texto, até o bloco de estilo do texto (etapa 4), é exatamente o que `PROMPTS["en"]` tinha antes desta mudança (crítica, unitário) — tests\test_prompts.py
+- `coberto` **o prompt do training sai identico ao de hoje sem brand.md** (TC-987) — o texto, com o JSON dos passos e sem o bloco de estilo do texto (etapa 4), é exatamente o que `montar_prompt` produzia antes desta mudança (crítica, unitário) — tests\test_prompts.py
+- `coberto` **o template do projeto sobrescreve o do pacote** (TC-988) — o prompt é o texto do projeto, e o do pacote não é usado (alta, unitário) — tests\test_prompts.py
+- `coberto` **o override de um idioma nao afeta o outro** (TC-989) — o prompt é o do pacote, igual ao de hoje (média, unitário) — tests\test_prompts.py
+- `coberto` **chaves que nao sao variaveis ficam como estao** (TC-990) — esses trechos aparecem no prompt exatamente como foram escritos (média, unitário) — tests\test_prompts.py
+- `coberto` **os tokens preenchidos do brand.md entram no prompt do promo** (TC-999) — o prompt termina com um bloco de identidade que traz esses três valores, diz para não inventar cor nem fonte fora deles, e não cita nenhum token vazio (crítica, unitário) — tests\test_prompts.py
+- `coberto` **a prosa do brand.md entra no prompt sem os comentarios** (TC-1000) — o parágrafo aparece no bloco de identidade e o comentário não (alta, unitário) — tests\test_prompts.py
+- `coberto` **o bloco de identidade do promo em ingles sai em ingles** (TC-1001) — o cabeçalho do bloco de identidade está em inglês e o valor da cor aparece igual (média, unitário) — tests\test_prompts.py
+- `coberto` **o esqueleto vazio do brand.md nao muda o prompt** (TC-1002) — o prompt é idêntico ao de um projeto sem `brand.md` (crítica, unitário) — tests\test_prompts.py
+- `coberto` **o training tambem recebe o bloco de identidade** (TC-1003) — o bloco de identidade vem antes da linha "Passos:" e os passos continuam no fim, intactos (alta, unitário) — tests\test_prompts.py
+- `coberto` **o briefing do promo.md entra no prompt do promo** (TC-1006) — o briefing aparece no prompt, num bloco rotulado, depois da instrução principal (alta, unitário) — tests\test_prompts.py
+- `coberto` **promo.md vazio ou so com comentarios nao muda o prompt** (TC-1007) — o prompt é idêntico ao de um projeto sem `promo.md` (média, unitário) — tests\test_prompts.py
+- `coberto` **o promo.md nao entra no prompt do training** (TC-1008) — o briefing não aparece no prompt do training (média, unitário) — tests\test_prompts.py
+- `coberto` **teste que passava antes da mudanca reprova** (TC-1009) — o veredito é reprovado e o achado cita o caso (crítica, integração) — tests\test_falha_antes.py
+- `coberto` **teste que falhava antes e passa depois prova a mudanca** (TC-1010) — o veredito é aprovado e o caso conta como provado (crítica, integração) — tests\test_falha_antes.py
+- `coberto` **caso com comportamento preservado nao e cobrado** (TC-1011) — o Sentry não cobra a falha prévia e aprova (crítica, integração) — tests\test_falha_antes.py
+- `coberto` **teste que a mudanca nao tocou nao e conferido** (TC-1012) — o Sentry não roda o teste contra o código de antes (alta, integração) — tests\test_falha_antes.py
+- `coberto` **teste que nao e de pytest fica como nao verificado** (TC-1013) — o caso consta como não verificado e não bloqueia (alta, integração) — tests\test_falha_antes.py
+- `coberto` **o relatorio diz quantos casos provaram a mudanca** (TC-1014) — o relatório traz a contagem e a base usada (alta, integração) — tests\test_falha_antes.py
+- `coberto` **sem executar os testes ou no status nada e conferido** (TC-1015) — a falha prévia não é conferida (média, integração) — tests\test_falha_antes.py
+- `coberto` **o projeto pode baixar a severidade da falha previa** (TC-1016) — o veredito segue a política declarada (média, integração) — tests\test_falha_antes.py
+- `coberto` **comportamento com valor invalido e recusado pelo check** (TC-1017) — o check aponta o valor inválido (média, integração) — tests\test_falha_antes.py
+- `coberto` **parametrizado com uma rodada pulada e as outras passando conta como rodado** (TC-1018) — o caso conta como coberto e nenhum achado diz que o teste não rodou (alta, integração) — tests\test_parametrizado_pulado.py
+- `coberto` **parametrizado com todas as rodadas puladas conta como pulado** (TC-1019) — o caso consta como não executado e o achado diz que o teste não rodou (alta, integração) — tests\test_parametrizado_pulado.py
+- `coberto` **parametrizado com uma rodada pulada e outra falhando nao conta como pulado** (TC-1020) — o teste não consta como pulado (alta, integração) — tests\test_parametrizado_pulado.py
+- `coberto` **duas hunks no mesmo arquivo acumulam em vez de sobrescrever** (TC-1021) — as linhas das duas hunks aparecem, em ordem crescente e sem repetição (crítica, unitário) — tests\test_git_context.py
+- `coberto` **hunk que so remove linhas nao apaga as demais do arquivo** (TC-1022) — a remoção não contribui linha alguma e as linhas adicionadas permanecem (alta, unitário) — tests\test_git_context.py
+- `coberto` **hunk sem contagem explicita vale uma linha** (TC-1023) — exatamente a linha indicada é registrada (média, unitário) — tests\test_git_context.py
+- `coberto` **muitas hunks no mesmo arquivo e nenhuma e perdida** (TC-1024) — todas as linhas de todos os blocos estão presentes (alta, unitário) — tests\test_git_context.py
+- `coberto` **hunk de arquivo removido nao e atribuida ao arquivo anterior** (TC-1025) — as hunks do arquivo removido não entram nas linhas do arquivo anterior (alta, unitário) — tests\test_git_context.py
+- `coberto` **arquivo novo ilegivel nao derruba a leitura do diff** (TC-1027) — o arquivo ilegível fica sem `changed_lines`, mas o resto do diff (incluindo o (alta, unitário) — tests\test_git_context.py
+- `coberto` **template do training fixa o formato e a faixa de legenda** (TC-1028) — o texto pede 1920x1080, a faixa de legenda de 120 px embaixo com a gravação reduzida e centralizada acima dela, a fonte do corpo e as cores de texto e de fundo do brand.md, uma legenda por passo, nenhuma abertura nem encerramento, e a duração da gravação com no máximo 5 s a mais (alta, contrato) — tests\test_training.py
+- `coberto` **training desenha uma legenda por passo na faixa fixa** (TC-1038) — há exatamente uma legenda por passo, incluindo os de `"manual": false`, todas na faixa de 120 px embaixo, com a gravação em 1707x960 centralizada em cima e a linha de acento entre elas (crítica, unitário) — tests\test_training_legendas.py
+- `coberto` **legenda fica na tela ate o inicio do proximo passo** (TC-1039) — a legenda 1 vai de 1,5 s a 6,0 s, a 2 de 6,0 s a 11,0 s, e a última, de 11,0 s ao fim da gravação (alta, unitário) — tests\test_training_legendas.py
+- `coberto` **legenda usa as cores e a fonte do brand** (TC-1040) — o fundo, o texto e a linha usam essas três cores, e a fonte é a procurada para `fonte_corpo` (alta, unitário) — tests\test_training_legendas.py
+- `coberto` **sem brand a legenda usa cores e fonte padrao** (TC-1041) — usa o fundo escuro, o texto claro e o acento padrão do Sentry, e uma fonte reserva do sistema (alta, unitário) — tests\test_training_legendas.py
+- `coberto` **texto longo quebra em linhas e reduz a fonte** (TC-1042) — a de 40 fica em uma linha de 38 px, a de 120 em duas linhas de 38 px, e a de 260 em três linhas de 28 px, sem passar da largura da faixa (alta, unitário) — tests\test_training_legendas.py
+- `coberto` **primeiro passo ir para a propria base nao recarrega a pagina** (TC-1053) — o navegador não é mandado para nenhuma página (crítica, unitário) — tests\test_training.py
+- `coberto` **ir para outra pagina no primeiro passo ainda navega** (TC-1054) — o navegador vai para `http://app:3000/login` (alta, unitário) — tests\test_training.py
+- `coberto` **primeiro passo ir para a pagina em que a base terminou nao recarrega** (TC-1055) — o navegador não é mandado para nenhuma página (alta, unitário) — tests\test_training.py
+- `coberto` **ir para a base depois do primeiro passo navega** (TC-1056) — o navegador vai para a base (alta, unitário) — tests\test_training.py
+- `coberto` **promo recusa agente declarado sem o marcador do pedido** (TC-1063) — sai com código de infraestrutura e a mensagem explica o formato esperado, sem acionar agente nenhum (alta, unitário) — tests\test_promo.py
+- `coberto` **wordmark vai do branco ao verde em degrade** (TC-1067) — são seis linhas, a primeira branca, a última no verde #39ff14, cada uma num tom intermediário, sem verde escuro, e a versão no verde vivo (média, unitário) — tests\test_terminal_ui.py
+
+### Integração
+
+- `coberto` **analise nao altera o guia nem a skill editados** (TC-17) — o texto do usuário continua nos dois arquivos (crítica, integração) — tests\test_analise_sem_init.py
+- `coberto` **analise em projeto sem init nao cria arquivos de configuracao** (TC-18) — não nascem `AGENT-SENTRY.md`, skill, `sentry.toml`, `brand.md` nem `.gitignore` na raiz (crítica, integração) — tests\test_analise_sem_init.py
+- `coberto` **estado local de projeto sem init fica fora do git** (TC-19) — o Git ignora o banco, as execuções e os relatórios, inclusive o `latest-*.md` (alta, integração) — tests\test_analise_sem_init.py
+- `coberto` **init preserva o arquivo editado e avisa** (TC-20) — os dois arquivos continuam como o usuário deixou, e a saída diz quais foram mantidos e como pegar a versão nova (crítica, integração) — tests\test_analise_sem_init.py
+- `coberto` **fotos do manual ficam fora do git mesmo sem init** (TC-24) — o Git ignora as fotos; quem escreveu `!.sentry/manual/fotos/` no `.gitignore` não ganha a proteção (alta, integração) — tests\test_analise_sem_init.py
+- `coberto` **veredito reprovado nao arquiva nada** (TC-42) — nada é escrito em `.sentry/storage/` e o comando sai com o código (crítica, integração) — tests\test_archive.py
+- `coberto` **arquivo aprovado grava midia e readme** (TC-43) — existe `.sentry/storage/<modulo>-<versao>/README.md` com veredito, (crítica, integração) — tests\test_archive.py
+- `coberto` **modulo aprovado sem nenhuma midia declara a ausencia** (TC-44) — a pasta `media/` fica vazia, a tabela "Evidência por caso" não (alta, integração) — tests\test_archive.py
+- `coberto` **flag image sozinha arquiva so prints** (TC-45) — a pasta `media/` e a tabela só trazem os prints; o vídeo fica de (alta, integração) — tests\test_archive.py
+- `coberto` **flag video sozinha arquiva so videos** (TC-46) — a pasta `media/` e a tabela só trazem os vídeos; o print fica de (alta, integração) — tests\test_archive.py
+- `coberto` **sem nenhuma flag de midia arquiva tudo que existir** (TC-47) — a pasta `media/` e a tabela trazem prints e vídeos, sem nenhuma (crítica, integração) — tests\test_archive.py
+- `coberto` **midia com caminho relativo ao junit e encontrada na pasta de saida do playwright** (TC-48) — o arquivo é encontrado pela dupla pasta-do-teste/nome-do-arquivo e (crítica, integração) — tests\test_archive.py
+- `coberto` **rearquivar a mesma versao sobrescreve a pasta** (TC-49) — a pasta contém apenas o conteúdo da execução nova (média, integração) — tests\test_archive.py
+- `coberto` **clear poda execucoes e relatorios e preserva o arquivado e os videos** (TC-50) — o relatório é removido, e o vídeo e a pasta arquivada continuam intactos (crítica, integração) — tests\test_archive.py
+- `coberto` **init mantem o storage versionado e ignora so a pasta de videos** (TC-51) — `.sentry/video/` está excluído, `.sentry/media/` não aparece e `.sentry/storage/` não aparece (alta, integração) — tests\test_archive.py
+- `coberto` **modulo declarado por rotas fotografa cada rota numa pasta propria** (TC-53) — existe uma subpasta de mídia por rota (`login/`, `usuarios/`) (crítica, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **cada rota fotografada gera print em desktop e mobile** (TC-54) — a pasta da rota recebe dois prints, um em viewport desktop e (alta, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **modulo sem specs e registro visual sem certificacao** (TC-55) — nenhuma suíte é executada, nenhum veredito é exigido, e o (crítica, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **modulo com specs roda a suite e carimba veredito** (TC-56) — a suíte e2e das specs roda antes da fotografia, e o README (crítica, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **modulo com specs e reprovado nao arquiva nada** (TC-57) — nada é escrito em `.sentry/storage/` e o comando sai com o (crítica, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **modulo com login true autentica antes de fotografar** (TC-58) — o Playwright visita a rota de login, preenche os seletores (crítica, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **modulo sem login true nao tenta autenticar** (TC-59) — nenhuma tentativa de login ocorre, e as rotas são visitadas (alta, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **login true sem configuracao de login declarada e recusado** (TC-60) — o comando recusa antes de abrir qualquer navegador, dizendo que (alta, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **login true sem credenciais em variavel de ambiente e recusado** (TC-61) — o comando recusa antes de abrir qualquer navegador, dizendo (alta, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **rota que falha vira ressalva sem derrubar o arquivo** (TC-64) — a rota que funcionou é fotografada normalmente, a que falhou (alta, integração) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **readme do modulo avisa que as animacoes de entrada foram disparadas** (TC-73) — a seção Limitações diz que as animações de entrada por rolagem são disparadas todas antes do print, então a página aparece já revelada (média, unitário) — tests\test_arquivo_visual_por_rota.py
+- `coberto` **o readme avisa quando os prints saíram com alterações não commitadas** (TC-76) — a linha do commit diz que os prints saíram com alterações ainda não commitadas; com a árvore limpa, ou fora de um repositório Git, a linha não diz isso (alta, unitário) — tests\test_arquivo_visual_confiavel.py
+- `coberto` **a legenda de cada rota aparece no readme** (TC-77) — a tabela de rotas ganha a coluna "O que é", com a legenda de cada rota e um traço nas rotas sem legenda (média, unitário) — tests\test_arquivo_visual_confiavel.py
+- `coberto` **sem legendas o readme continua como antes** (TC-78) — a tabela segue com as colunas Rota, Desktop e Mobile (média, unitário) — tests\test_arquivo_visual_confiavel.py
+- `coberto` **legenda de rota que o módulo não declara é recusada** (TC-79) — o comando para com erro que cita a rota, antes de abrir o navegador (média, unitário) — tests\test_arquivo_visual_confiavel.py
+- `coberto` **rearquivar uma versão que já existe avisa antes de substituir** (TC-80) — o comando diz "a versão 1.0.0 do módulo home já existe e será substituída" e a pasta é trocada; na primeira vez o aviso não aparece (média, integração) — tests\test_arquivo_visual_confiavel.py
+- `coberto` **o check mostra o erro do brand.md invalido e sai com codigo 1** (TC-115) — a saída traz o erro de brand citando `.sentry/brand.md`, `cor_acento` e `verde`, e o código de saída é 1 (crítica, integração) — tests\test_brand.py
+- `coberto` **o check segue verde com um brand.md valido e so com tokens vazios** (TC-116) — não há erro de brand e o código de saída é 0 (crítica, integração) — tests\test_brand.py
+- `coberto` **init cria o esqueleto do brand.md com os 13 tokens e comentarios** (TC-117) — `.sentry/brand.md` existe, traz as 13 chaves sem valor, comentários explicando cada uma e quais são obrigatórios para slides, e `.sentry/brand.md` aparece na lista do que o `init` criou (alta, integração) — tests\test_brand.py
+- `coberto` **init repetido nao sobrescreve o brand.md existente** (TC-118) — o conteúdo do `brand.md` fica idêntico byte a byte e o arquivo não consta como criado (crítica, integração) — tests\test_brand.py
+- `coberto` **app-url valida preenche os tokens vazios com o que o app declara** (TC-119) — `nome`, `cor_fundo`, `cor_texto`, `cor_acento`, `fonte_titulo`, `fonte_corpo` e `logo` são preenchidos com o que o app declara, as cores em `#rrggbb`, o `logo` como endereço absoluto, e os demais tokens continuam vazios (crítica, integração) — tests\test_brand.py
+- `coberto` **a leitura do app nunca sobrescreve um token ja escrito** (TC-120) — `cor_acento` e `fonte_corpo` mantêm os valores escritos, e só os tokens vazios recebem o que o app declara (crítica, integração) — tests\test_brand.py
+- `coberto` **a leitura preserva a prosa e os comentarios do brand.md** (TC-121) — a prosa e os comentários continuam no arquivo, na mesma ordem (alta, integração) — tests\test_brand.py
+- `coberto` **app-url sem http ou https e recusada antes de criar qualquer coisa** (TC-122) — o erro diz que o endereço precisa começar com `http://` ou `https://`, e nada é criado (nem `.sentry/`, nem `sentry.toml`, nem `brand.md`) (alta, integração) — tests\test_brand.py
+- `coberto` **app fora do ar recusa o init com mensagem clara e nada criado** (TC-123) — o erro diz que o app não respondeu e para subi-lo antes de ler a identidade, o código de saída indica falha de infraestrutura e nada é criado (alta, integração) — tests\test_brand.py
+- `coberto` **Playwright ausente recusa o init com a instrucao de instalar** (TC-124) — o erro diz que falta o Playwright e traz o comando de instalação, sem instalar nada sozinho, e nada é criado (média, integração) — tests\test_brand.py
+- `coberto` **init sem app-url nao abre navegador nem exige Playwright** (TC-125) — o `init` termina como antes, cria o esqueleto do `brand.md` e não tenta carregar o navegador (crítica, integração) — tests\test_brand.py
+- `coberto` **execução com teste falhando volta do cache ainda reprovada** (TC-130) — o veredito é o mesmo da primeira (reprovado), o achado `test-failing` aparece e o status da execução continua `falhou` (crítica, integração) — tests\test_cache.py
+- `coberto` **caminho relativo com barra normal executa** (TC-133) — o processo roda, sem erro de infraestrutura (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **as quatro grafias do mesmo executavel sao equivalentes** (TC-134) — as quatro chegam ao mesmo arquivo e produzem o mesmo resultado (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **caminho relativo e resolvido contra a raiz do projeto** (TC-135) — o interpretador do projeto é encontrado e executado (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **suite nao-pytest com caminho relativo tambem e resolvida** (TC-138) — o processo roda, sem erro de infraestrutura (alta, integração) — tests\test_execution_evidence.py
+- `coberto` **o comando avisa na tela quando não acha arquivo de dependências** (TC-161) — a saída do comando avisa e aponta o arquivo a preencher, e com arquivo de dependências não há aviso (média, integração) — tests\test_hook_de_commit.py
+- `coberto` **sem CASES.md o modelo e o hook não usam spec** (TC-162) — o review roda sem `--spec` e não sai com código 3 por falta de spec (crítica, integração) — tests\test_hook_de_commit.py
+- `coberto` **o hook e o modelo avisam na tela quando não há spec** (TC-163) — a saída diz que só testes e cobertura foram conferidos e como criar uma spec, e com CASES.md não há aviso (média, integração) — tests\test_hook_de_commit.py
+- `coberto` **com CASES.md o modelo e o hook usam spec all** (TC-164) — o review roda com `--spec all` (alta, integração) — tests\test_hook_de_commit.py
+- `coberto` **--ci azure cria o pipeline sem sobrescrever** (TC-165) — o arquivo azure-pipelines.yml é criado na raiz, o do GitHub não é criado, e na segunda vez o arquivo existente não é alterado (alta, integração) — tests\test_hook_de_commit.py
+- `coberto` **--ci sem valor continua criando o do GitHub** (TC-166) — nos dois casos cria .github/workflows/sentry.yml e não cria azure-pipelines.yml (alta, integração) — tests\test_hook_de_commit.py
+- `coberto` **o pipeline do Azure só usa spec quando existe CASES.md** (TC-169) — com CASES.md o review roda com `--spec all` e a base do pull request, e sem CASES.md roda sem `--spec` e avisa na tela (crítica, integração) — tests\test_hook_de_commit.py
+- `coberto` **relatorio salvo em disco nunca contem codigo ANSI** (TC-180) — o conteúdo do arquivo não contém nenhum código de escape ANSI (crítica, integração) — tests\test_terminal_color.py
+- `coberto` **sentry check colore erro de vermelho e sucesso de verde** (TC-181) — a linha `[erro]` sai vermelha na primeira, e a linha de sucesso sai (alta, integração) — tests\test_terminal_color.py
+- `coberto` **sentry init colore dependencia ausente de vermelho e presente de verde** (TC-182) — `presente` sai verde e `ausente` sai vermelho (média, integração) — tests\test_terminal_color.py
+- `coberto` **check com multiplas specs sem --spec imprime erro e retorna 2** (TC-183) — a saída contém `"Erro:"` e o comando devolve o código 2 (alta, integração) — tests\test_cli.py
+- `coberto` **falha ao reconfigurar stdout/stderr nao impede o comando de rodar** (TC-184) — o comando termina normalmente, código de saída 0 (média, integração) — tests\test_cli.py
+- `coberto` **rodar como modulo (-m) executa o mesmo CLI** (TC-185) — o código de saída é 0 e a saída é a mesma versão que (média, integração) — tests\test_cli.py
+- `coberto` **resumo compacto do veredito tambem traz o simbolo** (TC-190) — a linha traz o símbolo do veredito junto do status (alta, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry check troca o prefixo por simbolo em erro e sucesso** (TC-191) — a linha-resumo (`<símbolo> <spec>: N caso(s), M campo(s)`) traz (alta, integração) — tests\test_cli.py
+- `coberto` **masthead e dashboard nunca aparecem no relatorio salvo em disco** (TC-194) — o conteúdo do arquivo não contém nenhuma borda de caixa nem os (crítica, integração) — tests\test_terminal_ui.py
+- `coberto` **icone do comando prefixa a primeira linha impressa** (TC-196) — ela começa com o ícone declarado para `init` (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry init nao termina com nenhuma caixa de proximo passo** (TC-197) — não aparece nenhuma caixa nem menção a `sentry new` depois do (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry init mostra o wordmark antes do texto de conclusao** (TC-198) — o wordmark aparece antes da linha "Projeto Sentry inicializado." (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry init mostra o checklist dos passos com check verde** (TC-199) — cada item criado aparece numa linha própria, prefixada por `✓`, (média, integração) — tests\test_terminal_ui.py
+- `coberto` **init tem um unico cabecalho verde com tracinho** (TC-200) — `INICIALIZANDO` aparece uma única vez, com um tracinho na (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **comandos de rotina nao repetem o wordmark** (TC-202) — o wordmark não aparece (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry new mostra o wordmark antes do restante da saida** (TC-203) — o wordmark aparece antes do ícone/texto "Spec criada em ..." (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry new --json nao mostra o wordmark** (TC-204) — o wordmark não aparece, só o JSON (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry new sem o name obrigatorio tambem mostra o wordmark** (TC-205) — o wordmark aparece antes do bloco `USO`/`erro`, na mesma (média, integração) — tests\test_terminal_ui.py
+- `coberto` **erro de qualquer subcomando tambem ganha o wordmark** (TC-206) — o wordmark aparece antes do bloco `USO`/erro (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **argumento sobrando num subcomando usa o usage do proprio subcomando** (TC-207) — o `USO` mostrado é o de `new` (`sentry new [-h] ...`), não a (alta, integração) — tests\test_terminal_ui.py
+- `coberto` **argumento sobrando sem subcomando escolhido usa o usage da raiz** (TC-208) — o `USO` mostrado é o da raiz (com a listagem de subcomandos) (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **bloco USO mostra um token por linha em vez de tudo numa linha so** (TC-209) — cada token (`name`, `[-h]`, `[--prompt PROMPT]`, `[--json]`) (média, integração) — tests\test_terminal_ui.py
+- `coberto` **posicional vem primeiro no USO, depois -h, depois o resto** (TC-210) — a ordem dos tokens é `name`, `[-h]`, `[--prompt PROMPT]`, (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry new -h tambem mostra o wordmark** (TC-211) — o wordmark aparece antes do bloco `USO` (média, integração) — tests\test_terminal_ui.py
+- `coberto` **versao aparece no pezinho direito do wordmark e em chip nas dependencias** (TC-212) — `v2.0.0` aparece na última linha do wordmark e o chip (média, integração) — tests\test_terminal_ui.py
+- `coberto` **linha do checklist nao mostra nenhuma badge por categoria** (TC-213) — nenhuma linha traz `created`, `written`, `installed` ou `ready` (média, integração) — tests\test_terminal_ui.py
+- `coberto` **detalhe do ambiente mostra a versao real de cada dependencia** (TC-214) — o detalhe do item "Verificando ambiente do projeto" traz o (alta, integração) — tests\test_terminal_ui.py
+- `coberto` **dependencia ausente vira vermelho e presente vira verde no detalhe do ambiente** (TC-215) — a linha do item de ambiente fica vermelha quando alguma (média, integração) — tests\test_terminal_color.py
+- `coberto` **conclusao do init ganha um simbolo antes do texto** (TC-216) — a linha "Projeto Sentry inicializado." começa com o símbolo de (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **python entra como detalhe do item de ambiente, dentro do checklist** (TC-217) — a versão do Python aparece no detalhe do item "Verificando (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **conclusao do init nao pula linha antes nem depois do bloco** (TC-218) — a linha "Projeto Sentry inicializado." vem imediatamente depois (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **linha de git aparece com branch e status quando ha repositorio** (TC-219) — a linha `git repo` aparece com o nome do branch e `limpo` (média, integração) — tests\test_terminal_ui.py
+- `coberto` **linha de git com alteracoes sai neutra e nao como erro** (TC-220) — ela diz o branch e `com alterações`, em cinza, com `○`; não usa o `✗` nem o vermelho de falha; sem cor, sai só o texto (média, unitário) — tests\test_terminal_ui.py
+- `coberto` **linha de git some fora de repositorio Git** (TC-221) — nenhuma linha `git repo` aparece (média, integração) — tests\test_terminal_ui.py
+- `coberto` **checklist do init mostra todas as categorias mesmo em reexecucao** (TC-222) — as cinco linhas do checklist aparecem de novo, sem nenhuma (média, integração) — tests\test_terminal_ui.py
+- `coberto` **checklist do init em reexecucao nao mostra nenhuma badge** (TC-223) — a palavra `presente` não aparece em nenhuma linha (baixa, integração) — tests\test_terminal_color.py
+- `coberto` **wordmark grande aparece no topo do init** (TC-224) — o wordmark aparece antes do cabeçalho de nome/versão/badge, sem (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry -h mostra o wordmark antes do texto de ajuda** (TC-226) — o wordmark aparece antes do título `USO` (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry -h tem cabecalhos com tracinho, igual as secoes do init** (TC-227) — os textos `positional arguments:` e `options:` não aparecem; (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry -h nao repete a listagem compacta de comandos** (TC-229) — a linha `{init,new,check,run,review,watch,status,context, (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry -h nao repete usage nem descricao antes do wordmark bastar** (TC-230) — nem `usage:` nem o parágrafo de descrição aparecem; o (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **bloco USO e linha de erro tem a mesma margem que as outras secoes** (TC-233) — a linha `sentry new name` (USO), as linhas indentadas por (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry sem argumento equivale a sentry -h** (TC-234) — a saída é igual à de `sentry -h` (wordmark, `COMANDOS`, (média, integração) — tests\test_cli.py
+- `coberto` **erro da raiz sem subcomando tambem mostra o wordmark** (TC-235) — o wordmark aparece antes do bloco `USO`/`erro`, nos dois casos (média, integração) — tests\test_cli.py
+- `coberto` **lista de subcomandos no USO da raiz usa colchete reto sem os 3 pontos** (TC-236) — a lista de subcomandos aparece como (média, integração) — tests\test_cli.py
+- `coberto` **-h e --version tem texto de ajuda em portugues** (TC-237) — a linha de `-h`/`--help` diz "mostra esta mensagem de ajuda e (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry --version colore o numero da versao em verde, pontos inclusos** (TC-238) — a saída inteira (números e pontos) sai colorida em verde (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry new usa o checklist com check verde do init, sem caneta nem caminho verde** (TC-239) — nenhum ícone de caneta (`✎`) aparece; a linha "Spec criada (média, integração) — tests\test_cli.py
+- `coberto` **checklist do new usa rotulo descritivo em vez do caminho cru** (TC-241) — as linhas dizem "Guardando o pedido — PROMPT.md" e "Gerando o (média, integração) — tests\test_cli.py
+- `coberto` **sentry new tem um titulo com tracinho antes do template** (TC-242) — um título "Template" com tracinho antecede o bloco, no mesmo (baixa, integração) — tests\test_cli.py
+- `coberto` **sentry new tem um titulo Vocabulario separado do Template** (TC-243) — um título "VOCABULÁRIO" com tracinho antecede as quatro (baixa, integração) — tests\test_cli.py
+- `coberto` **valores aceitos do new saem sem cor, texto plano** (TC-244) — nenhuma sai colorida em azul (nem em nenhuma outra cor) (baixa, integração) — tests\test_cli.py
+- `coberto` **comando check sugerido pelo new sai em verde, sem crases** (TC-245) — `sentry check <slug>` aparece em verde, sem crases ao redor (baixa, integração) — tests\test_cli.py
+- `coberto` **sentry new tem um titulo Proximo passo antes da dica do check** (TC-247) — um título "PRÓXIMO PASSO" com tracinho antecede a linha (baixa, integração) — tests\test_cli.py
+- `coberto` **sentry new --json continua JSON valido, so a ordem das chaves muda** (TC-248) — `json.loads` na saída inteira não lança exceção, e a primeira (média, integração) — tests\test_cli.py
+- `coberto` **history colore delta de cobertura e de testes pelo sentido** (TC-249) — deltas favoráveis saem em verde e desfavoráveis em vermelho (média, integração) — tests\test_history_cli.py
+- `coberto` **history colore achados novos resolvidos e persistentes** (TC-251) — cada lista sai na cor correspondente ao seu sentido (média, integração) — tests\test_history_cli.py
+- `coberto` **history colore a transicao de veredito pelos dois status** (TC-252) — o status de origem e o de destino saem cada um na cor do seu (baixa, integração) — tests\test_history_cli.py
+- `coberto` **clear sem nada a remover ganha o simbolo de aprovado** (TC-253) — a linha "Nada a remover." traz o símbolo de aprovado (baixa, integração) — tests\test_history_cli.py
+- `coberto` **clear avisa a contagem em amarelo antes de confirmar** (TC-254) — a contagem de execuções a remover sai em amarelo (baixa, integração) — tests\test_history_cli.py
+- `coberto` **clear aplicado confirma em verde com simbolo de aprovado** (TC-255) — a linha de confirmação traz o símbolo de aprovado em verde (baixa, integração) — tests\test_history_cli.py
+- `coberto` **watch colore o modo instantaneo de azul e o completo de magenta** (TC-256) — o modo impresso sai azul para instantâneo e magenta para (baixa, integração) — tests\test_cli.py
+- `coberto` **watch imprime Parado em amarelo ao sair com Ctrl+C** (TC-257) — a linha "Parado." sai em amarelo, não em vermelho de erro (baixa, integração) — tests\test_cli.py
+- `coberto` **uso de subcomando ganha titulo com tracinho e colore comando e flag** (TC-258) — aparece o título `USO` com tracinho (não a palavra `usage:` (média, integração) — tests\test_terminal_color.py
+- `coberto` **erro do argparse nao repete sentry comando antes de erro** (TC-259) — a linha de erro começa direto com `erro:`, sem o prefixo (média, integração) — tests\test_terminal_color.py
+- `coberto` **subcomando sem name nem valor colorido ainda assim tem flag colorida** (TC-260) — `-h` aparece colorido em verde; nenhuma outra palavra do texto (baixa, integração) — tests\test_terminal_color.py
+- `coberto` **argumento obrigatorio ausente vira mensagem em portugues** (TC-261) — a mensagem de erro diz "argumento(s) obrigatório(s) (alta, integração) — tests\test_terminal_color.py
+- `coberto` **escolha invalida de subcomando vira mensagem em portugues** (TC-262) — a mensagem de erro diz "escolha inválida", nunca "invalid (média, integração) — tests\test_terminal_color.py
+- `coberto` **escolha invalida nao repete a lista de opcoes que o USO ja mostra** (TC-263) — a mensagem de erro termina em `escolha inválida: 'x'`, sem (baixa, integração) — tests\test_terminal_color.py
+- `coberto` **sentry init -h tambem mostra o wordmark** (TC-264) — o wordmark aparece antes do bloco `USO` (média, integração) — tests\test_terminal_ui.py
+- `coberto` **token de -h no USO mostra as duas formas da flag** (TC-265) — o token da flag de ajuda aparece como `[-h, --help]`, nunca só (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry init -h funde a descricao de cada flag no USO e some com EXTRAS** (TC-266) — cada flag no `USO` (`[-h, --help]`, `[--install]`) vem seguida (média, integração) — tests\test_terminal_ui.py
+- `coberto` **sentry new -h funde a descricao no USO mantendo ARGUMENTOS** (TC-267) — cada flag no `USO` (`[-h, --help]`, `[--prompt PROMPT]`, (média, integração) — tests\test_terminal_ui.py
+- `coberto` **fusao de USO e EXTRAS vale em todo comando, raiz inclusive** (TC-268) — todos mostram a descrição de cada flag dentro do `USO`, sem (média, integração) — tests\test_terminal_ui.py
+- `coberto` **erro de sentry init e sentry new nao funde USO com EXTRAS** (TC-269) — o `USO` continua compacto, sem descrição de flag colada, nos (baixa, integração) — tests\test_terminal_ui.py
+- `coberto` **palavra erro sai em vermelho na linha de erro** (TC-271) — a palavra "erro:" aparece em vermelho (baixa, integração) — tests\test_terminal_color.py
+- `coberto` **subcomando sem subcomandos proprios usa titulo Argumentos** (TC-272) — `sentry new -h` mostra o título `ARGUMENTOS`, `sentry -h` (baixa, integração) — tests\test_terminal_color.py
+- `coberto` **erro de multiplas specs do check sai vermelho minusculo e com margem** (TC-273) — a linha começa com margem de 2 espaços e `erro:` (minúsculo) (média, integração) — tests\test_cli.py
+- `coberto` **erro de multiplas specs do check tambem mostra wordmark e USO** (TC-274) — o wordmark aparece antes do bloco `USO`, que aparece antes da (média, integração) — tests\test_cli.py
+- `coberto` **check com sucesso ou achados de validacao mostra wordmark e titulo CHECK** (TC-275) — nos dois casos, o wordmark aparece antes do título "CHECK" com (média, integração) — tests\test_cli.py
+- `coberto` **history lista execucoes com a data formatada** (TC-292) — a listagem traz o instante no formato brasileiro, sem o ISO (alta, integração) — tests\test_formato_brasileiro.py
+- `coberto` **dimensao nao verificada aparece no relatorio como ausencia de evidencia** (TC-307) — a linha da dimensão de exceções e a seção de Limitações concordam: ambas (crítica, integração) — tests\test_error_paths.py
+- `coberto` **todo comando do cli aparece no README.md** (TC-322) — todo comando aparece no texto do arquivo (alta, contrato) — tests\test_docs_consistency.py
+- `coberto` **todo comando do cli aparece no README.pt.md** (TC-323) — todo comando aparece no texto do arquivo (alta, contrato) — tests\test_docs_consistency.py
+- `coberto` **todo comando do cli aparece no AGENT-SENTRY.md** (TC-324) — todo comando aparece no texto do arquivo (crítica, contrato) — tests\test_docs_consistency.py
+- `coberto` **todo tipo de campo do catalogo aparece na tabela do README.md** (TC-326) — toda chave aparece no texto do arquivo (alta, contrato) — tests\test_docs_consistency.py
+- `coberto` **todo tipo de campo do catalogo aparece na tabela do README.pt.md** (TC-327) — toda chave aparece no texto do arquivo (alta, contrato) — tests\test_docs_consistency.py
+- `coberto` **o check mostra os avisos de texto e continua com codigo 0** (TC-369) — a saída traz o aviso com o arquivo e o passo, e o código de saída é 0 (crítica, integração) — tests\test_estilo.py
+- `coberto` **o check sem avisos de texto nao imprime a secao de avisos** (TC-370) — a saída não tem nenhuma linha de aviso de texto, e o código de saída é 0 (média, integração) — tests\test_estilo.py
+- `coberto` **comando nao-pytest sem junit declarado nao recebe a flag do pytest** (TC-376) — o comando roda exatamente como declarado, sem `--junitxml`, e o erro de (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **suite nao-pytest le o junit declarado sem injetar flag** (TC-377) — a contagem vem do relatório, sem flag injetada e sem cobertura própria (alta, integração) — tests\test_execution_evidence.py
+- `coberto` **pytest invocado como modulo e reconhecido** (TC-378) — é reconhecido como pytest, embrulhado em `coverage run` e a cobertura é medida (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **comando vazio vira erro de infraestrutura** (TC-380) — a execução sai como não executada com erro de infraestrutura, sem exceção (alta, integração) — tests\test_execution_evidence.py
+- `coberto` **comando de teste ausente vira erro de infraestrutura, nao reprovacao** (TC-381) — a execução sai como não executada, com erro de infraestrutura, sem (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **specs saem do gitignore na proxima inicializacao** (TC-427) — a linha `.sentry/specs/` não está mais no arquivo (crítica, integração) — tests\test_init_project.py
+- `coberto` **codigo de aprovado mantem o build verde** (TC-432) — o passo termina com sucesso e o build fica verde (média, contrato) — tests\test_autoanalise_workflow.py
+- `coberto` **codigo de ressalva mantem o build verde** (TC-433) — o passo termina com sucesso e o build fica verde (média, contrato) — tests\test_autoanalise_workflow.py
+- `coberto` **codigo de reprovado derruba o build** (TC-434) — o passo termina com falha e o build fica vermelho (alta, contrato) — tests\test_autoanalise_workflow.py
+- `coberto` **codigo de inconclusivo derruba o build** (TC-435) — o passo termina com falha e o build fica vermelho (crítica, contrato) — tests\test_autoanalise_workflow.py
+- `coberto` **report acusa relatorio de commit diferente do HEAD** (TC-437) — a saída acusa que o relatório é de outro commit, dizendo qual, antes do (crítica, integração) — tests\test_history_cli.py
+- `coberto` **mudanca sem linha mensuravel nao vira achado de cobertura ausente** (TC-444) — a cobertura do alterado sai indisponível e o achado `coverage-missing` não (alta, integração) — tests\test_analyze.py
+- `coberto` **run sem spec produz relatorio em vez de excecao** (TC-447) — devolve uma execução com veredito, sem levantar exceção (crítica, integração) — tests\test_sem_spec.py
+- `coberto` **run --spec all sem nenhuma spec continua sendo erro** (TC-448) — levanta erro de configuração, e o comando sai com o código de infraestrutura (crítica, integração) — tests\test_sem_spec.py
+- `coberto` **modo sem spec mede cobertura do alterado e testes impactados** (TC-450) — o relatório traz cobertura do alterado, contagem de testes e testes (alta, integração) — tests\test_sem_spec.py
+- `coberto` **review encadeia check run e report num comando** (TC-461) — a saída traz a validação da spec e o relatório completo, numa só invocação (crítica, integração) — tests\test_review_cli.py
+- `coberto` **review devolve o codigo de saida do veredito** (TC-462) — o código de saída é o mesmo que o `run` devolveria para aquele veredito (alta, integração) — tests\test_review_cli.py
+- `coberto` **review roda em repositorio sem sentry e sem toml** (TC-463) — devolve relatório útil e código de saída, sem exigir preparo nenhum (crítica, integração) — tests\test_review_cli.py
+- `coberto` **review com CASES.md invalido sai reprovado** (TC-464) — a saída acusa o erro do CASES.md e o código de saída é o de reprovado (alta, integração) — tests\test_review_cli.py
+- `coberto` **modo instantaneo nao executa a suite** (TC-465) — nenhum processo de teste é iniciado e a execução termina sem contagem de (crítica, integração) — tests\test_modo_instantaneo.py
+- `coberto` **modo instantaneo entrega estrutura rastreabilidade e diff** (TC-469) — o relatório traz os arquivos alterados, os cenários da spec com teste (alta, integração) — tests\test_modo_instantaneo.py
+- `coberto` **segunda execucao completa sem mudanca volta do cache** (TC-470) — a suíte não é executada outra vez e o veredito é o mesmo da execução anterior (crítica, integração) — tests\test_cache.py
+- `coberto` **gravacao que bate com o relogio nao e repetida** (TC-506) — grava uma vez só e o vídeo sai normalmente (alta, integração) — tests\test_training_legendas.py
+- `coberto` **gravacao mais curta que o relogio e repetida uma vez** (TC-507) — avisa que vai gravar de novo, usa a segunda gravação e o vídeo sai normalmente (crítica, integração) — tests\test_training_legendas.py
+- `coberto` **gravacao que continua divergindo para com erro claro** (TC-508) — o comando termina com erro que traz as duas medidas e diz que as legendas ficariam fora de sincronia, e o vídeo anterior continua intacto (crítica, integração) — tests\test_training_legendas.py
+- `coberto` **a repeticao vale tambem com o agente** (TC-509) — grava de novo antes de acionar o agente, e o agente só recebe a segunda gravação (média, integração) — tests\test_training.py
+- `coberto` **erro de video do promo nomeia o promo** (TC-510) — o erro começa por "o vídeo do promo" e não fala em agente (alta, integração) — tests\test_promo.py
+- `coberto` **erro de video do training nomeia o treinamento** (TC-511) — o erro começa por "o vídeo do treinamento" e não fala em agente (alta, integração) — tests\test_training.py
+- `coberto` **video final aceita a mesma tolerancia da gravacao alinhada** (TC-512) — o vídeo final passa na conferência de duração e substitui o anterior (alta, integração) — tests\test_training_legendas.py
+- `coberto` **impacto encontra testes no diretorio declarado** (TC-528) — `users/test_serializers.py` entra como teste impactado e nenhuma limitação (crítica, integração) — tests\test_impact.py
+- `coberto` **impacto e matriz enxergam o mesmo conjunto de arquivos** (TC-529) — todo arquivo de teste que a matriz pode associar é visível para o impacto, (crítica, contrato) — tests\test_impact.py
+- `coberto` **o gitignore escrito pelo init ignora o brand.md** (TC-547) — o `.gitignore` traz `.sentry/brand.md` num bloco com comentário, e o Git ignora o arquivo (alta, integração) — tests\test_brand.py
+- `coberto` **o gitignore escrito pelo init ignora as fotos do manual** (TC-550) — o `.gitignore` traz `.sentry/manual/fotos/` num bloco com comentário e o Git ignora a foto; quem escreveu `!.sentry/manual/fotos/` não ganha a linha (alta, integração) — tests\test_brand.py
+- `coberto` **o gitignore escrito pelo init ignora a pasta brand** (TC-551) — o `.gitignore` traz `.sentry/brand/` no bloco do `brand.md` e o Git ignora o arquivo; quem escreveu `!.sentry/brand/` não ganha a linha (alta, integração) — tests\test_brand.py
+- `coberto` **init instala o guia de agente na raiz do projeto** (TC-556) — `AGENT-SENTRY.md` é criado na raiz, mencionando `sentry new`, e (alta, integração) — tests\test_init_project.py
+- `coberto` **init cria o banco ja na versao atual, com a tabela runs pronta** (TC-557) — o banco criado já registra `CURRENT_SCHEMA_VERSION` em (alta, integração) — tests\test_init_project.py
+- `coberto` **a flag skills-dir grava a escolha no sentry toml** (TC-563) — o `sentry.toml` passa a declarar `[init] skills_dirs`, a skill fica em `.agentes/skills` e a execução sem a flag não cria `.claude/skills` (alta, integração) — tests\test_init_skill_pasta.py
+- `coberto` **a flag e recusada quando o sentry toml ja declara outras pastas** (TC-564) — sai com código de infraestrutura, diz para editar `[init] skills_dirs` no `sentry.toml` e não grava skill nem altera o arquivo (média, integração) — tests\test_init_skill_pasta.py
+- `coberto` **skill em pasta declarada fica fora do diff como arquivo gerado** (TC-566) — a `sentry-cases` não aparece como alteração e a skill do usuário continua aparecendo (alta, unitário) — tests\test_init_skill_pasta.py
+- `coberto` **o checklist do init mostra o caminho da skill sem citar uma marca** (TC-567) — a linha diz "Instalando skill" com os dois caminhos e não menciona Claude; numa reexecução sem nada novo a linha diz só "Skill" (média, integração) — tests\test_init_skill_pasta.py
+- `coberto` **interpretador declarado por caminho e usado no lugar do global** (TC-572) — é o interpretador declarado que roda, ainda embrulhado em `coverage run -m pytest` (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **interpretador declarado inexistente vira erro de infraestrutura** (TC-573) — a execução sai como não executada, com erro de infraestrutura nomeando o (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **executavel pytest do venv roda no python do proprio venv** (TC-574) — o comando é montado com o interpretador irmão do venv, mantendo a cobertura (alta, integração) — tests\test_execution_evidence.py
+- `coberto` **cobertura alterada funciona a partir de um relatorio lcov** (TC-585) — o percentual do código alterado é calculado corretamente (crítica, integração) — tests\test_changed_coverage.py
+- `coberto` **passo de preparo dura menos que um passo comum** (TC-589) — o de preparo dura menos de 2,3 s e o comum dura ao menos 2,5 s (alta, integração) — tests\test_training.py
+- `coberto` **manual fotografa cada passo do roteiro** (TC-598) — `passo-1.png` e `passo-2.png` existem em `.sentry/manual/fotos/<módulo>/` (alta, integração) — tests\test_manual_fotos.py
+- `coberto` **o nome do brand.md vence o do app no manual** (TC-615) — o PDF é montado com o nome `Loja do Brand` (crítica, integração) — tests\test_brand_nas_saidas.py
+- `coberto` **a cor_acento do brand.md vence a cor do app no manual** (TC-616) — o PDF é montado com `#b45309` (crítica, integração) — tests\test_brand_nas_saidas.py
+- `coberto` **com nome e cor_acento no brand o manual nao le o app** (TC-617) — o PDF é gerado, o app não é consultado e o Playwright não é exigido (crítica, integração) — tests\test_brand_nas_saidas.py
+- `coberto` **brand.md so com o nome completa o resto pela leitura do app** (TC-618) — o nome é o do brand, e a cor e o logo vêm do app (alta, integração) — tests\test_brand_nas_saidas.py
+- `coberto` **sem brand.md o manual usa a identidade do app como antes** (TC-619) — o PDF é montado com o nome, a cor e o logo do app, e o app é lido uma vez (crítica, integração) — tests\test_brand_nas_saidas.py
+- `coberto` **brand.md invalido recusa o manual antes de ler o app** (TC-625) — o erro cita `.sentry/brand.md` e `cor_acento`, o código de saída indica falha de infraestrutura, o app não é lido e nenhum PDF é gravado (crítica, integração) — tests\test_brand_nas_saidas.py
+- `coberto` **as fontes do brand.md nao mudam o PDF nem geram erro** (TC-626) — o PDF é gerado sem erro, com as mesmas fontes de sempre (média, integração) — tests\test_brand_nas_saidas.py
+- `coberto` **so a pagina de base e lida e o fluxo nao e reproduzido** (TC-627) — a leitura não falha (o clique não foi executado) e devolve a identidade do app (alta, integração) — tests\test_manual.py
+- `coberto` **identidade vem de application-name theme-color e icone** (TC-628) — o nome é `Loja Verde` (e não o `<title>`), a cor é RGB 21, 128, 61 e o logo é o PNG do ícone (crítica, integração) — tests\test_manual.py
+- `coberto` **cor cai no fundo do primeiro botao colorido** (TC-629) — a cor é RGB 10, 102, 194 (o link branco é ignorado) e o nome vem do `<title>` (alta, integração) — tests\test_manual.py
+- `coberto` **app sem identidade declarada usa titulo e cor padrao** (TC-630) — o nome é o `<title>`, a cor é o cinza padrão e não há logo (média, integração) — tests\test_manual.py
+- `coberto` **spec all junta casos de todas as pastas** (TC-717) — o `Run` traz os casos das duas pastas somados, e `configuration.spec` (alta, integração) — tests\test_analyze.py
+- `coberto` **spec all sem nenhuma pasta ainda recusa com erro claro** (TC-718) — levanta `ValueError` mencionando que nenhuma matriz de casos foi (alta, integração) — tests\test_analyze.py
+- `coberto` **arquivo em diretório excluído não entra no diff analisado** (TC-720) — o arquivo excluído não aparece na lista de arquivos alterados do (alta, integração) — tests\test_analyze.py
+- `coberto` **sem exclude declarado, nada é filtrado** (TC-721) — todo arquivo alterado aparece no diff, sem nenhum ser removido (alta, integração) — tests\test_analyze.py
+- `coberto` **projeto de outra stack mede cobertura pelo relatório que ele mesmo gera** (TC-722) — a cobertura do código alterado é calculada a partir do lcov (alta, integração) — tests\test_analyze.py
+- `coberto` **projeto de outra stack roda a propria suite e tem veredito real** (TC-723) — os testes são contados a partir do JUnit gerado pelo comando (crítica, integração) — tests\test_analyze.py
+- `coberto` **a ajuda de cada comando mostra o placeholder em maiúscula** (TC-742) — o uso traz NOME, MODULO ou TIPO em maiúscula, e o archive traz [--specs NOME,NOME] (média, unitário) — tests\test_padrao_de_nomes.py
+- `coberto` **a ajuda não traz placeholder entre sinais de menor e maior** (TC-743) — nenhum trecho como <modulo>, <slug> ou <nome> aparece (média, unitário) — tests\test_padrao_de_nomes.py
+- `coberto` **as mensagens de erro citam o placeholder em maiúscula** (TC-744) — a mensagem cita sentry new NOME e --spec NOME,NOME, sem <nome> nem a,b (média, unitário) — tests\test_padrao_de_nomes.py
+- `coberto` **os modelos que o init grava usam o placeholder em maiúscula** (TC-745) — não traz <slug>, <nome>, <task>, <modulo>, <idioma>, <versao>, <tipo>, <pedido> nem A,B,C (média, unitário) — tests\test_padrao_de_nomes.py
+- `coberto` **o README e o site usam o placeholder em maiúscula** (TC-746) — os comandos usam NAME ou NOME, MODULE ou MODULO, TYPE ou TIPO e LANGUAGE ou IDIOMA, e nenhum aparece entre sinais de menor e maior nem como A,B,C (média, unitário) — tests\test_padrao_de_nomes.py
+- `coberto` **o review no primeiro commit mede de verdade** (TC-759) — o relatório lista o módulo como alterado e o veredito não é "não há nenhuma mudança a analisar" (crítica, integração) — tests\test_primeiro_commit_arvore_vazia.py
+- `coberto` **promo grava o video que esta no padrao** (TC-763) — o vídeo é gravado em `.sentry/video/promo-pt.mp4` e o comando termina com sucesso (crítica, integração) — tests\test_promo.py
+- `coberto` **promo aceita video de exatamente 60 segundos** (TC-764) — o vídeo é gravado em `.sentry/video/` (alta, integração) — tests\test_promo.py
+- `coberto` **promo recusa video com resolucao fora do padrao sem gravar** (TC-765) — o comando termina com erro que cita 1280x720 e 1920x1080, e nada é gravado em `.sentry/video/` (crítica, integração) — tests\test_promo.py
+- `coberto` **promo recusa video com mais de 60 segundos sem gravar** (TC-766) — o comando termina com erro que cita a duração de 75 s e o máximo de 60 s, e nada é gravado em `.sentry/video/` (crítica, integração) — tests\test_promo.py
+- `coberto` **promo recusa video que o ffprobe nao consegue ler** (TC-767) — o comando termina com erro dizendo que o vídeo não pôde ser conferido, e nada é gravado em `.sentry/video/` (alta, integração) — tests\test_promo.py
+- `coberto` **video reprovado nao substitui o promo anterior** (TC-768) — o comando termina com erro e o `promo-pt.mp4` anterior continua intacto (crítica, integração) — tests\test_promo.py
+- `coberto` **promo para antes de acionar o agente quando falta o ffprobe** (TC-769) — o comando termina com erro dizendo que falta o `ffprobe`, com onde instalar, e o agente não é acionado (alta, integração) — tests\test_promo.py
+- `coberto` **conferencia vale tambem para template sobrescrito pelo projeto** (TC-770) — o comando termina com erro, como acontece com o template do pacote (alta, integração) — tests\test_promo.py
+- `coberto` **promo grava o video e avisa o que ficou quando a pasta do brag esta em uso** (TC-771) — o comando termina com sucesso, o vídeo está em `.sentry/video/promo-pt.mp4`, o aviso cita `composition` e `brag-output`, e a pasta continua em `brag-output/` (crítica, integração) — tests\test_promo.py
+- `coberto` **training grava o video e avisa o que ficou quando a pasta do brag esta em uso** (TC-772) — o comando termina com sucesso, o vídeo está em `.sentry/video/training-<modulo>-pt.mp4` e o aviso cita `composition` (crítica, integração) — tests\test_training.py
+- `coberto` **sentry tenta de novo e leva tudo quando o uso passa** (TC-773) — a pasta chega a `.sentry/video/composition`, nenhum aviso aparece e `brag-output/` some (alta, integração) — tests\test_promo.py
+- `coberto` **sentry desiste depois de tres tentativas** (TC-774) — o Sentry tenta mover a pasta exatamente 3 vezes e só então avisa (alta, integração) — tests\test_promo.py
+- `coberto` **item em uso nao impede que os outros sejam levados** (TC-775) — `share-copy.txt` está em `.sentry/video/`, `composition` ficou em `brag-output/`, e o aviso cita só `composition` (alta, integração) — tests\test_promo.py
+- `coberto` **composicao antiga em uso no destino tambem vira aviso** (TC-776) — o comando termina com sucesso, o vídeo novo está gravado e o aviso cita `composition` (alta, integração) — tests\test_promo.py
+- `coberto` **o review sem --task não roda e sugere o nome da branch** (TC-808) — o comando termina com código diferente de zero, a mensagem diz que --task é obrigatória e sugere feature-login, e nenhum relatório é gravado (alta, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o review grava o relatório com o nome da task** (TC-809) — existe .sentry/reports/latest-redesign-tela.md com o conteúdo do relatório, e o relatório mostrado na tela é o dessa rodada (alta, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o relatório de outra task continua na pasta** (TC-810) — os dois arquivos existem em .sentry/reports, e o de redesign-tela não mudou (alta, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **rodar a mesma task de novo sobrescreve o relatório dela** (TC-811) — a pasta continua com um só arquivo dessa task, com o conteúdo da rodada nova (média, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **os outros comandos gravam o relatório local latest.md** (TC-813) — existe um só relatório local, o latest.md, a segunda rodada o troca, e o relatório da task não é apagado (média, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o --spec aceita uma lista de specs** (TC-815) — o relatório traz os casos das duas specs, e uma spec que não existe na lista termina o comando com a mensagem de spec não encontrada (alta, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o --spec repetido continua recusado** (TC-816) — o comando recusa e a mensagem manda usar --spec a,b para várias specs (baixa, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o init versiona o relatório da task e ignora o resto** (TC-817) — .sentry/reports/latest-redesign-tela.md não é ignorado pelo Git, e .sentry/reports/latest.md e .sentry/reports/abc.json continuam ignorados (alta, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o init atualiza o .gitignore de um projeto que já tinha o init** (TC-818) — as linhas novas aparecem uma vez cada, na ordem que faz o Git respeitar, e a segunda rodada não muda o arquivo (média, integração) — tests\test_relatorio_versionado_por_task.py
+- `coberto` **o hook roda o review com o nome da branch** (TC-819) — o sentry review é chamado com --spec all e --task feature/login (alta, integração) — tests\test_hook_de_commit.py
+- `coberto` **o hook adiciona ao commit o relatório que o dev não colocou no stage** (TC-820) — o relatório da task está no stage do commit (alta, integração) — tests\test_hook_de_commit.py
+- `coberto` **o hook não mexe no relatório que o dev já colocou no stage** (TC-821) — o stage continua com o conteúdo do dev, e o arquivo da pasta volta a ser igual ao do stage (alta, integração) — tests\test_hook_de_commit.py
+- `coberto` **o hook não adiciona nada quando bloqueia ou não há branch** (TC-822) — o relatório não vai para o stage, e no review reprovado o commit é bloqueado (média, integração) — tests\test_hook_de_commit.py
+- `coberto` **base declarada revela o que a branch mudou** (TC-835) — os arquivos e as linhas commitados na branch aparecem como alterados, em vez (crítica, integração) — tests\test_git_context.py
+- `coberto` **sem base declarada o comportamento atual permanece** (TC-836) — o diff é o da árvore contra `HEAD`, como antes (crítica, integração) — tests\test_git_context.py
+- `coberto` **base inexistente vira erro de infraestrutura** (TC-838) — a execução registra erro de infraestrutura nomeando a referência, e o veredito (crítica, integração) — tests\test_git_context.py
+- `coberto` **a base efetivamente usada aparece no relatorio** (TC-839) — a referência declarada aparece na evidência da execução (alta, contrato) — tests\test_git_context.py
+- `coberto` **runner ausente sai como inconclusivo e nao como reprovacao** (TC-850) — a execução sai como não executada, com erro de infraestrutura, e nenhuma (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **reprovacao real continua sendo reprovacao** (TC-851) — a execução sai como reprovada, sem erro de infraestrutura, com a contagem do resumo (crítica, integração) — tests\test_execution_evidence.py
+- `coberto` **suite aprovada permanece coberta** (TC-852) — a execução sai como coberta, sem erro de infraestrutura e sem reprovação fabricada (alta, integração) — tests\test_execution_evidence.py
+- `coberto` **variavel indefinida para antes de gravar e nao mostra valor** (TC-859) — o comando termina com erro que nomeia a variável e o passo, e nada é gravado (crítica, integração) — tests\test_training_legendas.py
+- `coberto` **check avisa quando a variavel nao esta definida** (TC-863) — o aviso nomeia a variável e o passo, e o comando não reprova por isso (alta, integração) — tests\test_training_legendas.py
+- `coberto` **erro de gravacao nao revela a senha** (TC-864) — a mensagem mostrada troca o valor por `***` (crítica, integração) — tests\test_training_legendas.py
+- `coberto` **clear sem confirmacao apenas mostra o que sairia** (TC-866) — a saída inclui `"Repita com \`--yes\`"`, e nenhum arquivo é (crítica, integração) — tests\test_history_cli.py
+- `coberto` **clear com confirmacao remove execucoes e preserva as specs** (TC-867) — os quatro arquivos da execução são removidos, a tabela `runs` (crítica, integração) — tests\test_history_cli.py
+- `coberto` **keep-last preserva as execucoes mais recentes** (TC-868) — os arquivos de `r1` são removidos, os de `r2` e `r3` (alta, integração) — tests\test_history_cli.py
+- `coberto` **clear sem historico nao inventa trabalho** (TC-869) — o comando termina com sucesso (código 0) e a saída inclui (média, integração) — tests\test_history_cli.py
+- `coberto` **sentry.toml intocado desde o init fica fora do diff** (TC-870) — o arquivo não aparece entre os arquivos alterados (crítica, integração) — tests\test_git_context.py
+- `coberto` **sentry.toml editado pelo usuario volta ao diff** (TC-871) — o arquivo aparece entre os arquivos alterados (crítica, integração) — tests\test_git_context.py
+- `coberto` **gitignore so com as entradas do Sentry fica fora do diff** (TC-872) — o arquivo não aparece entre os arquivos alterados (alta, integração) — tests\test_git_context.py
+- `coberto` **gitignore com linha do usuario na mesma mudanca entra no diff** (TC-873) — o arquivo aparece entre os arquivos alterados (alta, integração) — tests\test_git_context.py
+- `coberto` **promo gera o video em portugues por padrao** (TC-877) — o `claude -p` é chamado com `/brag` e um prompt em português, o `.mp4` é copiado (crítica, integração) — tests\test_promo.py
+- `coberto` **promo com lang en roda o brag de novo em ingles** (TC-878) — o `claude -p` é chamado outra vez com prompt em inglês e o vídeo em inglês é (alta, integração) — tests\test_promo.py
+- `coberto` **promo instala o brag quando ele esta ausente** (TC-881) — o Sentry avisa que vai instalar, roda `claude plugin marketplace add (crítica, integração) — tests\test_promo.py
+- `coberto` **promo para quando a instalacao do brag falha** (TC-882) — o comando mostra o erro da instalação e como instalar à mão, sai com código (alta, integração) — tests\test_promo.py
+- `coberto` **promo propaga a falha do claude sem deixar video parcial** (TC-884) — o comando mostra o erro do `claude`, sai com código diferente de zero e não (crítica, integração) — tests\test_promo.py
+- `coberto` **promo nao afirma sucesso quando o claude nao gerou o video** (TC-885) — o comando informa que o vídeo não foi gerado e sai com código diferente de zero (alta, integração) — tests\test_promo.py
+- `coberto` **promo leva a pasta inteira do brag para o sentry** (TC-886) — o vídeo vai para `.sentry/video/promo-pt.mp4`, a composição e o texto de divulgação vão junto para `.sentry/video/` e a pasta `brag-output/` deixa de existir (alta, integração) — tests\test_promo.py
+- `coberto` **uma rodada nova do promo refaz a composicao da anterior** (TC-887) — o vídeo e a composição são os da rodada nova e o arquivo que só existia na anterior sumiu (média, integração) — tests\test_promo.py
+- `coberto` **training grava os passos no navegador e marca o tempo de cada um** (TC-897) — um `.webm` é gravado e há um tempo de início e de fim para cada passo, em ordem (crítica, e2e) — tests\test_training.py
+- `coberto` **training para quando o app da base nao responde** (TC-898) — o comando diz que a `base` não respondeu, sai com código diferente de zero e (crítica, integração) — tests\test_training.py
+- `coberto` **training instala o brag quando ele esta ausente** (TC-900) — o Sentry instala o brag com `claude plugin` antes de chamar o `claude -p` e gera o (alta, integração) — tests\test_training.py
+- `coberto` **training instala o playwright quando falta o pacote** (TC-901) — o Sentry avisa, roda `<python do Sentry> -m pip install playwright`, carrega o pacote (crítica, integração) — tests\test_training.py
+- `coberto` **training instala o chromium quando falta so o navegador** (TC-902) — o Sentry avisa que o Chromium pesa cerca de 150 MB, roda (crítica, integração) — tests\test_training.py
+- `coberto` **training para quando a instalacao do playwright falha** (TC-903) — o comando mostra o erro da instalação e os comandos manuais (alta, integração) — tests\test_training.py
+- `coberto` **training monta o video em portugues por padrao** (TC-904) — o `claude -p` recebe as falas e os tempos dos passos em português e o `.mp4` (crítica, integração) — tests\test_training.py
+- `coberto` **training com lang en roda o brag de novo em ingles** (TC-905) — o `claude -p` é chamado de novo pedindo legendas em inglês e o vídeo em inglês (alta, integração) — tests\test_training.py
+- `coberto` **training propaga a falha do claude sem deixar video parcial** (TC-906) — o comando mostra o erro do `claude`, sai com código diferente de zero e não (crítica, integração) — tests\test_training.py
+- `coberto` **check valida os roteiros declarados** (TC-907) — o `check` reporta o erro do roteiro com o número do passo (média, integração) — tests\test_training.py
+- `coberto` **slides grava o PDF quando o HTML esta no padrao** (TC-917) — o HTML e o PDF são gravados e o comando termina com sucesso (crítica, integração) — tests\test_slides_render.py
+- `coberto` **slides conta tambem os slides extras escritos a mao** (TC-918) — o comando termina com erro que cita os 4 slides do HTML e os 5 do deck, e nenhum PDF é gerado (alta, integração) — tests\test_slides_render.py
+- `coberto` **slides recusa HTML com slides a menos sem gerar o PDF** (TC-919) — o comando termina com erro que cita os 3 slides do HTML e os 4 do deck, e nenhum PDF é gerado (crítica, integração) — tests\test_slides_render.py
+- `coberto` **slides recusa HTML com slides a mais sem gerar o PDF** (TC-920) — o comando termina com erro que cita os 6 slides do HTML e os 4 do deck, e nenhum PDF é gerado (crítica, integração) — tests\test_slides_render.py
+- `coberto` **slides recusa HTML com palco fora de 1920x1080 sem gerar o PDF** (TC-921) — o comando termina com erro que cita 1280x720 e 1920x1080, e nenhum PDF é gerado (crítica, integração) — tests\test_slides_render.py
+- `coberto` **html reprovado nao deixa PDF de rodada anterior** (TC-922) — o comando termina com erro e não sobra PDF algum no caminho de saída, para ninguém tomar o antigo pelo novo (alta, integração) — tests\test_slides_render.py
+- `coberto` **conferencia dos slides vale tambem para template sobrescrito pelo projeto** (TC-923) — o comando termina com erro, como acontece com o template do pacote (alta, integração) — tests\test_slides_render.py
+- `coberto` **slides sem brand completo cria o arquivo e avisa o que falta para o render** (TC-934) — o arquivo é criado, o código de saída é 0 e a saída lista os cinco tokens obrigatórios que faltam no `brand.md` (alta, integração) — tests\test_slides.py
+- `coberto` **slides com brand completo nao avisa de token faltando** (TC-935) — a saída não cita token faltando (média, integração) — tests\test_slides.py
+- `coberto` **o check valida o bloco do topo dos slides** (TC-936) — o erro cita `.sentry/slides/x.md`, a chave `modulo` e o código de saída é 1 (alta, integração) — tests\test_slides.py
+- `coberto` **o check recusa slides sem o titulo da capa** (TC-937) — o erro cita o arquivo e diz que falta o título `# `, com código de saída 1 (alta, integração) — tests\test_slides.py
+- `coberto` **o check recusa titulo de slide vazio com a linha** (TC-938) — o erro cita `.sentry/slides/x.md:12` e diz que o slide não tem título (média, integração) — tests\test_slides.py
+- `coberto` **o check recusa bloco de passos aberto e nunca fechado** (TC-939) — o erro cita o arquivo e diz que o bloco não foi fechado (média, integração) — tests\test_slides.py
+- `coberto` **o check recusa slides declarados com brand sem os tokens obrigatorios** (TC-940) — o erro lista `cor_fundo`, `cor_texto`, `fonte_titulo` e `fonte_corpo` como ausentes, e o código de saída é 1 (crítica, integração) — tests\test_slides.py
+- `coberto` **o check recusa slides declarados sem brand.md nenhum** (TC-941) — o erro lista os cinco tokens obrigatórios e o código de saída é 1 (alta, integração) — tests\test_slides.py
+- `coberto` **o check aceita slides validos com o brand completo** (TC-942) — nenhum erro de slides é produzido e o código de saída é 0 (crítica, integração) — tests\test_slides.py
+- `coberto` **sem slides declarados o brand incompleto nao e erro** (TC-943) — nenhum erro de brand é produzido e o código de saída é 0 (alta, integração) — tests\test_slides.py
+- `coberto` **o texto escrito a mao dos slides passa pelo estilo de texto** (TC-944) — há um aviso de texto citando `.sentry/slides/x.md:6` e `poderosa`, nenhum aviso pelo bloco de passos, e o código de saída é 0 (alta, integração) — tests\test_slides.py
+- `coberto` **o template slides do projeto sobrescreve o do pacote e o eject o copia** (TC-948) — `.sentry/prompts/slides.md` existe, igual ao do pacote, o `check` o aceita sem alteração, e depois de editado o prompt montado usa o texto do projeto (alta, integração) — tests\test_slides_render.py
+- `coberto` **o check recusa template de slides sem uma variavel obrigatoria** (TC-949) — o erro cita o arquivo e diz que falta `{{deck}}`, com código de saída 1 (média, integração) — tests\test_slides_render.py
+- `coberto` **render monta o esqueleto aciona o agente e grava o html e o pdf** (TC-950) — `.sentry/slides/cadastro.md` é criado, o agente é chamado uma vez com o prompt de slides, `.sentry/slides/cadastro-pt.html` e `.sentry/slides/cadastro-pt.pdf` existem, e a saída lista os três arquivos (crítica, integração) — tests\test_slides_render.py
+- `coberto` **o agente padrao e o claude com as ferramentas liberadas e o declarado em video agente vale** (TC-951) — sem declaração o comando é `claude -p <pedido> --allowedTools ...`, com o pedido começando por `/frontend-slides`; com a declaração é o `meu-agente`, e o pedido começa por "Use a skill frontend-slides." (alta, integração) — tests\test_slides_render.py
+- `coberto` **brand sem os cinco tokens recusa o render antes de acionar o agente** (TC-952) — o erro lista `cor_fundo`, `cor_texto`, `fonte_titulo` e `fonte_corpo`, o código de saída indica falha de infraestrutura, o agente não é chamado e nenhum HTML nem PDF é criado (crítica, integração) — tests\test_slides_render.py
+- `coberto` **brand invalido recusa o render antes de acionar o agente** (TC-953) — o erro cita `.sentry/brand.md` e `cor_acento`, e o agente não é chamado (alta, integração) — tests\test_slides_render.py
+- `coberto` **deck invalido recusa o render antes de acionar o agente** (TC-954) — o erro cita o arquivo e diz que o bloco não foi fechado, e o agente não é chamado (alta, integração) — tests\test_slides_render.py
+- `coberto` **sem o agente no PATH o render para com mensagem clara** (TC-955) — o erro diz que falta o agente e onde declarar outro (`[video] agente`), sem chamar nada (alta, integração) — tests\test_slides_render.py
+- `coberto` **sem a skill frontend-slides o render para com a instrucao** (TC-956) — o erro diz que falta a skill `frontend-slides`, em quais pastas ela é procurada, e o agente não é chamado (alta, integração) — tests\test_slides_render.py
+- `coberto` **com agente declarado a skill nao e procurada** (TC-957) — o agente declarado é chamado, sem erro de skill ausente (média, integração) — tests\test_slides_render.py
+- `coberto` **agente que termina com erro para o render com o detalhe** (TC-958) — o erro cita o código e o fim da mensagem do agente, o código de saída indica falha de infraestrutura e nenhum PDF é criado (alta, integração) — tests\test_slides_render.py
+- `coberto` **agente que nao grava o html para o render com o que ele respondeu** (TC-959) — o erro diz que o agente terminou mas não deixou o HTML, traz a resposta dele, e nenhum PDF é criado (alta, integração) — tests\test_slides_render.py
+- `coberto` **html antigo e apagado antes de acionar o agente** (TC-960) — o render falha por falta do HTML, em vez de exportar o antigo (alta, integração) — tests\test_slides_render.py
+- `coberto` **agente que passa do tempo maximo para o render** (TC-961) — o erro diz que o agente passou do tempo sem terminar e nada é gravado (média, integração) — tests\test_slides_render.py
+- `coberto` **o pdf tem uma pagina por slide na ordem e em 16 por 9** (TC-962) — o PDF tem três páginas, na ordem dos slides, cada uma com a proporção 16 por 9 e o texto do slide correspondente (crítica, integração) — tests\test_slides_render.py
+- `coberto` **html sem nenhum slide recusa a exportacao** (TC-963) — o erro diz que o HTML não tem nenhum slide e como o Sentry os reconhece, e nenhum PDF é gravado (alta, integração) — tests\test_slides_render.py
+- `coberto` **falha do navegador na exportacao vira erro claro** (TC-964) — o erro diz que a exportação falhou e traz o motivo, e nenhum PDF é gravado (média, integração) — tests\test_slides_render.py
+- `coberto` **sem a flag render o comando continua so na fase 1** (TC-965) — só o esqueleto é criado, o agente não é chamado e nenhum HTML nem PDF é criado (crítica, integração) — tests\test_slides_render.py
+- `coberto` **marcador orfao em arquivo nao tocado aparece no status** (TC-977) — o achado de marcador órfão aparece para aquele arquivo (alta, integração) — tests\test_status.py
+- `coberto` **mesmo marcador orfao nao aparece num sentry run comum** (TC-978) — nenhum achado de marcador órfão aparece para aquele arquivo (média, integração) — tests\test_status.py
+- `coberto` **fora de repositorio git status sai como erro de infraestrutura** (TC-980) — a execução registra erro de infraestrutura, sem inventar cobertura nem (crítica, integração) — tests\test_status.py
+- `coberto` **status --json inclui o payload gravado pelo relatorio** (TC-981) — o JSON traz o mesmo `Run` que o relatório em Markdown descreve (média, integração) — tests\test_status.py
+- `coberto` **o check recusa variavel desconhecida no template do projeto** (TC-991) — o erro cita `.sentry/prompts/promo.pt.md`, a linha, a variável `marca` e lista as aceitas para aquele template, e o código de saída é 1 (alta, integração) — tests\test_prompts.py
+- `coberto` **o check recusa template do training sem uma variavel obrigatoria** (TC-992) — o erro cita o arquivo e diz que falta `{{passos}}`, e o código de saída é 1 (alta, integração) — tests\test_prompts.py
+- `coberto` **o check recusa arquivo de template com nome desconhecido** (TC-993) — o erro cita o arquivo e lista os nomes que valem, e o código de saída é 1 (média, integração) — tests\test_prompts.py
+- `coberto` **o check aceita os templates ejetados sem alteracao** (TC-994) — nenhum erro de template é produzido (alta, integração) — tests\test_prompts.py
+- `coberto` **eject copia os templates do tipo para o projeto** (TC-995) — `.sentry/prompts/promo.pt.md` e `.sentry/prompts/promo.en.md` existem, iguais aos do pacote, e a saída diz o que foi copiado (alta, integração) — tests\test_prompts.py
+- `coberto` **eject do training copia o template unico** (TC-996) — `.sentry/prompts/training.md` existe, igual ao do pacote (média, integração) — tests\test_prompts.py
+- `coberto` **eject nao sobrescreve um template ja existente** (TC-997) — o erro diz que o arquivo já existe e que é preciso apagá-lo para ejetar de novo, o conteúdo editado fica intacto e `promo.en.md` não é criado (crítica, integração) — tests\test_prompts.py
+- `coberto` **eject de tipo desconhecido e recusado** (TC-998) — o erro lista os tipos que valem e nada é criado (média, integração) — tests\test_prompts.py
+- `coberto` **brand.md invalido recusa o promo antes de acionar o agente** (TC-1004) — o erro cita `.sentry/brand.md` e `cor_acento`, o código de saída indica falha de infraestrutura e o agente não é chamado (crítica, integração) — tests\test_promo.py
+- `coberto` **brand.md invalido recusa o training antes de gravar** (TC-1005) — o erro cita `.sentry/brand.md`, nada é gravado e o agente não é chamado (alta, integração) — tests\test_training.py
+- `coberto` **linhas alteradas alimentam a analise de cobertura de todas as hunks** (TC-1026) — os dois pontos aparecem entre as linhas alteradas do arquivo (crítica, integração) — tests\test_git_context.py
+- `coberto` **training grava o video que esta no padrao** (TC-1029) — o vídeo é gravado em `.sentry/video/training-<modulo>-pt.mp4` e o comando termina com sucesso (crítica, integração) — tests\test_training.py
+- `coberto` **training aceita os dois extremos da duracao** (TC-1030) — o vídeo é gravado em `.sentry/video/` nos dois casos (alta, integração) — tests\test_training.py
+- `coberto` **training recusa video com resolucao fora do padrao sem gravar** (TC-1031) — o comando termina com erro que cita 1280x720 e 1920x1080, e nada é gravado em `.sentry/video/` (crítica, integração) — tests\test_training.py
+- `coberto` **training recusa video mais longo que a gravacao mais 5 segundos** (TC-1032) — o comando termina com erro que cita os 30 s e o máximo de 17,5 s, e nada é gravado em `.sentry/video/` (crítica, integração) — tests\test_training.py
+- `coberto` **training recusa video mais curto que a gravacao** (TC-1033) — o comando termina com erro que cita os 6 s e o mínimo de 11,5 s, e nada é gravado em `.sentry/video/` (crítica, integração) — tests\test_training.py
+- `coberto` **training recusa video que o ffprobe nao consegue ler** (TC-1034) — o comando termina com erro dizendo que o vídeo não pôde ser conferido, e nada é gravado em `.sentry/video/` (alta, integração) — tests\test_training.py
+- `coberto` **video reprovado nao substitui o training anterior** (TC-1035) — o comando termina com erro e o vídeo anterior continua intacto (crítica, integração) — tests\test_training.py
+- `coberto` **training para antes de gravar quando falta o ffprobe** (TC-1036) — o comando termina com erro dizendo que falta o `ffprobe`, com onde instalar, e nem a gravação nem o agente são acionados (alta, integração) — tests\test_training.py
+- `coberto` **conferencia do training vale tambem para template sobrescrito pelo projeto** (TC-1037) — o comando termina com erro, como acontece com o template do pacote (alta, integração) — tests\test_training.py
+- `coberto` **training nao aciona agente nem gasta tokens** (TC-1043) — o vídeo sai em `.sentry/video/training-<modulo>-pt.mp4` sem nenhuma chamada ao agente (crítica, integração) — tests\test_training_legendas.py
+- `coberto` **video final passa na conferencia e substitui o anterior** (TC-1044) — o vídeo novo substitui o anterior e o comando termina com sucesso (crítica, integração) — tests\test_training_legendas.py
+- `coberto` **montagem fora do padrao nao grava nem substitui o anterior** (TC-1045) — o comando termina com erro que cita as duas resoluções e o vídeo anterior continua intacto (alta, integração) — tests\test_training_legendas.py
+- `coberto` **training para claro quando falta o ffmpeg ou o ffprobe** (TC-1046) — o comando termina com erro dizendo o que falta e onde instalar, antes de abrir o navegador (alta, integração) — tests\test_training_legendas.py
+- `coberto` **training para claro quando o ffmpeg nao tem o filtro de texto** (TC-1047) — o comando termina com erro dizendo que esse ffmpeg não desenha texto e sugerindo a versão completa, antes de gravar (alta, integração) — tests\test_training_legendas.py
+- `coberto` **training para claro quando nao acha a fonte** (TC-1048) — o comando termina com erro dizendo qual fonte faltou e como resolver (média, integração) — tests\test_training_legendas.py
+- `coberto` **falha do ffmpeg vira erro claro sem deixar video parcial** (TC-1049) — o comando termina com erro que traz o fim da mensagem do ffmpeg, e não sobra vídeo parcial em `.sentry/video/` (alta, integração) — tests\test_training_legendas.py
+- `coberto` **flag agente mantem o fluxo do brag** (TC-1050) — o agente é acionado como antes, com o prompt do template `training` (média, integração) — tests\test_training.py
+- `coberto` **lang en avisa que a legenda usa o texto do roteiro** (TC-1051) — o vídeo sai como `training-<modulo>-en.mp4` e o comando avisa que as legendas usam o texto do roteiro (média, integração) — tests\test_training_legendas.py
+- `coberto` **ffmpeg real desenha as legendas num video de teste** (TC-1052) — sai um mp4 de 1920x1080 com a duração do original, e a faixa de baixo muda entre o quadro do passo 1 e o do passo 2 (alta, integração) — tests\test_training_legendas.py
+- `coberto` **gravacao real abre a pagina inicial uma vez so** (TC-1057) — o app recebe um único pedido da página inicial (crítica, integração) — tests\test_training.py
+- `coberto` **legenda do primeiro passo comeca no instante zero** (TC-1058) — o passo 1 começa em 0 s e os seguintes em sequência, sem buraco (alta, integração) — tests\test_training.py
+- `coberto` **video anterior aberto em outro programa da erro claro** (TC-1059) — o comando termina com erro que nomeia o arquivo e pede para fechá-lo, sem traceback, e o vídeo anterior continua intacto (alta, integração) — tests\test_training_legendas.py
+- `coberto` **promo roda o agente declarado no sentry toml** (TC-1060) — o comando executado é o declarado, com `{prompt}` trocado pelo pedido, o pedido pede a skill brag pelo nome e não começa com `/brag`, e o vídeo vai para `.sentry/video/promo-pt.mp4` (alta, integração) — tests\test_promo.py
+- `coberto` **agente declarado dispensa procurar e instalar o brag do claude** (TC-1061) — o Sentry não instala nada, não roda `claude plugin` e aciona o agente declarado direto (alta, integração) — tests\test_promo.py
+- `coberto` **promo para quando o agente declarado nao esta no PATH** (TC-1062) — sai com código de infraestrutura, diz que falta o agente e qual executável procurou, e não aciona o `claude` no lugar dele (alta, integração) — tests\test_promo.py
+- `coberto` **training roda o agente declarado no sentry toml** (TC-1064) — o agente declarado é acionado com o pedido de treinamento, que pede a skill brag pelo nome, e o vídeo vai para `.sentry/video/training-cadastro-pt.mp4` (alta, integração) — tests\test_training.py
+- `coberto` **sem agente declarado o padrao continua sendo o claude** (TC-1065) — o Sentry roda `claude -p` com o pedido começando em `/brag`, procura e instala o brag como antes (alta, integração) — tests\test_promo.py
+- `coberto` **as falhas do agente falam em agente e nao em Claude Code** (TC-1066) — a mensagem diz "agente", cita o executável entre crases e não menciona Claude Code (média, integração) — tests\test_promo.py
+
+### Frontend
+
+- `coberto` **titulo da aba e so o nome** (TC-01) — o título da aba é apenas `Sentry` (média, e2e) — tests\test_titulo_da_aba.py
+- `coberto` **captura espera as animacoes e fotografa a pagina ja revelada** (TC-72) — o print de página inteira mostra o conteúdo de baixo, depois que as animações terminam (inclusive texto digitado letra a letra, que o Sentry espera até a página parar de mudar), e não uma faixa em branco; o que o Sentry faz para isso (tratar todo elemento observado como visível) é dito no README do módulo (alta, integração) — frontend\e2e\sentry-capture-script.spec.ts — evidência: ..\test-results\sentry-capture-script-capt-82baf-tado-letra-a-letra-terminar\test-finished-1.png, ..\test-results\sentry-capture-script-capt-82baf-tado-letra-a-letra-terminar\trace.zip
+- `coberto` **seção que só se revela pela rolagem aparece revelada e sem faixa vazia** (TC-74) — o print mostra o conteúdo da seção e a faixa ocupa só a altura de uma tela, em vez de aparecer vazia com a altura inteira da rolagem (alta, integração) — frontend\e2e\sentry-capture-script.spec.ts — evidência: ..\test-results\sentry-capture-script-seçã-78061--revelada-e-sem-faixa-vazia\test-finished-1.png, ..\test-results\sentry-capture-script-seçã-78061--revelada-e-sem-faixa-vazia\trace.zip
+- `coberto` **conteúdo que depende da rolagem sai completo mesmo sem seção presa** (TC-75) — os dois prints mostram o bloco completo, e não o estado do começo da página (alta, integração) — frontend\e2e\sentry-capture-script.spec.ts
+- `coberto` **a captura pede ao navegador para reduzir o movimento** (TC-81) — os dois prints mostram o visual de movimento reduzido, e o README do módulo diz que o Sentry pediu isso ao navegador (alta, integração) — frontend\e2e\sentry-capture-script.spec.ts
+- `coberto` **hero exibe a tagline em PT com efeito blur reveal** (TC-86) — o texto "A disciplina entre o commit e a confiança" fica visível, dentro do componente BlurReveal, preservando a quebra de linha atual (alta, e2e) — frontend\e2e\hero-blur-reveal.spec.ts — evidência: ..\test-results\hero-blur-reveal-hero-exib-318b6-e-em-PT-no-título-acessível\test-finished-1.png, ..\test-results\hero-blur-reveal-hero-exib-318b6-e-em-PT-no-título-acessível\trace.zip
+- `coberto` **hero exibe a tagline em EN com efeito blur reveal** (TC-87) — o texto "The discipline between commit and confidence" fica visível, dentro do componente BlurReveal (alta, e2e) — frontend\e2e\hero-blur-reveal.spec.ts — evidência: ..\test-results\hero-blur-reveal-hero-exib-95ea7--acessível-ao-trocar-idioma\test-finished-1.png, ..\test-results\hero-blur-reveal-hero-exib-95ea7--acessível-ao-trocar-idioma\trace.zip
+- `coberto` **tagline permanece legível em mobile** (TC-88) — o texto não estoura o container nem sobrepõe outros elementos (média, e2e) — frontend\e2e\hero-blur-reveal.spec.ts — evidência: ..\test-results\hero-blur-reveal-tagline-n-78649--container-em-mobile-375px-\test-finished-1.png, ..\test-results\hero-blur-reveal-tagline-n-78649--container-em-mobile-375px-\trace.zip
+- `coberto` **tagline permanece legível em tablet** (TC-89) — o texto não estoura o container nem sobrepõe outros elementos (média, e2e) — frontend\e2e\hero-blur-reveal.spec.ts — evidência: ..\test-results\hero-blur-reveal-tagline-n-d2ef1--container-em-tablet-768px-\test-finished-1.png, ..\test-results\hero-blur-reveal-tagline-n-d2ef1--container-em-tablet-768px-\trace.zip
+- `coberto` **tagline permanece legível em desktop** (TC-90) — o texto não estoura o container nem sobrepõe outros elementos (média, e2e) — frontend\e2e\hero-blur-reveal.spec.ts — evidência: ..\test-results\hero-blur-reveal-tagline-n-ba8a3-ontainer-em-desktop-1280px-\test-finished-1.png, ..\test-results\hero-blur-reveal-tagline-n-ba8a3-ontainer-em-desktop-1280px-\trace.zip
+- `coberto` **texto acessível independentemente da animação** (TC-91) — o texto da tagline está presente no DOM e legível (sem depender da animação já ter concluído) e o contraste contra o fundo `--bg` permanece igual ao `<h1>` atual (alta, e2e) — frontend\e2e\hero-blur-reveal.spec.ts — evidência: ..\test-results\hero-blur-reveal-tagline-f-e797d--com-prefers-reduced-motion\test-finished-1.png, ..\test-results\hero-blur-reveal-tagline-f-e797d--com-prefers-reduced-motion\trace.zip
+- `coberto` **a aba de videos entra na navegacao entre o fluxo e os comandos** (TC-308) — "Vídeos" fica entre "O fluxo de trabalho" e "Comandos e Habilidades", e os botões de anterior e próximo das três abas apontam uns para os outros (alta, contrato) — tests\test_docs_aba_de_videos.py
+- `coberto` **a aba explica promo e training e que gastam tokens so quando o usuario pede** (TC-309) — descreve `sentry promo` e `sentry training`, diz que usam o agente e gastam tokens, só quando o usuário pede, e que não certificam nada, porque só o veredito certifica (alta, contrato) — tests\test_docs_aba_de_videos.py
+- `coberto` **a aba mostra o formato do roteiro do training** (TC-310) — mostra um exemplo de `.sentry/training/<módulo>.json` com `base`, `titulo` e `passos`, cada passo com `titulo`, `fala` e uma `acao`, e cita as quatro ações `ir`, `digitar`, `clicar` e `apontar` (média, contrato) — tests\test_docs_aba_de_videos.py
+- `coberto` **a aba diz onde ficam os videos como versionar e como altera-los** (TC-311) — dizem que os vídeos e a saída do brag ficam em `.sentry/video/`, que quem quiser versionar escreve `!.sentry/video/` no `.gitignore` e que, para mudar um vídeo, basta pedir ao agente, sem rodar o comando de novo (média, contrato) — tests\test_docs_aba_de_videos.py
+- `coberto` **a aba de videos ensina a declarar o agente** (TC-313) — há uma seção "Qual agente roda o brag" com o exemplo `[video] agente = [..., "{prompt}"]`, explicando que `{prompt}` marca onde entra o pedido, que o Sentry não procura nem instala o brag para um agente declarado e que um comando sem `{prompt}` é recusado (alta, contrato) — tests\test_docs_agente_configuravel.py
+- `coberto` **a frase de abertura do bem-vindo fala dos videos** (TC-316) — além do ciclo intenção → veredito, a frase cita o vídeo do projeto e o treinamento de um módulo (média, contrato) — tests\test_docs_bem_vindo_videos.py
+- `coberto` **o que voce pode fazer tem um card dos videos que gastam tokens** (TC-317) — há um card do `sentry promo`, que usa o agente e gasta tokens só quando o usuário pede, e um do `sentry training`, sem agente e sem token a não ser com `--agent` (média, contrato) — tests\test_docs_bem_vindo_videos.py
+- `coberto` **os cards de o que voce pode fazer fecham o grid de tres colunas** (TC-318) — nenhum card recebe `lg:col-span-2`, e as cinco fileiras ficam completas (baixa, contrato) — tests\test_docs_bem_vindo_videos.py
+- `coberto` **a referencia de comandos traz o manual em portugues e em ingles** (TC-320) — há uma entrada por idioma, com a sintaxe `sentry manual [<modulo>] [--lang pt|en]` (EN: `<module>`), o PDF em `.sentry/manual/manual-<idioma>.pdf`, e a nota de que é só texto, sem agente e sem gastar token, com remissão à aba Vídeos (alta, contrato) — tests\test_docs_comando_manual.py
+- `coberto` **o card dos videos da landing cita o manual em portugues e em ingles** (TC-321) — ele cita o `sentry manual` destacado como os demais comandos e diz que o PDF sai do mesmo roteiro, sem agente e sem gastar token, nos dois idiomas (média, contrato) — tests\test_docs_comando_manual.py
+- `coberto` **todo comando do cli aparece no DocsPage.tsx** (TC-325) — todo comando aparece no texto do arquivo (crítica, contrato) — tests\test_docs_consistency.py
+- `coberto` **todo tipo de campo do catalogo aparece na tabela do DocsPage.tsx** (TC-328) — toda chave aparece no texto do arquivo (alta, contrato) — tests\test_docs_consistency.py
+- `coberto` **o valor de camada no exemplo do DocsPage.tsx e uma camada valida** (TC-329) — o valor é um dos três valores de `Layer` (`backend`, `integração`, (crítica, contrato) — tests\test_docs_consistency.py
+- `coberto` **a aba de videos ganha a secao de identidade em portugues e em ingles** (TC-332) — há a seção `identidade` na navegação, nos dois idiomas, e o corpo cita `.sentry/brand.md`, `sentry slides` e `sentry prompts eject` em português e em inglês (média, contrato) — tests\test_docs_identidade.py
+- `coberto` **o setup diz em poucas palavras onde ficam os videos e remete a aba de videos** (TC-339) — diz que o roteiro do training é versionado e que os vídeos de `.sentry/video/` ficam fora do Git por padrão, remete à aba "Vídeos" e não repete `!.sentry/video/`, `brag-output/` nem o `sentry clear` (média, contrato) — tests\test_docs_sem_repeticao_dos_videos.py
+- `coberto` **as entradas de promo e training em comandos sao curtas e remetem a aba de videos** (TC-340) — cada entrada diz o que o comando faz e onde grava o vídeo, mantém que gasta tokens, só quando o usuário pede, e (no training) que não certifica, e remete à aba "Vídeos" em vez de repetir requisitos e como alterar o vídeo (média, contrato) — tests\test_docs_sem_repeticao_dos_videos.py
+- `coberto` **a aba de comandos conta os dezoito comandos da cli** (TC-341) — diz "Dezoito comandos" (EN: "Eighteen commands"), o mesmo número de comandos da lista da página e da CLI (média, contrato) — tests\test_docs_sem_repeticao_dos_videos.py
+- `coberto` **o card dos videos em comece aqui remete a aba de videos** (TC-342) — mantém a ressalva de tokens e termina remetendo à aba "Vídeos" (baixa, contrato) — tests\test_docs_sem_repeticao_dos_videos.py
+- `coberto` **faixa dos agentes fica entre os diferenciais e as entregas** (TC-384) — a faixa mostra Claude, Codex, Gemini, Antigravity, GitHub Copilot, Cursor, Windsurf, Kimi, Qwen, DeepSeek e opencode, centralizada, depois dos cards de diferenciais (média, e2e) — frontend\e2e\home-agent-strip.spec.ts — evidência: ..\test-results\home-agent-strip-faixa-dos-d9109--diferenciais-e-as-entregas\test-finished-1.png, ..\test-results\home-agent-strip-faixa-dos-d9109--diferenciais-e-as-entregas\trace.zip
+- `coberto` **hover num logo mostra o nome do agente** (TC-385) — o texto vira o nome do agente e depois volta ao padrão (média, e2e) — frontend\e2e\home-agent-strip.spec.ts — evidência: ..\test-results\home-agent-strip-hover-num-logo-mostra-o-nome-do-agente\test-finished-1.png, ..\test-results\home-agent-strip-hover-num-logo-mostra-o-nome-do-agente\trace.zip
+- `coberto` **logo tem o mesmo hover do GitHub do header** (TC-386) — só a cor do ícone muda, para a mesma cor do GitHub no hover; sem fundo, sem borda e sem apagar os outros (média, e2e) — frontend\e2e\home-agent-strip.spec.ts — evidência: ..\test-results\home-agent-strip-logo-tem-o-mesmo-hover-do-GitHub-do-header\test-finished-1.png, ..\test-results\home-agent-strip-logo-tem-o-mesmo-hover-do-GitHub-do-header\trace.zip
+- `coberto` **landing mostra o titulo e os cards de feature** (TC-502) — o título e os seis cards de feature estão visíveis, na ordem (alta, e2e) — frontend\e2e\home.spec.ts — evidência: ..\test-results\home-mostra-o-título-e-os-seis-cards-de-feature\test-finished-1.png, ..\test-results\home-mostra-o-título-e-os-seis-cards-de-feature\trace.zip
+- `coberto` **menu mobile abre e fecha ao clicar no hamburguer** (TC-503) — o link "Docs" do menu vai de oculto para visível e volta a oculto (média, e2e) — frontend\e2e\home.spec.ts — evidência: ..\test-results\home-menu-mobile-abre-e-fecha-ao-clicar-no-hambúrguer\test-finished-1.png, ..\test-results\home-menu-mobile-abre-e-fecha-ao-clicar-no-hambúrguer\trace.zip
+- `coberto` **a box dos videos aparece depois de zero chamada de IA** (TC-513) — a última box dos diferenciais é "Manual, vídeo e slides saem do repositório", logo depois de "Zero chamada de IA no veredito"; a primeira diz que só o vídeo promocional e a renderização dos slides usam o agente, só quando o usuário pede, e a segunda cita `sentry manual`, `sentry training`, `sentry slides`, `sentry promo` e que só o veredito certifica (alta, e2e) — frontend\e2e\home-video-box.spec.ts — evidência: ..\test-results\home-video-box-a-box-dos-v-0186b-epois-de-zero-chamada-de-IA\test-finished-1.png, ..\test-results\home-video-box-a-box-dos-v-0186b-epois-de-zero-chamada-de-IA\trace.zip
+- `coberto` **com seis boxes o grid fica em tres fileiras com a ultima inteira** (TC-514) — são seis boxes em fileiras de três, duas e uma; em cada fileira elas têm a mesma largura, e a última ocupa a linha inteira (média, e2e) — frontend\e2e\home-video-box.spec.ts — evidência: ..\test-results\home-video-box-com-seis-bo-8607b-leiras-com-a-última-inteira\test-finished-1.png, ..\test-results\home-video-box-com-seis-bo-8607b-leiras-com-a-última-inteira\trace.zip
+- `coberto` **em celular as boxes ficam em uma coluna** (TC-515) — as seis boxes ficam empilhadas em uma coluna, sem rolagem horizontal na página (baixa, e2e) — frontend\e2e\home-video-box.spec.ts — evidência: ..\test-results\home-video-box-em-celular-as-boxes-ficam-em-uma-coluna\test-finished-1.png, ..\test-results\home-video-box-em-celular-as-boxes-ficam-em-uma-coluna\trace.zip
+- `coberto` **no ingles a box e o video promocional ficam em ingles** (TC-516) — os diferenciais ficam em inglês, com a ressalva de que o agente só roda quando o usuário pede, e o player da área de vídeo promocional aponta para o vídeo em inglês, com o pôster em inglês (alta, e2e) — frontend\e2e\home-video-box.spec.ts — evidência: ..\test-results\home-video-box-no-inglês-a-87f50-promocional-ficam-em-inglês\test-finished-1.png, ..\test-results\home-video-box-no-inglês-a-87f50-promocional-ficam-em-inglês\trace.zip
+- `coberto` **home mostra a area do video com titulo e player** (TC-517) — aparece a área "Vídeo promocional" com um player de vídeo que aponta para o vídeo em português (alta, e2e) — frontend\e2e\video-showcase.spec.ts — evidência: ..\test-results\video-showcase-home-mostra-22080-ocional-com-título-e-player\test-finished-1.png, ..\test-results\video-showcase-home-mostra-22080-ocional-com-título-e-player\trace.zip
+- `coberto` **o video nao toca sozinho e tem controles** (TC-518) — o vídeo não tem `autoplay`, carrega só os metadados e a barra de controles tem progresso, tempo, volume e tela cheia (média, e2e) — frontend\e2e\video-showcase.spec.ts — evidência: ..\test-results\video-showcase-o-vídeo-não-toca-sozinho-e-tem-controles\test-finished-1.png, ..\test-results\video-showcase-o-vídeo-não-toca-sozinho-e-tem-controles\trace.zip
+- `coberto` **o video e o texto trocam com o idioma da pagina** (TC-519) — o título vira "Promo video" e o player passa a apontar para o vídeo em inglês (alta, e2e) — frontend\e2e\video-showcase.spec.ts — evidência: ..\test-results\video-showcase-o-vídeo-e-o-57fc2-ocam-com-o-idioma-da-página\test-finished-1.png, ..\test-results\video-showcase-o-vídeo-e-o-57fc2-ocam-com-o-idioma-da-página\trace.zip
+- `coberto` **em celular o player cabe na tela** (TC-520) — o player ocupa a largura da área sem criar rolagem horizontal na página (média, e2e) — frontend\e2e\video-showcase.spec.ts — evidência: ..\test-results\video-showcase-em-celular-o-player-cabe-na-tela\test-finished-1.png, ..\test-results\video-showcase-em-celular-o-player-cabe-na-tela\trace.zip
+- `coberto` **a area do video e a ultima da home** (TC-521) — a área do vídeo promocional é a última seção da home, depois de todas as outras (média, e2e) — frontend\e2e\video-showcase.spec.ts — evidência: ..\test-results\video-showcase-a-área-do-vídeo-é-a-última-da-home\test-finished-1.png, ..\test-results\video-showcase-a-área-do-vídeo-é-a-última-da-home\trace.zip
+- `coberto` **o player sobe ao passar o mouse como os terminais** (TC-522) — o player sobe alguns pixels, igual aos terminais da home, sem borda brilhante; ao tirar o mouse, ele volta (baixa, e2e) — frontend\e2e\video-showcase.spec.ts — evidência: ..\test-results\video-showcase-o-player-so-1383a-r-o-mouse-como-os-terminais\test-finished-1.png, ..\test-results\video-showcase-o-player-so-1383a-r-o-mouse-como-os-terminais\trace.zip
+- `coberto` **o play do centro e verde com icone branco e alterna com o pause** (TC-523) — o botão é um círculo verde com o ícone branco centralizado; ao clicar o vídeo toca e o botão vira o de pausar, que some sozinho se o mouse fica parado e volta quando o mouse se mexe; o segundo clique pausa e o botão de assistir volta à vista (média, e2e) — frontend\e2e\video-showcase.spec.ts — evidência: ..\test-results\video-showcase-o-play-do-c-42a08-ranco-e-alterna-com-o-pause\test-finished-1.png, ..\test-results\video-showcase-o-play-do-c-42a08-ranco-e-alterna-com-o-pause\trace.zip
+- `coberto` **os icones ficam verdes no hover e o volume e uma barra vertical** (TC-524) — o ícone vira verde e o botão mantém o fundo escuro translúcido; sobre o volume aparece uma barra vertical (mais alta que larga) e silenciar liga e desliga o som (média, e2e) — frontend\e2e\video-showcase.spec.ts — evidência: ..\test-results\video-showcase-os-ícones-f-76889-volume-é-uma-barra-vertical\test-finished-1.png, ..\test-results\video-showcase-os-ícones-f-76889-volume-é-uma-barra-vertical\trace.zip
+- `coberto` **terminal do O que o Sentry confere sobe no hover** (TC-525) — o terminal sobe 4px e volta quando o mouse sai, com a sombra escura do terminal da documentação, sem brilho verde (média, e2e) — frontend\e2e\home-terminal-hover.spec.ts — evidência: ..\test-results\home-terminal-hover-termin-e165e-entry-confere-sobe-no-hover\test-finished-1.png, ..\test-results\home-terminal-hover-termin-e165e-entry-confere-sobe-no-hover\trace.zip
+- `coberto` **documentação sem ícones de traço próprios** (TC-526) — nenhum ícone do conteúdo é desenhado com traço (média, e2e) — frontend\e2e\glow-icons.spec.ts — evidência: ..\test-results\glow-icons-documentação-sem-ícones-de-traço-próprios\test-finished-1.png, ..\test-results\glow-icons-documentação-sem-ícones-de-traço-próprios\trace.zip
+- `coberto` **O que o Sentry confere termina com o check do Glow preenchido** (TC-527) — o ícone é preenchido, sem traço, e fica verde (média, e2e) — frontend\e2e\glow-icons.spec.ts — evidência: ..\test-results\glow-icons-O-que-o-Sentry--bdf58--o-check-do-Glow-preenchido\test-finished-1.png, ..\test-results\glow-icons-O-que-o-Sentry--bdf58--o-check-do-Glow-preenchido\trace.zip
+- `coberto` **topo da documentação sem o brilho e sem os cantos verdes** (TC-586) — o topo não tem o brilho desfocado nem os quatro cantos (média, e2e) — frontend\e2e\docs-background-paths.spec.ts — evidência: ..\test-results\docs-background-paths-topo-b2824-ilho-e-sem-os-cantos-verdes\test-finished-1.png, ..\test-results\docs-background-paths-topo-b2824-ilho-e-sem-os-cantos-verdes\trace.zip
+- `coberto` **menu mobile mostra os itens do dock sem pílula** (TC-679) — os itens "Toggle language", "GitHub", "PyPI" e "Docs" do menu ficam visíveis, sem a classe `glow-btn`, e com divisórias entre eles (alta, e2e) — frontend\e2e\home.spec.ts — evidência: ..\test-results\home-menu-mobile-mostra-os-itens-do-dock-sem-pílula\test-finished-1.png, ..\test-results\home-menu-mobile-mostra-os-itens-do-dock-sem-pílula\trace.zip
+- `coberto` **menu mobile troca o idioma pelo item do dock** (TC-680) — o texto do item passa de "PT" para "EN" (média, e2e) — frontend\e2e\home.spec.ts — evidência: ..\test-results\home-menu-mobile-troca-o-idioma-pelo-item-do-dock\test-finished-1.png, ..\test-results\home-menu-mobile-troca-o-idioma-pelo-item-do-dock\trace.zip
+- `coberto` **terminais da home usam a nova moldura com o nome da pasta** (TC-685) — os terminais têm a moldura nova, as bolinhas coloridas e, logo ao lado delas, o nome ../.sentry/ em branco (média, e2e) — frontend\e2e\terminal-frame.spec.ts — evidência: ..\test-results\terminal-frame-terminais-d-3d573-moldura-com-o-nome-da-pasta\test-finished-1.png, ..\test-results\terminal-frame-terminais-d-3d573-moldura-com-o-nome-da-pasta\trace.zip
+- `coberto` **todos os terminais da documentação usam a nova moldura** (TC-686) — todo terminal tem a moldura nova, o nome em branco, e nenhum se chama só "sentry" (média, e2e) — frontend\e2e\terminal-frame.spec.ts — evidência: ..\test-results\terminal-frame-todos-os-te-58562-entação-usam-a-nova-moldura\test-finished-1.png, ..\test-results\terminal-frame-todos-os-te-58562-entação-usam-a-nova-moldura\trace.zip
+- `coberto` **os cards orbitam o fantasminha** (TC-736) — os nove cards giram ao redor do centro (alta, e2e) — frontend\e2e\command-orbit.spec.ts — evidência: ..\test-results\command-orbit-os-cards-orbitam-o-fantasminha\test-finished-1.png, ..\test-results\command-orbit-os-cards-orbitam-o-fantasminha\trace.zip
+- `coberto` **no fim da rolagem os cards formam uma grade de três por três** (TC-737) — os cards ficam em três colunas e três linhas dentro da janela, e o hover é o mesmo brilho na borda dos outros cards do site (alta, e2e) — frontend\e2e\command-orbit.spec.ts — evidência: ..\test-results\command-orbit-no-fim-da-ro-01ac1--uma-grade-de-três-por-três\test-finished-1.png, ..\test-results\command-orbit-no-fim-da-ro-01ac1--uma-grade-de-três-por-três\trace.zip
+- `coberto` **no celular os cards ficam numa coluna sem órbita** (TC-738) — os nove cards ficam em uma coluna, sem rolagem lateral (média, e2e) — frontend\e2e\command-orbit.spec.ts — evidência: ..\test-results\command-orbit-no-celular-o-6389c-icam-numa-coluna-sem-órbita\test-finished-1.png, ..\test-results\command-orbit-no-celular-o-6389c-icam-numa-coluna-sem-órbita\trace.zip
+- `coberto` **no tablet os cards orbitam o fantasminha** (TC-739) — os nove cards orbitam sozinhos, nenhum sai pelos lados e o fantasminha que veio do topo está no meio (alta, e2e) — frontend\e2e\orbita-tablet.spec.ts — evidência: ..\test-results\orbita-tablet-no-tablet-os-cards-orbitam-o-fantasminha\test-finished-1.png, ..\test-results\orbita-tablet-no-tablet-os-cards-orbitam-o-fantasminha\trace.zip
+- `coberto` **no tablet a órbita termina numa grade que cabe na tela** (TC-740) — os cards formam três colunas dentro da tela e o fantasminha some, sem reaparecer sobre os cards (alta, e2e) — frontend\e2e\orbita-tablet.spec.ts — evidência: ..\test-results\orbita-tablet-no-tablet-a--80552-numa-grade-que-cabe-na-tela\test-finished-1.png, ..\test-results\orbita-tablet-no-tablet-a--80552-numa-grade-que-cabe-na-tela\trace.zip
+- `coberto` **janela baixa fica com a grade parada** (TC-741) — a seção mostra a grade parada, sem órbita (média, e2e) — frontend\e2e\orbita-tablet.spec.ts — evidência: ..\test-results\orbita-tablet-janela-baixa-fica-com-a-grade-parada\test-finished-1.png, ..\test-results\orbita-tablet-janela-baixa-fica-com-a-grade-parada\trace.zip
+- `coberto` **opcoes dos comandos nao quebram no meio** (TC-825) — cada parte da assinatura e cada opção citada fica numa linha só, dentro da tela (alta, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-opções-dos-comandos-não-quebram-no-meio\test-finished-1.png, ..\test-results\responsividade-opções-dos-comandos-não-quebram-no-meio\trace.zip
+- `coberto` **texto da documentacao e justificado no tablet** (TC-826) — os parágrafos são justificados (alta, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-texto-da-documentação-é-justificado-no-tablet\test-finished-1.png, ..\test-results\responsividade-texto-da-documentação-é-justificado-no-tablet\trace.zip
+- `coberto` **codigo da documentacao cabe sem rolagem lateral no celular** (TC-827) — nenhum bloco precisa de rolagem lateral e a página não rola para o lado (alta, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-código-da-d-f5a6d--rolagem-lateral-no-celular\test-finished-1.png, ..\test-results\responsividade-código-da-d-f5a6d--rolagem-lateral-no-celular\trace.zip
+- `coberto` **celular tem um indice recolhivel que leva a secao** (TC-828) — o índice fica no topo, começa fechado, tem alvos de 44 px, leva à seção e se fecha (média, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-celular-tem-1c352-recolhível-que-leva-à-seção\test-finished-1.png, ..\test-results\responsividade-celular-tem-1c352-recolhível-que-leva-à-seção\trace.zip
+- `coberto` **no tablet o indice lateral da lugar ao recolhivel** (TC-829) — em 768 px aparece o índice recolhível e em 1280 px a lateral (média, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-no-tablet-o-69ebb-eral-dá-lugar-ao-recolhível\test-finished-1.png, ..\test-results\responsividade-no-tablet-o-69ebb-eral-dá-lugar-ao-recolhível\trace.zip
+- `coberto` **diagrama dos papers fica em uma coluna com setas no celular** (TC-830) — os passos ficam numa coluna, na ordem, com uma seta entre cada dois (média, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-diagrama-do-9914a-coluna-com-setas-no-celular\test-finished-1.png, ..\test-results\responsividade-diagrama-do-9914a-coluna-com-setas-no-celular\trace.zip
+- `coberto` **alvos de toque da documentacao tem pelo menos 44 px** (TC-831) — voltar, copiar, anterior, próxima e os links do rodapé têm pelo menos 44 x 44 px (alta, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-alvos-de-to-74c6a-ntação-têm-pelo-menos-44-px\test-finished-1.png, ..\test-results\responsividade-alvos-de-to-74c6a-ntação-têm-pelo-menos-44-px\trace.zip
+- `coberto` **anterior e proxima ficam alinhados com nomes longos** (TC-832) — os dois lados começam na mesma altura, sem sobrepor, um alinhado à esquerda e o outro à direita (baixa, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-anterior-e--34fea--alinhados-com-nomes-longos\test-finished-1.png, ..\test-results\responsividade-anterior-e--34fea--alinhados-com-nomes-longos\trace.zip
+- `coberto` **alvos de toque da home tem 44 px e mostram cursor de clique** (TC-833) — copiar, silenciar, tela cheia e os links do rodapé têm 44 px e cursor de clique (alta, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-alvos-de-to-af6a3--e-mostram-cursor-de-clique\test-finished-1.png, ..\test-results\responsividade-alvos-de-to-af6a3--e-mostram-cursor-de-clique\trace.zip
+- `coberto` **vaos entre as secoes da home no celular nao passam de 120 px** (TC-834) — todos ficam entre 64 e 120 px, sem rolagem lateral (média, e2e) — frontend\e2e\responsividade.spec.ts — evidência: ..\test-results\responsividade-vãos-entre--3070b-elular-não-passam-de-120-px\test-finished-1.png, ..\test-results\responsividade-vãos-entre--3070b-elular-não-passam-de-120-px\trace.zip
+- `coberto` **frase fica acima e comando abaixo do fantasminha no celular** (TC-908) — o texto da frase fica todo acima do fantasminha, o convite com o comando fica abaixo dele e a página não tem rolagem lateral (alta, e2e) — frontend\e2e\hero-setas-e-entregas.spec.ts — evidência: ..\test-results\hero-setas-e-entregas-fras-09fc5-o-do-fantasminha-no-celular\test-finished-1.png, ..\test-results\hero-setas-e-entregas-fras-09fc5-o-do-fantasminha-no-celular\trace.zip
+- `coberto` **seta do bilhete sai do fantasminha no celular** (TC-909) — nenhum traço da seta chega a menos de 6 px do desenho do fantasminha, uma ponta fica a até 24 px desse desenho e a outra a até 24 px do texto do bilhete, sem a seta passar por cima do texto; a ponta do lado do fantasminha fica na lateral esquerda dele, na altura do rosto (entre 35% e 70% da altura do desenho), como no computador (alta, e2e) — frontend\e2e\hero-setas-e-entregas.spec.ts — evidência: ..\test-results\hero-setas-e-entregas-seta-7dc42-i-do-fantasminha-no-celular\test-finished-1.png, ..\test-results\hero-setas-e-entregas-seta-7dc42-i-do-fantasminha-no-celular\trace.zip
+- `coberto` **seta do comando sai do fantasminha no celular** (TC-910) — nenhum traço da seta chega a menos de 6 px do desenho do fantasminha, uma ponta fica a até 24 px desse desenho e a outra a até 24 px do convite ou do comando, sem a seta passar por cima do bilhete, do convite ou do comando e sem rolagem lateral; a ponta do lado do fantasminha fica na lateral direita dele, na altura do rosto (entre 35% e 70% da altura do desenho), como no computador (alta, e2e) — frontend\e2e\hero-setas-e-entregas.spec.ts — evidência: ..\test-results\hero-setas-e-entregas-seta-5dc01-i-do-fantasminha-no-celular\test-finished-1.png, ..\test-results\hero-setas-e-entregas-seta-5dc01-i-do-fantasminha-no-celular\trace.zip
+- `coberto` **setas continuam saindo do fantasminha no tablet** (TC-911) — nenhuma encosta no desenho do fantasminha (folga mínima de 6 px) e as duas têm uma ponta a até 24 px desse desenho e a outra a até 24 px do seu texto (média, e2e) — frontend\e2e\hero-setas-e-entregas.spec.ts — evidência: ..\test-results\hero-setas-e-entregas-seta-d646f-do-do-fantasminha-no-tablet\test-finished-1.png, ..\test-results\hero-setas-e-entregas-seta-d646f-do-do-fantasminha-no-tablet\trace.zip
+- `coberto` **setas ficam paradas enquanto o comando e digitado** (TC-912) — nenhuma das duas muda (média, e2e) — frontend\e2e\hero-setas-e-entregas.spec.ts — evidência: ..\test-results\hero-setas-e-entregas-seta-a05bd-quanto-o-comando-é-digitado\test-finished-1.png, ..\test-results\hero-setas-e-entregas-seta-a05bd-quanto-o-comando-é-digitado\trace.zip
+- `coberto` **tela grande mantem as setas ao lado do fantasminha** (TC-913) — a seta do bilhete fica abaixo do texto dele e a seta do convite fica à esquerda do comando (média, e2e) — frontend\e2e\hero-setas-e-entregas.spec.ts — evidência: ..\test-results\hero-setas-e-entregas-tela-48996-etas-ao-lado-do-fantasminha\test-finished-1.png, ..\test-results\hero-setas-e-entregas-tela-48996-etas-ao-lado-do-fantasminha\trace.zip
+- `coberto` **cards das entregas ficam empilhados no celular** (TC-914) — os quatro têm a largura da área de conteúdo, o mesmo alinhamento à esquerda e posições verticais crescentes, sem rolagem lateral na lista (alta, e2e) — frontend\e2e\hero-setas-e-entregas.spec.ts — evidência: ..\test-results\hero-setas-e-entregas-card-98b65-ficam-empilhados-no-celular\test-finished-1.png, ..\test-results\hero-setas-e-entregas-card-98b65-ficam-empilhados-no-celular\trace.zip
+- `coberto` **entregas ficam em duas colunas no tablet** (TC-915) — os quatro ficam em duas linhas de dois, a lista não rola na horizontal e não há setas de anterior e próximo (média, e2e) — frontend\e2e\hero-setas-e-entregas.spec.ts — evidência: ..\test-results\hero-setas-e-entregas-entr-0f440-m-em-duas-colunas-no-tablet\test-finished-1.png, ..\test-results\hero-setas-e-entregas-entr-0f440-m-em-duas-colunas-no-tablet\trace.zip
+- `coberto` **site mostra o mesmo wordmark em degrade da CLI** (TC-1068) — aparece SENTRY nas letras grandes, branco no topo e verde na base, com a versão, e sem o fantasminha (baixa, e2e) — frontend\e2e\docs-wordmark.spec.ts — evidência: ..\test-results\docs-wordmark-o-terminal-d-e93c4--degradê-do-branco-ao-verde\test-finished-1.png, ..\test-results\docs-wordmark-o-terminal-d-e93c4--degradê-do-branco-ao-verde\trace.zip
+
+## Classes não aplicáveis
+
+> Dispensadas de propósito, com justificativa declarada no CASES.md — não é lacuna do Sentry.
+
+- versao_do_modulo/vazio — `--version` é obrigatório no argparse, que recusa
+- versao_do_modulo/caracteres-especiais — a versão é texto livre que nomeia
+- composicao_do_modulo/tamanho-maximo-excedido — reaproveitada acima para a
+- veredito_da_execucao/vazio — é um booleano derivado do veredito da
+- filtro_de_midia/tamanho-maximo-excedido — `--image`/`--video` são flags
+- filtro_de_midia/caracteres-especiais — mesma razão acima; não existe
+- rotas_do_modulo/caracteres-especiais — rota é texto livre que vira nome
+- rotas_do_modulo/tamanho-maximo-excedido — não há limite de quantidade de
+- rotas_do_modulo/vazio — coberta pelo caso de "módulo declarado por lista
+- login_do_modulo/vazio — é um booleano com padrão `false`; não tem estado
+- configuracao_de_login/valido — coberta pelo caso de autenticação bem
+- configuracao_de_login/vazio — mesma razão de `ausente` acima — `[archive.login]`
+- configuracao_de_login/tamanho-maximo-excedido — os valores são seletores
+- configuracao_de_login/caracteres-especiais — seletor CSS é, por
+- credenciais_de_login/vazio — mesma razão de `ausente` acima — variável
+- credenciais_de_login/tamanho-maximo-excedido — a credencial é opaca ao
+- credenciais_de_login/caracteres-especiais — mesma razão acima — a
+- certificacao_do_modulo/vazio — é um booleano derivado de o módulo ter ou
+- legendas_do_modulo/vazio — mesma razão de `ausente` — sem `legendas` e com
+- legendas_do_modulo/tamanho-maximo-excedido — a legenda é uma frase escrita
+- legendas_do_modulo/caracteres-especiais — a legenda é texto livre que só é
+- tagline/vazio — campo é conteúdo fixo do código-fonte, não input de usuário — não há estado "vazio" a testar
+- tagline/tamanho-maximo-excedido — texto é constante definida no código, não sofre truncamento dinâmico
+- tagline/caracteres-especiais — texto fixo já validado no código-fonte (acento "ç" tratado como texto normal, não input arbitrário)
+- motion/foco-visivel — BlurReveal envolve um `<h1>` estático, não introduz elemento focável
+- motion/navegacao-teclado — idem — nenhum controle interativo é adicionado
+- motion/rotulo-associado — não há input/controle de formulário associado a este componente
+- nome_da_branch/vazio — o Git nunca devolve nome vazio; o adapter converte vazio em ausente, coberto pelo caso sem branch.
+- nome_da_branch/tamanho-maximo-excedido — o nome vem do Git e é impresso como texto, sem limite de tamanho próprio.
+- nome_da_branch/caracteres-especiais — o nome é gravado e impresso literal (`/`, `-`, `_`); o caso `feat/minha-task` já cobre a barra.
+- limite_palavras/limite-superior — o limite de palavras não tem teto declarado.
+- status/vazio — o status é derivado da contagem quando falta, que é o caso "execução guardada antes de o status existir no payload".
+- status/caracteres-especiais — o status é um de três valores fixos (falhou, coberto ou não executado), calculado pelo Sentry e nunca digitado.
+- status/tamanho-maximo-excedido — o mesmo conjunto fechado de três valores, sem texto livre.
+- caminho_do_executavel/vazio — `[test] command` em branco já é verificado na spec
+- caminho_do_executavel/tamanho-maximo-excedido — o comprimento do caminho é limite do
+- dependências/mais de um arquivo — o modelo instala todos os que existem, e isso já está no caso das dependências.
+- servico/vazio — `--ci` sem valor é o caso do GitHub, coberto acima.
+- servico/caracteres-especiais — o valor é github ou azure; qualquer outro é recusado, que é o caso do gitlab acima.
+- servico/tamanho-maximo-excedido — o valor é github ou azure; qualquer texto fora disso é recusado, como no caso do gitlab acima.
+- suporte_a_cor/tamanho-maximo-excedido — o valor vem de um conjunto fechado de
+- suporte_a_cor/caracteres-especiais — idem — não é entrada de usuário.
+- veredito_colorido/tamanho-maximo-excedido — uma de quatro cores fixas do
+- veredito_colorido/caracteres-especiais — idem.
+- severidade_colorida/vazio — toda severidade do domínio (`Severity`) mapeia
+- severidade_colorida/tamanho-maximo-excedido — uma de três cores fixas, não
+- severidade_colorida/caracteres-especiais — idem.
+- quantidade_de_specs/vazio — nenhuma spec no projeto já é caminho
+- quantidade_de_specs/tamanho-maximo-excedido — contagem de diretórios,
+- suporte_a_reconfigure/verdadeiro — o caminho feliz (stream normal, com
+- forma_de_invocacao/vazio — o CLI sempre é invocado de alguma forma;
+- forma_de_invocacao/tamanho-maximo-excedido — a forma de invocação é
+- forma_de_invocacao/caracteres-especiais — idem — não é entrada de
+- status_do_git/tamanho-maximo-excedido — nome de branch vem do Git, cujo
+- status_do_git/caracteres-especiais — o nome do branch é exibido como o
+- simbolo_do_veredito/tamanho-maximo-excedido — um de quatro caracteres
+- simbolo_do_veredito/vazio — todo veredito do domínio (`VerdictStatus`)
+- simbolo_do_veredito/caracteres-especiais — idem — não é entrada de
+- simbolo_da_severidade/tamanho-maximo-excedido — um de três caracteres
+- simbolo_da_severidade/vazio — toda severidade (`Severity`) mapeia para um
+- simbolo_da_severidade/caracteres-especiais — idem — não é entrada de
+- quadro_da_suite/tamanho-maximo-excedido — um de dois estados fechados
+- quadro_da_suite/caracteres-especiais — idem.
+- conteudo_do_dashboard/tamanho-maximo-excedido — os elementos do dashboard
+- conteudo_do_dashboard/vazio — `render_dashboard` sempre recebe um `Run`
+- conteudo_do_dashboard/caracteres-especiais — idem — não é entrada de
+- delta_do_historico/vazio — o campo é um de três estados fechados
+- delta_do_historico/tamanho-maximo-excedido — não é texto digitado, é uma
+- delta_do_historico/caracteres-especiais — idem — não é entrada de
+- flag_generica/vazio — toda flag vem de um `add_argument` declarado no
+- flag_generica/tamanho-maximo-excedido — nome de flag é um dos poucos
+- flag_generica/caracteres-especiais — idem — não é entrada de usuário.
+- mensagem_de_erro_traduzida/vazio — o argparse nunca chama `error()` com
+- mensagem_de_erro_traduzida/tamanho-maximo-excedido — a mensagem vem do
+- mensagem_de_erro_traduzida/caracteres-especiais — idem — o texto de
+- instante/inexistente — o instante vem sempre do timestamp que o próprio
+- instante/limite-inferior — não há intervalo mínimo aceito — qualquer
+- instante/limite-superior — não há intervalo máximo aceito — não existe
+- fuso_horario/vazio — o fuso é sempre derivado do horário local da
+- fuso_horario/tamanho-maximo-excedido — mesma razão acima — não é texto
+- fuso_horario/caracteres-especiais — mesma razão acima — não é entrada de
+- identificador_de_run/vazio — o `run_id` é gerado internamente
+- identificador_de_run/tamanho-maximo-excedido — UUID tem tamanho fixo,
+- identificador_de_run/caracteres-especiais — mesma razão acima — não é
+- extensao_do_arquivo/vazio — um arquivo sempre tem extensão (ou nenhuma
+- extensao_do_arquivo/tamanho-maximo-excedido — extensão é um sufixo
+- origem_do_texto/vazio — uma linha vazia não contém palavra de erro
+- origem_do_texto/tamanho-maximo-excedido — o casamento é por regex
+- extensao_do_arquivo/caracteres-especiais — extensão é comparada por
+- origem_do_texto/caracteres-especiais — a origem (código real vs.
+- origem_do_texto/valido — o caminho normal (código real, não
+- linha_excluida/tamanho-maximo-excedido — a exclusão é um conjunto de
+- caminhos_de_erro/vazio — a quantidade é o tamanho das listas produzidas por
+- caminhos_de_erro/nao-numerico — idem, é um comprimento de lista, nunca texto.
+- caminhos_de_erro/negativo — idem, um comprimento de lista nunca é negativo.
+- caminhos_de_erro/limite-superior — a dimensão agrega por contagem, sem teto próprio;
+- cobertura/tamanho-maximo-excedido — a cobertura chega como mapa de arquivo para
+- cobertura/caracteres-especiais — idem, os valores já vêm validados pelo leitor de
+- texto_da_aba/vazio — o texto já existe na página; a ausência de texto é coberta pelos testes de documentação.
+- texto_do_documento/vazio — os documentos já existem e descrevem os comandos; um documento vazio é coberto pelos testes de consistência.
+- texto_da_aba/vazio — o texto já existe na página; a ausência de texto é coberta pelos testes de documentação.
+- comando/vazio — a CLI sempre tem subcomandos; a ausência de qualquer um já é pega pelo teste de consistência dos documentos.
+- entrada_do_manual/vazio — o comando existe na CLI, então a ausência dele no site é justamente o defeito que o caso válido pega.
+- comando_documentado/vazio — a lista de comandos vem sempre de
+- comando_documentado/tamanho-maximo-excedido — nome de subcomando é escolhido
+- comando_documentado/caracteres-especiais — idem — nomes de comando são
+- tipo_de_campo_documentado/vazio — `FIELD_CLASSES` nunca está vazio — é o
+- tipo_de_campo_documentado/tamanho-maximo-excedido — idem
+- tipo_de_campo_documentado/caracteres-especiais — idem — chaves são
+- valor_de_camada_no_exemplo/vazio — o snippet de exemplo sempre declara um
+- valor_de_camada_no_exemplo/tamanho-maximo-excedido — o valor é um de três
+- valor_de_camada_no_exemplo/caracteres-especiais — idem — valor fechado do
+- documento/vazio — os documentos já existem e descrevem os comandos; um documento vazio é coberto pelo
+- documento/vazio — os documentos já existem e descrevem os dois comandos; um documento
+- documento/vazio — os documentos já existem e descrevem os comandos; um documento vazio é
+- texto_da_aba/vazio — o texto já existe na página; a ausência de texto é coberta pelos testes de documentação.
+- texto_do_documento/vazio — os documentos já existem e descrevem os comandos; um documento vazio é coberto pelos testes de consistência.
+- comando/tamanho-maximo-excedido — o comprimento do comando é limite do sistema
+- junit_xml/tamanho-maximo-excedido — idem, o caminho é validado pelo sistema de arquivos.
+- junit_xml/caracteres-especiais — o caminho é usado como `self.root / junit_xml` sem
+- entrada_gitignore/tamanho-maximo-excedido — as entradas são um conjunto fechado
+- codigo_de_saida/vazio — o `sentry run` sempre devolve um código; ausência de código
+- codigo_de_saida/nao-numerico — o valor vem do código de saída de um processo, que o
+- codigo_de_saida/negativo — código de saída de processo não é negativo; o domínio é
+- codigo_de_saida/limite-superior — o domínio é fechado em 3, e o caso de 3 é
+- commit_analisado/caracteres-especiais — o valor é a saída de `git rev-parse HEAD`,
+- commit_analisado/tamanho-maximo-excedido — idem, comprimento fixo definido pelo Git.
+- linha_alterada/tamanho-maximo-excedido — a decisão é sobre o número da linha estar
+- argumento_spec/tamanho-maximo-excedido — o valor é um slug de diretório, limitado
+- marcador_cenario/tamanho-maximo-excedido — o marcador é comparado com o nome do caso
+- arquivo_do_marcador/vazio — nenhuma linha de teste alterada é o caso de marcador em
+- arquivo_do_marcador/tamanho-maximo-excedido — o caminho vem do diff do Git, limitado
+- modo_de_execucao/tamanho-maximo-excedido — o modo é um de dois valores fechados
+- hash_da_entrada/tamanho-maximo-excedido — o hash tem comprimento fixo por
+- lacuna/tamanho-maximo-excedido — a espécie de lacuna vem de um conjunto fechado de
+- viewport/tablet — o grid usa duas colunas a partir do breakpoint `sm`, igual ao celular acima dele; entre
+- viewport/tablet — a área usa uma largura máxima fluida, igual às outras seções da home; entre o
+- test_paths/tamanho-maximo-excedido — o comprimento do caminho é limite do sistema de
+- gitignore/vazio — um `.gitignore` vazio é o mesmo caminho de um projeto sem `.gitignore`, que o primeiro caso cobre.
+- gitignore/vazio — um `.gitignore` vazio é o mesmo caminho de um projeto sem `.gitignore`, que o primeiro caso cobre.
+- presenca_do_guia/vazio — o `init` sempre escreve o arquivo com o
+- versao_do_schema/vazio — um banco recém-criado pelo `init` sempre
+- versao_do_schema/nao-numerico — a coluna é `INTEGER NOT NULL`; o
+- versao_do_schema/negativo — a versão só é incrementada pelo próprio
+- versao_do_schema/zero — exercitada pelo `Dado` do caso de migração
+- versao_do_schema/limite-superior — `CURRENT_SCHEMA_VERSION` é o próprio
+- dado_preexistente/vazio — uma tabela vazia não perde nada na migração
+- dado_preexistente/caracteres-especiais — o conteúdo é opaco pro
+- dado_preexistente/tamanho-maximo-excedido — o conteúdo da tabela do
+- pastas_de_skills/vazio — é um booleano; a declaração vazia ou malformada é o caso "pasta insegura e recusada antes de gravar qualquer coisa".
+- comando/vazio — já verificada na spec `execucao-fiel-da-suite-declarada`, que trata
+- comando/tamanho-maximo-excedido — o comprimento do comando é limite do sistema
+- conteudo_do_relatorio/vazio — um arquivo vazio já é o caminho de
+- conteudo_do_relatorio/tamanho-maximo-excedido — o conteúdo é lido
+- conteudo_do_relatorio/caracteres-especiais — o formato é decidido por
+- registro_de_cobertura/valido — o caminho feliz, já coberto pelos
+- caminho_no_relatorio/vazio — um `SF:`/`filename` vazio não é um
+- caminho_no_relatorio/tamanho-maximo-excedido — caminho de arquivo
+- caminho_no_relatorio/caracteres-especiais — o caminho é comparado por
+- linha_repetida/falso — o caminho comum de uma linha aparecer uma
+- foto_do_passo/vazio — um roteiro sem passos já é recusado pela validação do roteiro.
+- foto_do_passo/tamanho-maximo-excedido — o nome do arquivo é fixo (`passo-<n>.png`).
+- foto_do_passo/caracteres-especiais — o nome do arquivo é fixo.
+- flag_fotos_do_slides/vazio — a flag não recebe valor.
+- flag_fotos_do_slides/tamanho-maximo-excedido — a flag não recebe valor.
+- flag_fotos_do_slides/caracteres-especiais — a flag não recebe valor.
+- flag_fotos_do_slides/valido — a flag deixou de existir; o caso `presente` já cobre a recusa.
+- alvo_do_link/vazio — `[texto](#)` não casa com a sintaxe e fica como texto comum
+- alvo_do_link/tamanho-maximo-excedido — o módulo é o nome de um arquivo de seção, sem limite próprio
+- alvo_do_link/caracteres-especiais — a sintaxe só aceita letras, números, `-`, `_` e `.`; o resto fica como texto comum
+- idioma/vazio — `--lang` sem valor é recusado pelo argparse antes do Sentry agir; o default
+- modulo/vazio — o módulo é opcional; a ausência é o caso "atualiza todas as seções", coberto acima.
+- modulo/tamanho-maximo-excedido — a validação do nome do módulo é a mesma do `training`
+- flag_photo/vazio — a flag não recebe valor.
+- flag_photo/tamanho-maximo-excedido — a flag não recebe valor.
+- flag_photo/caracteres-especiais — a flag não recebe valor.
+- flag_photo/valido — a flag não recebe valor; os casos `presente` e `ausente` cobrem as duas formas.
+- menu-mobile/tablet — o menu hambúrguer só existe abaixo do breakpoint `sm`; acima dele vale o dock do desktop
+- menu-mobile/desktop — o dock do desktop já está coberto e não muda neste pedido
+- argumento_slug/vazio — `None` é o próprio caminho de "nenhum slug
+- argumento_slug/tamanho-maximo-excedido — o slug vem de um diretório
+- quantidade_de_specs/negativo — contagem de diretórios nunca é negativa.
+- quantidade_de_specs/nao-numerico — é sempre `len()` de uma lista.
+- quantidade_de_specs/zero — mesma contagem que a classe `vazio` (nenhuma
+- quantidade_de_specs/limite-superior — contagem de diretórios não tem
+- valor_de_severidade/vazio — uma chave sem valor não é TOML válido — o
+- valor_de_severidade/tamanho-maximo-excedido — um de quatro valores
+- valor_de_severidade/caracteres-especiais — idem — valor fechado do enum.
+- valor_de_severidade/valido — o caminho de uma severidade reconhecida
+- exclude_declarado/caracteres-especiais — os prefixos são comparados por
+- stack_da_suite/vazio — sem `[test] command` nem `[coverage] path`
+- stack_da_suite/tamanho-maximo-excedido — o valor é um comando de shell
+- stack_da_suite/caracteres-especiais — idem — o comando é executado
+- nome_do_projeto/vazio — testado no caso de fallback (nome do
+- nome_do_projeto/tamanho-maximo-excedido — o nome é texto livre do
+- nome_do_projeto/caracteres-especiais — idem — passa direto para o
+- placeholder_de_exemplo/vazio — o placeholder é texto fixo escrito no código e na documentação, não um valor que o usuário informa.
+- placeholder_de_exemplo/tamanho-maximo-excedido — idem, é texto fixo.
+- cenas/fora-de-ordem — o template é um arquivo do pacote; a ordem fixa é o que o caso de contrato verifica.
+- duracao/zero-valido — zero segundos não é um vídeo; é coberto como `duracao/ilegivel`.
+- item_do_brag/inexistente — o Sentry só move o que listou na pasta do brag; um item que sumiu entre a listagem e o movimento cai no mesmo tratamento do item em uso.
+- tipo_de_produto/linha-de-comando — o comportamento para linha de comando é o que o template já tinha; o caso de adaptação confere que ele continua pedido.
+- tela/inventada — o Sentry não confere o conteúdo do vídeo; a proibição está só no texto do prompt, conferida como contrato.
+- stack_do_teste/vazio — sem nenhum arquivo de teste, o cenário sai não
+- stack_do_teste/tamanho-maximo-excedido — a extensão do arquivo é um
+- stack_do_teste/caracteres-especiais — idem — extensão é comparada por
+- diretorio_de_teste/vazio — sem `test_paths` declarado, o padrão
+- diretorio_de_teste/tamanho-maximo-excedido — caminho de diretório
+- diretorio_de_teste/caracteres-especiais — o caminho é comparado
+- legibilidade_do_arquivo/vazio — um arquivo vazio é texto válido (string
+- acento_do_marcador/vazio — um marcador vazio não casa com cenário
+- acento_do_marcador/tamanho-maximo-excedido — o texto do marcador vem
+- semelhanca_por_nome/vazio — uma função sem nome não existe em nenhuma
+- semelhanca_por_nome/tamanho-maximo-excedido — nome de função/teste
+- semelhanca_por_nome/caracteres-especiais — o nome de função segue as
+- posicao_da_secao/vazio — uma seção sempre tem título fixo no template
+- posicao_da_secao/tamanho-maximo-excedido — os títulos são literais
+- posicao_da_secao/caracteres-especiais — idem — não é entrada de
+- nome_do_caso/vazio — o nome vem sempre do id do caso, que nunca é
+- nome_do_caso/tamanho-maximo-excedido — o nome vem do título do caso na
+- nome_do_caso/caracteres-especiais — o nome é texto livre em markdown,
+- status_do_veredito/vazio — todo `VerdictStatus` é um dos quatro valores
+- status_do_veredito/tamanho-maximo-excedido — um de quatro valores
+- status_do_veredito/caracteres-especiais — idem — valor fechado do enum.
+- regra_do_achado/vazio — toda regra vem de um `Finding` já construído
+- regra_do_achado/tamanho-maximo-excedido — nomes de regra são
+- regra_do_achado/caracteres-especiais — idem — identificador fechado do
+- texto/muito_longo — o nome da task vira nome de arquivo, e o limite é o do sistema de arquivos.
+- responsivo/desktop — a largura de computador entra como comparação no caso do índice lateral.
+- navegacao/rota-inexistente — o índice só lista seções da própria página.
+- navegacao/voltar — o índice não muda de rota.
+- navegacao/deep-link — os endereços das seções não mudaram.
+- base/tamanho-maximo-excedido — o comprimento de uma referência é limite do Git; uma
+- codigo_saida/vazio — o código de saída sempre existe quando o processo termina; a
+- codigo_saida/nao-numerico — vem do sistema operacional como inteiro, nunca como texto.
+- codigo_saida/limite-superior — qualquer código fora da tabela do pytest já cai na
+- resumo_da_suite/caracteres-especiais — a saída é lida com `errors="replace"` e o
+- flag_yes/vazio — a flag é um booleano do argparse — presente ou
+- historico_existente/vazio — mesma classe de "ausente" acima — já
+- manter_ultimas/vazio — sem `--keep-last`, o padrão é remover tudo
+- manter_ultimas/negativo — `--keep-last` é um contador de execuções a
+- manter_ultimas/nao-numerico — o argparse já recusa um valor
+- manter_ultimas/zero — `--keep-last 0` tem o mesmo efeito de não manter
+- manter_ultimas/limite-superior — contador de execuções sem teto
+- arquivo/tamanho-maximo-excedido — o comprimento do caminho é limite do sistema de
+- origem_da_alteracao/vazio — verificada no caso de arquivo ilegível, onde a origem não
+- origem_da_alteracao/tamanho-maximo-excedido — a origem não é texto digitado, e sim o
+- origem_da_alteracao/caracteres-especiais — idem — a comparação é entre o conteúdo
+- idioma/vazio — `--lang` sem valor é recusado pelo argparse antes do Sentry agir; o
+- idioma/vazio — `--lang` sem valor é recusado pelo argparse antes do Sentry agir; o
+- modulo/vazio — o argumento posicional é obrigatório no argparse.
+- layout/variavel — o layout é fixo por decisão; não há variação a testar.
+- tipo_do_deck/vazio — sem `--type` vale o padrão `ensino`, coberto pelo caso de ensino.
+- tipo_do_deck/tamanho-maximo-excedido — valor de enum fechado; qualquer texto fora dele cai em `invalido`.
+- tipo_do_deck/caracteres-especiais — idem, cai em `invalido`.
+- escopo_da_analise/tamanho-maximo-excedido — o campo é um de dois valores fechados
+- cobertura_do_arquivo/nao-numerico — vem sempre do parser de cobertura
+- cobertura_do_arquivo/negativo — percentual de cobertura é uma proporção de linhas
+- cobertura_do_arquivo/casas-excedentes — não há regra de formatação de entrada aqui;
+- fonte_da_medicao/vazio — `sentry status` sempre mede agora; não existe um terceiro
+- fonte_da_medicao/tamanho-maximo-excedido — idem `escopo_da_analise` — valor fixo
+- fonte_da_medicao/caracteres-especiais — idem — não é entrada de usuário.
+- hunks/negativo — a quantidade de blocos é a contagem de cabeçalhos `@@` presentes
+- hunks/nao-numerico — o cabeçalho é casado por expressão regular numérica, então o
+- diff/vazio — diff vazio significa nenhum arquivo alterado, caminho já verificado
+- diff/tamanho-maximo-excedido — a saída é lida inteira do `git diff`, sem corte
+- faixa_de_legenda/variavel — o layout é fixo por decisão; não há variação a testar.
+- duracao/zero-valido — zero segundos não é um vídeo; é coberto como `duracao/ilegivel`.
+- cores/invalidas — cor inválida no brand.md já é recusada pelo `check` e pela validação do brand antes da gravação.
+- legenda/vazia — o roteiro exige `fala` não vazia em todo passo; é coberto pela validação do roteiro.
+- agente_declarado/vazio — é um booleano; o valor declarado malformado é o caso "recusa agente declarado sem o marcador do pedido".
+
+## Custo
+
+- Tokens gastos pelo Sentry: **zero**. Nenhum modelo é chamado em nenhum ponto da análise — é por isso que o mesmo commit sempre produz o mesmo veredito.
+- Diff resumido: 11.937 bytes ≈ 2.947 tokens
+- Este relatório: 266.917 bytes ≈ 64.230 tokens (medido sem este bloco de custo)
+- Razão: o relatório é maior que o diff — a mudança é pequena demais para haver o que resumir.
+
+> Conversão a 4 caracteres por token, sem tokenizer real: é ordem de grandeza para dimensionar o orçamento de contexto, não contagem exata.

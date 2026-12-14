@@ -21,16 +21,17 @@ responsividade primeiro
 - **Então:** cada parte da assinatura e cada opção citada fica numa linha só, dentro da tela
 - **Entrada:** `responsivo = mobile`
 
-## Caso: texto da documentacao nao e justificado
+## Caso: texto da documentacao e justificado no tablet
 
-- **Requisito:** o texto não abre buracos entre as palavras
+- **Requisito:** no tablet o texto fica justificado; sem justificar, só no celular
 - **Camada:** frontend
 - **Tipo:** e2e
 - **Prioridade:** alta
+- **Comportamento:** preservado
 - **Classe:** responsivo/tablet
 - **Dado:** as seis abas em 768 px
 - **Quando:** a página é desenhada
-- **Então:** nenhum parágrafo é justificado
+- **Então:** os parágrafos são justificados
 - **Entrada:** `responsivo = tablet`
 
 ## Caso: codigo da documentacao cabe sem rolagem lateral no celular

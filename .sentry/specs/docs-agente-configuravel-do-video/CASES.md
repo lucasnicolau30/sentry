@@ -16,10 +16,11 @@ Decisões do Lucas: o Sentry não é uma IA presa a um modelo ou a uma empresa; 
 - **Camada:** backend
 - **Tipo:** contrato
 - **Prioridade:** alta
+- **Comportamento:** preservado
 - **Classe:** texto_do_documento/valido
 - **Dado:** a descrição de `sentry promo` e `sentry training` em `README.md`, `README.pt.md`, `AGENT-SENTRY.md`, no guia de `skills.py`, e a aba Vídeos de `DocsPage.tsx`
 - **Quando:** o texto é lido
-- **Então:** diz que o comando precisa do agente declarado em `[video] agente` (o `claude` por padrão) e do `ffmpeg`, e não afirma que exige o Claude Code
+- **Então:** diz que o `promo` precisa do agente declarado em `[video] agente` (o `claude` por padrão) e do `ffmpeg`, que o `training` só precisa do agente com `--agent`, e não afirma que exige o Claude Code
 - **Entrada:** `texto_do_documento = README.md, README.pt.md, AGENT-SENTRY.md, guia do skills.py, DocsPage.tsx`
 
 ## Caso: a aba de videos ensina a declarar o agente

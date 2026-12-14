@@ -54,6 +54,15 @@ test("texto da documentação não é justificado no celular", async ({ page }) 
   }
 });
 
+// cenario: texto da documentacao e justificado no tablet
+test("texto da documentação é justificado no tablet", async ({ page }) => {
+  await abrir(page, "/docs?tab=setup", 768);
+  const justificados = await page.locator("main").evaluate((main) =>
+    [...main.querySelectorAll("p")].filter((el) => getComputedStyle(el).textAlign === "justify").length,
+  );
+  expect(justificados).toBeGreaterThan(5);
+});
+
 // cenario: texto da documentacao e justificado em tela larga
 test("texto da documentação é justificado em tela larga", async ({ page }) => {
   await abrir(page, "/docs?tab=setup", 1280);

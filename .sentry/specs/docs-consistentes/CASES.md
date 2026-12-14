@@ -124,10 +124,10 @@ mudanca de CLI.
 - **Camada:** frontend
 - **Tipo:** contrato
 - **Prioridade:** crítica
+- **Comportamento:** preservado
 - **Classe:** valor_de_camada_no_exemplo/valido
 - **Dado:** o snippet de exemplo de `CASES.md` embutido em `DocsPage.tsx`
-- **Quando:** o teste de consistência extrai o valor após `camada`/`layer` nesse
-  snippet
+- **Quando:** o teste de consistência extrai o valor após `**camada**:` nesse snippet
 - **Então:** o valor é um dos três valores de `Layer` (`backend`, `integração`,
   `frontend`)
 - **Entrada:** `valor_de_camada_no_exemplo = "backend"`

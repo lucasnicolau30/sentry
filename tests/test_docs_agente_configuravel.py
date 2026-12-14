@@ -60,8 +60,8 @@ def test_a_aba_de_videos_nao_trata_uma_marca_como_requisito():
     aba = _aba_de_videos()
     assert "Claude Code" not in aba
     texto = _plano(aba)
-    assert "Os dois precisam de um agente de IA de linha de comando e do ffmpeg" in texto
-    assert "Both need a command-line AI agent and ffmpeg" in texto
+    assert "O promo precisa de um agente de IA de linha de comando, e o training, só com --agent" in texto
+    assert "The promo needs a command-line AI agent, and the training only with --agent" in texto
 
 
 # cenario: a aba de videos ensina a declarar o agente

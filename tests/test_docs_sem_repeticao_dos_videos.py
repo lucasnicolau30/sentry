@@ -73,9 +73,9 @@ def test_a_aba_de_comandos_conta_os_dezoito_comandos_da_cli():
 # cenario: o card dos videos em comece aqui remete a aba de videos
 def test_o_card_dos_videos_em_comece_aqui_remete_a_aba_de_videos():
     pagina = _pagina()
-    card = pagina[pagina.index('title: "Gere os vídeos"'):]
+    card = pagina[pagina.index('title: "Gere o vídeo promocional"'):]
     pt = _plano(card[:card.index("],")])
-    assert "gastam tokens, só quando você pede; o veredito não muda. Detalhes na aba Vídeos." in pt
-    card = pagina[pagina.index('title: "Make the videos"'):]
+    assert "gasta tokens, só quando você pede; o veredito não muda. Detalhes na aba Vídeos." in pt
+    card = pagina[pagina.index('title: "Make the promo video"'):]
     en = _plano(card[:card.index("],")])
-    assert "spend tokens, only when you ask; the verdict doesn't change. Details in the Videos tab." in en
+    assert "spends tokens, only when you ask; the verdict doesn't change. Details in the Videos tab." in en

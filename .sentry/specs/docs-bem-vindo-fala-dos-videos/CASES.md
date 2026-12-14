@@ -28,23 +28,25 @@ Decisões do Lucas: os vídeos usam o agente e gastam tokens, só quando o usuá
 - **Camada:** frontend
 - **Tipo:** contrato
 - **Prioridade:** média
+- **Comportamento:** preservado
 - **Classe:** texto_da_aba/valido
 - **Dado:** a lista de cards de "O que você pode fazer"
 - **Quando:** o texto é lido em português e em inglês
-- **Então:** há um card com `sentry promo` e `sentry training` que diz que usam o agente e gastam tokens, só quando o usuário pede, e que o veredito não muda
-- **Entrada:** `texto_da_aba = card dos vídeos, pt e en`
+- **Então:** há um card do `sentry promo`, que usa o agente e gasta tokens só quando o usuário pede, e um do `sentry training`, sem agente e sem token a não ser com `--agent`
+- **Entrada:** `texto_da_aba = cards dos vídeos, pt e en`
 
 ## Caso: os cards de o que voce pode fazer fecham o grid de tres colunas
 
-- **Requisito:** com o card novo a lista tem nove cards; o último não deve mais ocupar duas colunas e deixar buraco
+- **Requisito:** a lista de cards deve fechar o grid de três colunas, sem card ocupando duas
 - **Camada:** frontend
 - **Tipo:** contrato
 - **Prioridade:** baixa
+- **Comportamento:** preservado
 - **Classe:** texto_da_aba/valido
-- **Dado:** a lista de cards de "O que você pode fazer", agora com nove itens
+- **Dado:** a lista de cards de "O que você pode fazer", agora com quinze itens
 - **Quando:** o grid é montado
-- **Então:** nenhum card recebe `lg:col-span-2`, e as três fileiras ficam completas
-- **Entrada:** `texto_da_aba = grid de nove cards`
+- **Então:** nenhum card recebe `lg:col-span-2`, e as cinco fileiras ficam completas
+- **Entrada:** `texto_da_aba = grid de quinze cards`
 
 ## Classes não aplicáveis
 

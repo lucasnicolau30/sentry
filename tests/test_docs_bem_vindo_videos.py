@@ -37,11 +37,12 @@ def test_o_que_voce_pode_fazer_tem_um_card_dos_videos_que_gastam_tokens():
     lista = _lista("actionsByLang")
     pt, en = lista.split("  en: [")
     pt, en = _plano(pt), _plano(en)
-    assert "Gere os vídeos" in pt and "Make the videos" in en
-    assert "sentry promo gera o vídeo do projeto e sentry training grava o treinamento de um módulo" in pt
-    assert "O promo e o training --agent usam o agente e gastam tokens, só quando você pede; o veredito não muda." in pt
-    assert "sentry promo makes the project video and sentry training records a module's training" in en
-    assert "The promo and training --agent use the agent and spend tokens, only when you ask; the verdict doesn't change." in en
+    assert "Gere o vídeo promocional" in pt and "Make the promo video" in en
+    assert "Grave o treinamento" in pt and "Record the training" in en
+    assert "Usa o agente e gasta tokens, só quando você pede; o veredito não muda." in pt
+    assert "sem agente e sem gastar token. Com --agent , o agente monta o vídeo e gasta tokens." in pt
+    assert "It uses the agent and spends tokens, only when you ask; the verdict doesn't change." in en
+    assert "with no agent and no tokens. With --agent , the agent builds the video and spends tokens." in en
 
 
 # cenario: os cards de o que voce pode fazer fecham o grid de tres colunas
@@ -49,7 +50,7 @@ def test_os_cards_de_o_que_voce_pode_fazer_fecham_o_grid_de_tres_colunas():
     lista = _lista("actionsByLang")
     assert lista.count("<FilmIcon />") == 2
     pt, en = lista.split("  en: [")
-    assert pt.count("icon: <") == 9 and en.count("icon: <") == 9
+    assert pt.count("icon: <") == 15 and en.count("icon: <") == 15
     uso = _pagina()
     uso = uso[uso.index("{actionsByLang[lang].map("):]
     uso = uso[:uso.index("))}")]
